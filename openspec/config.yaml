@@ -8,7 +8,7 @@ context: |
   Non-watch injection contexts are read-only; editable rating UI is watch-main.
   YouTube DOM/selectors change often; extend the existing per-surface handlers / injectRatings patterns rather than one-off DOM hacks. Today surfaces are polled on an interval in content-scripts/main.ts.
   Author reviews are keyed by authorUrl in IndexedDB today; do not change key strategy without an explicit migration plan (see YRC-13).
-  Issue tracking: Jira project YRC. Prefer one YRC-tied change when an issue exists. Grow openspec/specs/ via archive; do not baseline the whole app first.
+  Issue tracking: Jira project YRC. When a YRC issue is relevant, use the preconfigured Atlassian MCP (jira_* tools) to read/search it — do not invent ticket content. Prefer one YRC-tied change when an issue exists. Grow openspec/specs/ via archive; do not baseline the whole app first.
   Do not invent storage/client APIs — extend serviceWorkerClient and matching SW handlers. Do not add state libraries unless the change explicitly targets that work.
   Git commit cadence and subject naming: see operations guidance and www-git-commit-pending skill (/www-git-commit).
 

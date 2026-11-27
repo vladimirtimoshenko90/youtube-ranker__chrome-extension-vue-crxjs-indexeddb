@@ -1,0 +1,12 @@
+---
+description: Prefix project-owned Cursor rules, skills, and commands with www-
+alwaysApply: true
+---
+
+# www- prefix for custom Cursor artifacts
+
+When creating **new project-owned** Cursor rules, skills, or slash commands in this repo:
+
+- Use a `www-` prefix on the artifact `name`, directory name, and filename (e.g. `www-git-commit-pending`, `www-no-git-push.mdc`, `www-git-commit.md`).
+- Prefer `www-` + kebab-case purpose.
+- Do **not** rename or prefix third-party / library / OpenSpec (`openspec-*`) / Cursor built-in artifacts.

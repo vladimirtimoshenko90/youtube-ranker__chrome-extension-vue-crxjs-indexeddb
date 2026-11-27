@@ -1,32 +1,24 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Personal Chrome MV3 YouTube Ranker; ratings are local-only IndexedDB; no backend/sync.
+  Never reinstall the unpacked extension to apply updates — refresh the existing load; reinstall changes the extension ID and wipes IndexedDB.
+  Layers: content-scripts (YouTube DOM inject) | service-worker (IndexedDB + privileged chrome.*, including opening overview pages) | pages (overview UIs) | infrastructure (shared Vue + serviceWorkerClient). Content scripts and pages must use serviceWorkerClient for storage/navigation — do not open IndexedDB or use privileged chrome APIs from those contexts.
+  Persist/compare video URLs only after sanitizing (strip non-essential query params; keep v=). Dirty URLs caused real bugs.
+  Non-watch injection contexts are read-only; editable rating UI is watch-main.
+  YouTube DOM/selectors change often; extend the existing per-surface handlers / injectRatings patterns rather than one-off DOM hacks. Today surfaces are polled on an interval in content-scripts/main.ts.
+  Author reviews are keyed by authorUrl in IndexedDB today; do not change key strategy without an explicit migration plan (see YRC-13).
+  Issue tracking: Jira project YRC. Prefer one YRC-tied change when an issue exists. Grow openspec/specs/ via archive; do not baseline the whole app first.
+  Do not invent storage/client APIs — extend serviceWorkerClient and matching SW handlers. Do not add state libraries unless the change explicitly targets that work.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - When a Jira issue exists, name the YRC-* key
+    - Always state what is out of scope
+    - Name primary layer(s) touched (content-scripts / service-worker / pages / infrastructure)
+  design:
+    - Prefer extending existing injection handlers, injectRatings, broadcasts, and serviceWorkerClient/SW message actions over new frameworks or parallel abstractions
+    - Call out IndexedDB/migration risk if storage shape changes
+  tasks:
+    - Prefer small chunks (roughly ≤2 hours each)
+    - For YouTube UI injection work, include a manual verification note for the affected surface(s)

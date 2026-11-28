@@ -6,8 +6,8 @@ function handleHomeVideos() {
 		if (el_video?.querySelector('.rating-root')) return;
 
 		const el_injectInto = el_video;
-		const el_videoLink = el_video.querySelector('a.yt-lockup-metadata-view-model__title');
-		const el_authorLink = el_video.querySelector('a.yt-core-attributed-string__link');
+		const el_videoLink = el_video.querySelector('a.ytLockupViewModelContentImage');
+		const el_authorLink = el_video.querySelector('.ytLockupMetadataViewModelMetadata a');
 		if (!el_videoLink || !el_authorLink) return;
 
 		injectRatings(el_injectInto, 'home', true, {

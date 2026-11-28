@@ -65,10 +65,8 @@ function handleWatchSidebar() {
 		if (el_video?.querySelector('.rating-root')) return;
 
 		const el_injectInto = el_video.querySelector('yt-thumbnail-view-model');
-		const el_videoLink = el_video.querySelector('a.yt-lockup-metadata-view-model__title');
-		const el_authorName = el_video.querySelector(
-			'.yt-lockup-metadata-view-model__metadata .yt-content-metadata-view-model__metadata-row'
-		);
+		const el_videoLink = el_video.querySelector('a.ytLockupViewModelContentImage');
+		const el_authorName = el_video.querySelector('.ytContentMetadataViewModelMetadataRow:first-child');
 		if (!el_injectInto || !el_videoLink || !el_authorName) return;
 
 		injectRatings(el_injectInto, 'watch-sidebar', true, {

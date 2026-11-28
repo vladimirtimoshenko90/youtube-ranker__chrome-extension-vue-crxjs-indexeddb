@@ -46,9 +46,9 @@ function handleWatchMain() {
 
 	if (el_primaryInner.querySelector('.rating-root')) return;
 
-	const el_injectInto = el_primaryInner.querySelector('ytd-player');
-	const el_videoTitle = el_primaryInner.querySelector('ytd-watch-metadata h1.ytd-watch-metadata');
-	const el_authorLink = el_primaryInner.querySelector('.ytd-channel-name a.yt-simple-endpoint');
+	const el_injectInto = document.querySelector('#player-container ytd-player');
+	const el_videoTitle = el_primaryInner.querySelector('#primary-inner #title-row h1');
+	const el_authorLink = el_primaryInner.querySelector('.ytd-channel-name a');
 	if (!el_injectInto || !el_videoTitle || !el_authorLink) return;
 
 	injectRatings(el_injectInto, 'watch-main', false, {

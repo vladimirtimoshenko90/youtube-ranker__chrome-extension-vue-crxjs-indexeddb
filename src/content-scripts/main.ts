@@ -80,24 +80,21 @@ function handleWatchSidebar() {
 
 function handleChannelVideos() {
 	if (!window.location.pathname.startsWith('/@')) return;
-	document.querySelectorAll('#scroll-container ytd-grid-video-renderer').forEach((el_video) => {
+	document.querySelectorAll('yt-lockup-view-model').forEach((el_video) => {
 		if (el_video?.querySelector('.rating-root')) return;
 
-		const el_injectInto = el_video.querySelector('ytd-thumbnail');
-		const el_videoLink = el_video.querySelector('a#video-title');
-		const el_authorName = document.querySelector(
-			'.yt-page-header-view-model__page-header-headline-info .dynamicTextViewModelH1'
+		const el_injectInto = el_video.querySelector('.ytLockupViewModelContentImage');
+		const el_videoLink = el_video.querySelector('a.ytLockupMetadataViewModelTitle');
+		const el_authorLink = el_video.querySelector(
+			'yt-lockup-view-model .ytContentMetadataViewModelMetadataRow:first-child a'
 		);
-		const el_authorId = document.querySelector(
-			'.yt-page-header-view-model__page-header-headline-info .yt-content-metadata-view-model__metadata-text'
-		);
-		if (!el_injectInto || !el_videoLink || !el_authorName || !el_authorId) return;
+		if (!el_injectInto || !el_videoLink || !el_authorLink) return;
 
 		injectRatings(el_injectInto, 'channel', true, {
 			videoUrl: `https://www.youtube.com${el_videoLink.getAttribute('href')!.trim()}`,
 			videoTitle: el_videoLink.textContent!.trim(),
-			authorUrl: `https://www.youtube.com/${el_authorId.textContent!.trim()}`,
-			authorName: el_authorName.textContent!.trim()
+			authorUrl: `https://www.youtube.com${el_authorLink.getAttribute('href')!.trim()}`,
+			authorName: el_authorLink.textContent!.trim()
 		});
 	});
 }

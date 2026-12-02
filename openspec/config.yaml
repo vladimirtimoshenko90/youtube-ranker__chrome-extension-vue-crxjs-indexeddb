@@ -9,12 +9,13 @@ context: |
   YouTube DOM/selectors change often; extend the existing per-surface handlers / injectRatings patterns rather than one-off DOM hacks. Today surfaces are polled on an interval in content-scripts/main.ts.
   Author reviews are keyed by authorUrl in IndexedDB today; do not change key strategy without an explicit migration plan (see YRC-13).
   Issue tracking: Jira project YRC. When a YRC issue is relevant, use the preconfigured Atlassian MCP (jira_* tools) to read/search it — do not invent ticket content. Prefer one YRC-tied change when an issue exists. Grow openspec/specs/ via archive; do not baseline the whole app first.
+  OpenSpec change names: purpose kebab-case folder only — never put YRC-* in the change-folder name. When a YRC issue drives the work, the ticket key MUST appear inside the change artifacts (at least proposal.md) so the root cause stays reverse-engineerable after archive.
   Do not invent storage/client APIs — extend serviceWorkerClient and matching SW handlers. Do not add state libraries unless the change explicitly targets that work.
   Git commit cadence and subject naming: see operations guidance and www-git-commit-pending skill (/www-git-commit).
 
 rules:
   proposal:
-    - When a Jira issue exists, name the YRC-* key
+    - When a Jira issue exists, include the YRC-* key in the proposal body (Why is enough); never put YRC-* in the change-folder name
     - Always state what is out of scope
     - Name primary layer(s) touched (content-scripts / service-worker / pages / infrastructure)
   design:

@@ -4,7 +4,7 @@ A Chrome extension for rating YouTube videos as you browse. Ratings are stored l
 
 ## Features
 
-- **Video Ratings**: 5-star rating per video with an optional comment, or mark as "not relevant" to skip
+- **Video Ratings**: 1–5 star rating per video (0.1 steps) with an optional comment, or mark as "not relevant" to skip
 - **Author Average**: Computed average rating shown inline next to each video, with a link to the author overview
 - **YouTube Integration**: Rating UI injected into YouTube home, search, watch, and channel pages
 - **Author Overview**: Dedicated page listing all rated videos for a specific creator

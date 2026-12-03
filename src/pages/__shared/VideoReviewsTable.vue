@@ -3,16 +3,16 @@
 	import VideoReviewRow from './VideoReviewRow.vue';
 
 	defineProps<{ reviews: VideoReview[] }>();
-	const emit = defineEmits<{ 'delete-review': [videoUrl: string] }>();
+	const emit = defineEmits<{ 'delete-review': [videoId: string] }>();
 </script>
 
 <template>
 	<div class="review-list">
 		<VideoReviewRow
 			v-for="review in reviews"
-			:key="review.videoUrl"
+			:key="review.id"
 			:review="review"
-			@delete="emit('delete-review', review.videoUrl)"
+			@delete="emit('delete-review', review.id)"
 		/>
 	</div>
 </template>

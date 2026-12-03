@@ -3,13 +3,15 @@
 	import Rating from '@/infrastructure/components/Rating.vue';
 	import { Trash2, XCircle } from 'lucide-vue-next';
 	import { formatDate } from '@/infrastructure/utils/dateUtils';
+	import { computed } from 'vue';
 
 	const props = defineProps<{ review: VideoReview }>();
 	const emit = defineEmits<{ delete: [] }>();
 
+	const watchUrl = computed(() => `https://www.youtube.com/watch?v=${props.review.id}`);
+
 	function onDelete() {
-		const title = props.review.videoTitle || props.review.videoUrl;
-		if (confirm(`Remove review for "${title}"?\nThis cannot be undone.`)) {
+		if (confirm(`Remove review for "${props.review.title}"?\nThis cannot be undone.`)) {
 			emit('delete');
 		}
 	}
@@ -18,10 +20,8 @@
 <template>
 	<div class="review-row">
 		<div class="review-row__video">
-			<a :href="review.videoUrl" target="_blank" class="review-row__link">
-				{{ review.videoTitle || review.videoUrl }}
-			</a>
-			<span v-if="review.videoTitle" class="secondary-url">{{ review.videoUrl }}</span>
+			<a :href="watchUrl" target="_blank" class="review-row__link">{{ review.title }}</a>
+			<span class="secondary-url">{{ watchUrl }}</span>
 		</div>
 
 		<div class="review-row__info">

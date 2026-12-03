@@ -43,7 +43,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: overview: list AuthorReviews with averages and linked VideoReviews`
 
-- [ ] 4.1 Adapt overview + author-overview + shared cards/tables to authors-first (`averageRating`, `videoCount`), videos by author sorted by `lastUpdated`, alias/channel links, delete-video + collab-safe delete-author confirm copy; verify list/expand/delete flows
+- [x] 4.1 Adapt overview + author-overview + shared cards/tables to authors-first (`averageRating`, `videoCount`), videos by author sorted by `lastUpdated`, alias/channel links, delete-video + collab-safe delete-author confirm copy; verify list/expand/delete flows
 
 ---
 

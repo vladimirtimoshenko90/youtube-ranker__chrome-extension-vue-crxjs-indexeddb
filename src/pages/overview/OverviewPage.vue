@@ -10,11 +10,7 @@
 	const loading = ref(true);
 
 	const sortedAuthors = computed(() =>
-		[...authors.value].sort((a, b) => {
-			const aMax = Math.max(...a.reviews.map((r) => r.lastUpdated ?? 0));
-			const bMax = Math.max(...b.reviews.map((r) => r.lastUpdated ?? 0));
-			return bMax - aMax;
-		})
+		[...authors.value].sort((a, b) => b.lastUpdated - a.lastUpdated)
 	);
 
 	onMounted(async () => {
@@ -22,20 +18,11 @@
 		loading.value = false;
 	});
 
-	async function onDeleteAuthor(authorUrl: string) {
-		await swClient.deleteAuthor(authorUrl);
-		authors.value = authors.value.filter((a) => a.authorUrl !== authorUrl);
-	}
-
-	async function onDeleteReview(authorUrl: string, videoUrl: string) {
-		await swClient.deleteVideoReview(authorUrl, videoUrl);
-
-		const author = authors.value.find((a) => a.authorUrl === authorUrl);
-		if (author) {
-			author.reviews = author.reviews.filter((r) => r.videoUrl !== videoUrl);
-			if (!author.reviews.length) {
-				authors.value = authors.value.filter((a) => a.authorUrl !== authorUrl);
-			}
+	function onAuthorUpdated(authorId: string, author: AuthorReview | null) {
+		if (!author) {
+			authors.value = authors.value.filter((a) => a.id !== authorId);
+		} else {
+			authors.value = authors.value.map((a) => (a.id === authorId ? author : a));
 		}
 	}
 </script>
@@ -49,10 +36,9 @@
 		<div v-else class="author-list">
 			<AuthorCard
 				v-for="author in sortedAuthors"
-				:key="author.authorUrl"
+				:key="author.id"
 				:author="author"
-				@delete-author="onDeleteAuthor"
-				@delete-review="onDeleteReview"
+				@author-updated="onAuthorUpdated"
 			/>
 		</div>
 	</div>

@@ -14,32 +14,15 @@
 	onMounted(async () => {
 		authorId.value = urlUtils.queryParam('authorId');
 
-		if (!authorId.value) {
-			loading.value = false;
-			return;
+		if (authorId.value) {
+			author.value = await swClient.getAuthor(authorId.value);
 		}
 
-		author.value = await swClient.getAuthorByUrl(`https://www.youtube.com/${authorId.value}`);
 		loading.value = false;
 	});
 
-	async function onDeleteAuthor(authorUrl: string) {
-		await swClient.deleteAuthor(authorUrl);
-		author.value = null;
-	}
-
-	async function onDeleteReview(authorUrl: string, videoUrl: string) {
-		await swClient.deleteVideoReview(authorUrl, videoUrl);
-
-		if (author.value) {
-			author.value = {
-				...author.value,
-				reviews: author.value.reviews.filter((r) => r.videoUrl !== videoUrl)
-			};
-			if (!author.value.reviews.length) {
-				author.value = null;
-			}
-		}
+	function onAuthorUpdated(_authorId: string, updated: AuthorReview | null) {
+		author.value = updated;
 	}
 </script>
 
@@ -53,8 +36,7 @@
 			v-else
 			:author="author"
 			:always-expanded="true"
-			@delete-author="onDeleteAuthor"
-			@delete-review="onDeleteReview"
+			@author-updated="onAuthorUpdated"
 		/>
 	</div>
 </template>

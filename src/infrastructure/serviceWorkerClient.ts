@@ -1,6 +1,5 @@
-import type { AuthorReview } from './storage';
+import type { AuthorInput, AuthorReview, VideoReview, VideoReviewInput } from './storage';
 import { OTHER_MESSAGE_ACTIONS } from '@/service-worker/other-messages/registerOtherMessageHandlers';
-import type { RatingData } from './common/rating-data';
 import { STORAGE_MESSAGE_ACTIONS } from '@/service-worker/storage-messages/registerStorageMessageHandlers';
 
 export const serviceWorkerClient = {
@@ -10,10 +9,10 @@ export const serviceWorkerClient = {
 		});
 	},
 
-	getAuthorByUrl(authorUrl: string): Promise<AuthorReview | null> {
+	getAuthor(authorId: string): Promise<AuthorReview | null> {
 		return chrome.runtime.sendMessage({
-			action: STORAGE_MESSAGE_ACTIONS.GET_AUTHOR_BY_URL,
-			params: { authorUrl }
+			action: STORAGE_MESSAGE_ACTIONS.GET_AUTHOR,
+			params: { authorId }
 		});
 	},
 
@@ -24,30 +23,38 @@ export const serviceWorkerClient = {
 		});
 	},
 
-	deleteAuthor(authorUrl: string): Promise<void> {
+	getVideo(videoId: string): Promise<VideoReview | null> {
+		return chrome.runtime.sendMessage({
+			action: STORAGE_MESSAGE_ACTIONS.GET_VIDEO,
+			params: { videoId }
+		});
+	},
+
+	getVideosByAuthor(authorId: string): Promise<VideoReview[]> {
+		return chrome.runtime.sendMessage({
+			action: STORAGE_MESSAGE_ACTIONS.GET_VIDEOS_BY_AUTHOR,
+			params: { authorId }
+		});
+	},
+
+	deleteAuthor(authorId: string): Promise<void> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.DELETE_AUTHOR,
-			params: { authorUrl }
+			params: { authorId }
 		});
 	},
 
-	rateVideo(
-		authorUrl: string | null,
-		authorName: string,
-		videoUrl: string,
-		videoTitle: string,
-		ratingData: RatingData
-	): Promise<void> {
+	rateVideo(video: VideoReviewInput, authors: AuthorInput[]): Promise<void> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.RATE_VIDEO,
-			params: { authorUrl, authorName, videoUrl, videoTitle, ratingData }
+			params: { video, authors }
 		});
 	},
 
-	deleteVideoReview(authorUrl: string, videoUrl: string): Promise<void> {
+	deleteVideoReview(videoId: string): Promise<void> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.DELETE_VIDEO_REVIEW,
-			params: { authorUrl, videoUrl }
+			params: { videoId }
 		});
 	},
 

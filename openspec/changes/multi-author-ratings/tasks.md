@@ -33,7 +33,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: infrastructure: extend serviceWorkerClient for video-centric ratings`
 
-- [ ] 3.1 Update client methods and broadcast typings to the new SW contract; verify the client module typechecks
+- [x] 3.1 Update client methods and broadcast typings to the new SW contract; verify the client module typechecks
 
 ---
 

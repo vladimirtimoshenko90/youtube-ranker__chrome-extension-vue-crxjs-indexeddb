@@ -1,8 +1,9 @@
 import type { AuthorReview } from '../../infrastructure/storage';
 
 /**
- * In-memory cache for author reviews to reduce database queries
- * Caches promises to prevent duplicate DB queries when multiple concurrent requests hit the same key
+ * In-memory cache for author reviews to reduce database queries.
+ * Keys are AuthorReview.id (YouTube channel UC…).
+ * Caches promises to prevent duplicate DB queries when multiple concurrent requests hit the same key.
  */
 class AuthorReviewsCache {
 	private _cache = new Map<string, Promise<AuthorReview | null>>();
@@ -11,8 +12,8 @@ class AuthorReviewsCache {
 	 * Get author from cache
 	 * Returns cached promise if available, or resolved promise with null if not cached
 	 */
-	get(authorUrl: string): Promise<AuthorReview | null> {
-		return this._cache.get(authorUrl) ?? Promise.resolve(null);
+	get(authorId: string): Promise<AuthorReview | null> {
+		return this._cache.get(authorId) ?? Promise.resolve(null);
 	}
 
 	/**
@@ -20,18 +21,18 @@ class AuthorReviewsCache {
 	 * Caches the promise to ensure concurrent calls share the same DB query
 	 * Clears cache on rejection to allow retry on next call
 	 */
-	getOrAdd(authorUrl: string, getData: () => Promise<AuthorReview | null>): Promise<AuthorReview | null> {
-		const cached = this._cache.get(authorUrl);
+	getOrAdd(authorId: string, getData: () => Promise<AuthorReview | null>): Promise<AuthorReview | null> {
+		const cached = this._cache.get(authorId);
 		if (cached) {
 			return cached;
 		}
 
 		const promise = getData().catch((error) => {
 			// On error, remove from cache to allow retry
-			this._cache.delete(authorUrl);
+			this._cache.delete(authorId);
 			throw error;
 		});
-		this._cache.set(authorUrl, promise);
+		this._cache.set(authorId, promise);
 
 		return promise;
 	}
@@ -40,15 +41,15 @@ class AuthorReviewsCache {
 	 * Upsert author in cache
 	 * Stores a resolved value as a cached promise
 	 */
-	upsert(authorUrl: string, author: AuthorReview | null): void {
-		this._cache.set(authorUrl, Promise.resolve(author));
+	upsert(authorId: string, author: AuthorReview | null): void {
+		this._cache.set(authorId, Promise.resolve(author));
 	}
 
 	/**
 	 * Remove author from cache
 	 */
-	remove(authorUrl: string): void {
-		this._cache.delete(authorUrl);
+	remove(authorId: string): void {
+		this._cache.delete(authorId);
 	}
 }
 

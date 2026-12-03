@@ -23,7 +23,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: service-worker: wire multi-author storage handlers and broadcasts`
 
-- [ ] 2.1 Retire authorUrl-centric actions; wire handlers + cache + broadcasts to the new storage API (rate/skip/delete-video/delete-author/list/get); verify SW payloads round-trip
+- [x] 2.1 Retire authorUrl-centric actions; wire handlers + cache + broadcasts to the new storage API (rate/skip/delete-video/delete-author/list/get); verify SW payloads round-trip
 
 ---
 

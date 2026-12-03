@@ -6,7 +6,7 @@ import { ServiceWorkerNotification } from './notification';
 /**
  * Broadcasts author review changes to all content scripts on YouTube tabs
  */
-export async function broadcastAuthorReview(authorReview: AuthorReview | null, authorUrl: string): Promise<void> {
+export async function broadcastAuthorReview(authorReview: AuthorReview | null, authorId: string): Promise<void> {
 	// Get all YouTube tabs
 	const tabs = await chrome.tabs.query({
 		url: ['*://youtube.com/*', '*://www.youtube.com/*']
@@ -17,7 +17,7 @@ export async function broadcastAuthorReview(authorReview: AuthorReview | null, a
 		action: SERVICE_WORKER_NOTIFICATION_TYPES.AUTHOR_REVIEW_CHANGED,
 		payload: {
 			entity: authorReview,
-			authorUrl: authorUrl
+			authorId
 		}
 	};
 

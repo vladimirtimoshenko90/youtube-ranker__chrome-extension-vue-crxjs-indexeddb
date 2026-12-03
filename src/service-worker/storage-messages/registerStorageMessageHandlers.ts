@@ -1,4 +1,3 @@
-import type { RatingData } from '../../infrastructure/common/rating-data';
 import { authorReviewsCache } from './author-reviews-cache';
 import { authorReviewsStorage } from '../../infrastructure/storage';
 import { broadcastAuthorReview } from '../broadcast-events/broadcastAuthorReview';
@@ -6,12 +5,27 @@ import { broadcastAuthorReview } from '../broadcast-events/broadcastAuthorReview
 // Storage message action constants
 export const STORAGE_MESSAGE_ACTIONS = {
 	LIST_AUTHORS: 'listAuthors',
-	GET_AUTHOR_BY_URL: 'getAuthor',
+	GET_AUTHOR: 'getAuthor',
 	GET_AUTHOR_BY_NAME: 'getAuthorByName',
+	GET_VIDEO: 'getVideo',
+	GET_VIDEOS_BY_AUTHOR: 'getVideosByAuthor',
 	DELETE_AUTHOR: 'deleteAuthor',
 	RATE_VIDEO: 'rateVideo',
 	DELETE_VIDEO_REVIEW: 'deleteVideoReview'
 } as const;
+
+/**
+ * Refresh author cache entry and broadcast the latest entity (or null if removed).
+ */
+async function refreshCacheAndBroadcast(authorId: string): Promise<void> {
+	const author = await authorReviewsStorage.getAuthor(authorId);
+	if (author) {
+		authorReviewsCache.upsert(authorId, author);
+	} else {
+		authorReviewsCache.remove(authorId);
+	}
+	await broadcastAuthorReview(author, authorId);
+}
 
 /**
  * Message handler for storage operations from content scripts
@@ -34,57 +48,61 @@ function handleStorageMessage(
 		let result;
 
 		switch (action) {
-			// Author operations
 			case STORAGE_MESSAGE_ACTIONS.LIST_AUTHORS: {
 				result = await authorReviewsStorage.getAllAuthors();
 				break;
 			}
 
-			case STORAGE_MESSAGE_ACTIONS.GET_AUTHOR_BY_URL: {
-				result = await authorReviewsCache.getOrAdd(params.authorUrl, () =>
-					authorReviewsStorage.getAuthor(params.authorUrl)
+			case STORAGE_MESSAGE_ACTIONS.GET_AUTHOR: {
+				result = await authorReviewsCache.getOrAdd(params.authorId, () =>
+					authorReviewsStorage.getAuthor(params.authorId)
 				);
 				break;
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.GET_AUTHOR_BY_NAME: {
 				result = await authorReviewsStorage.getAuthorByName(params.authorName);
-				!!result && authorReviewsCache.upsert(result.authorUrl, result);
+				if (result) {
+					authorReviewsCache.upsert(result.id, result);
+				}
+				break;
+			}
+
+			case STORAGE_MESSAGE_ACTIONS.GET_VIDEO: {
+				result = await authorReviewsStorage.getVideo(params.videoId);
+				break;
+			}
+
+			case STORAGE_MESSAGE_ACTIONS.GET_VIDEOS_BY_AUTHOR: {
+				result = await authorReviewsStorage.getVideosByAuthor(params.authorId);
 				break;
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.DELETE_AUTHOR: {
-				await authorReviewsStorage.deleteAuthor(params.authorUrl);
-				authorReviewsCache.remove(params.authorUrl);
-				broadcastAuthorReview(null, params.authorUrl);
+				await authorReviewsStorage.deleteAuthor(params.authorId);
+				authorReviewsCache.remove(params.authorId);
+				await broadcastAuthorReview(null, params.authorId);
 				break;
 			}
 
-			// Video review operations
 			case STORAGE_MESSAGE_ACTIONS.RATE_VIDEO: {
-				const ratingData = params.ratingData as RatingData;
-				await authorReviewsStorage.upsertVideoReview(params.authorUrl, params.authorName, {
-					...ratingData,
-					rating: ratingData.rating!,
-					videoUrl: params.videoUrl,
-					videoTitle: params.videoTitle,
-					lastUpdated: Date.now()
-				});
+				await authorReviewsStorage.upsertVideoReview(params.video, params.authors);
 
-				const updatedAuthor = await authorReviewsStorage.getAuthor(params.authorUrl);
-				authorReviewsCache.upsert(params.authorUrl, updatedAuthor);
-
-				broadcastAuthorReview(updatedAuthor, params.authorUrl);
+				for (const author of params.authors) {
+					await refreshCacheAndBroadcast(author.id);
+				}
 				break;
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.DELETE_VIDEO_REVIEW: {
-				await authorReviewsStorage.deleteVideoReview(params.authorUrl, params.videoUrl);
+				const existing = await authorReviewsStorage.getVideo(params.videoId);
+				const authorIds = existing?.authorIds ?? [];
 
-				const updatedAuthor = await authorReviewsStorage.getAuthor(params.authorUrl);
-				authorReviewsCache.upsert(params.authorUrl, updatedAuthor);
+				await authorReviewsStorage.deleteVideoReview(params.videoId);
 
-				broadcastAuthorReview(updatedAuthor, params.authorUrl);
+				for (const authorId of authorIds) {
+					await refreshCacheAndBroadcast(authorId);
+				}
 				break;
 			}
 

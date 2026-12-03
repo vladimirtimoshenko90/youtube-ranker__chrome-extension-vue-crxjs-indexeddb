@@ -6,5 +6,5 @@ export const SERVICE_WORKER_NOTIFICATION_TYPES = {
 
 export interface AuthorReviewChangedPayload {
 	entity: AuthorReview | null;
-	authorUrl: string;
+	authorId: string;
 }

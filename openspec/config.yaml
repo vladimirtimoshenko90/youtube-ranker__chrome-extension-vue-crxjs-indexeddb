@@ -11,7 +11,7 @@ context: |
   Issue tracking: Jira project YRC. When a YRC issue is relevant, use the preconfigured Atlassian MCP (jira_* tools) to read/search it — do not invent ticket content. Prefer one YRC-tied change when an issue exists. Grow openspec/specs/ via archive; do not baseline the whole app first.
   OpenSpec change names: purpose kebab-case folder only — never put YRC-* in the change-folder name. When a YRC issue drives the work, the ticket key MUST appear inside the change artifacts (at least proposal.md) so the root cause stays reverse-engineerable after archive.
   Do not invent storage/client APIs — extend serviceWorkerClient and matching SW handlers. Do not add state libraries unless the change explicitly targets that work.
-  Git commit cadence and subject naming: see operations guidance and www-git-commit-pending skill (/www-git-commit).
+  Git commit cadence and subject naming: see operations guidance and /www-git-commit.
 
 rules:
   proposal:
@@ -30,7 +30,7 @@ operations:
     guidance:
       - "Default git cadence for a change: (1) commit plan after propose, before apply; (2) commit once after apply and archive together."
       - "If apply runs in multiple sessions/slices, commit each coherent partial apply; the final commit should include finishing apply plus archive."
-      - "Commit subjects: [YRC-N: ]<area>: <what was done>. Areas are a fixed vocabulary (see www-git-commit-pending). Natural language after the area; no OpenSpec change-folder name required. Trailing (plan)/(archive) only for plan-only or archive-only commits — never (apply)/(partial). Never start with openspec."
+      - "Commit subjects: [YRC-N: ]<area>: <what was done>. Areas are a fixed vocabulary (see /www-git-commit). Natural language after the area; no OpenSpec change-folder name required. Trailing (plan)/(archive) only for plan-only or archive-only commits — never (apply)/(partial). Never start with openspec."
   archive:
     guidance:
       - "Prefer folding archive (folder move + any spec sync) into the post-apply commit; do not require a third commit for archive in the default path."

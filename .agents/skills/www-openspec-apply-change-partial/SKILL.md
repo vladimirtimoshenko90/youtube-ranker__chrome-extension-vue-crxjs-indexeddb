@@ -36,5 +36,5 @@ slice boundaries.
 ## After the slice
 
 Report which commit slice finished and overall task progress. Hand off to
-**`/www-git-commit`** (`www-git-commit-pending`) before another partial apply.
+**`/www-git-commit`** before another partial apply.
 This skill does not create git commits.

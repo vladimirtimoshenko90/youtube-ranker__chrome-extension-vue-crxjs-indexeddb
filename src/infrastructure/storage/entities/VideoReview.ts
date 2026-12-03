@@ -1,12 +1,13 @@
 /**
- * VideoReview entity
+ * VideoReview entity — rating source of truth, linked to 1..N authors.
  */
 
 export interface VideoReview {
-	videoUrl: string; // 50-100 characters
-	videoTitle: string; // 100-200 characters
-	rating: number; // 1–5 stars in 0.1 steps
+	id: string; // Primary key (YouTube video id)
+	title: string;
+	rating: number | null; // 1–5 in 0.1 steps; null when skipped
 	skipped: boolean;
-	comment: string; // 100-200 characters
-	lastUpdated: number; // Timestamp
+	comment: string;
+	lastUpdated: number;
+	authorIds: string[];
 }

@@ -12,8 +12,8 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: storage: reshape VideoReview and AuthorReview into two stores`
 
-- [ ] 1.1 Schema cutover: reshape `VideoReview` / `AuthorReview` entities; replace `AuthorReviewsDb*` with `dbConfig` / `dbManager` / `rankerDb` (`authorReviews` + `videoReviews`, multiEntry on `authorIds`); update barrel exports; verify DB opens with both stores
-- [ ] 1.2 Storage API: reads + rate/skip/delete-video + collab-safe delete-author (protective upsert, recompute `averageRating`/`videoCount`, orphan-author cleanup on last video delete — per design); verify multi-author rate, delete-video, and delete-author fixtures
+- [x] 1.1 Schema cutover: reshape `VideoReview` / `AuthorReview` entities; replace `AuthorReviewsDb*` with `dbConfig` / `dbManager` / `rankerDb` (`authorReviews` + `videoReviews`, multiEntry on `authorIds`); update barrel exports; verify DB opens with both stores
+- [x] 1.2 Storage API: reads + rate/skip/delete-video + collab-safe delete-author (protective upsert, recompute `averageRating`/`videoCount`, orphan-author cleanup on last video delete — per design); verify multi-author rate, delete-video, and delete-author fixtures
 
 ---
 

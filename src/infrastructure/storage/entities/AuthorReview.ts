@@ -1,11 +1,12 @@
-import type { VideoReview } from './VideoReview';
-
 /**
- * AuthorReview entity
+ * AuthorReview entity — author directory row (no nested reviews).
  */
 
 export interface AuthorReview {
-	authorUrl: string; // Primary key
-	authorName: string;
-	reviews: VideoReview[];
+	id: string; // Primary key (YouTube channel UC…)
+	name: string;
+	alias: string | null;
+	lastUpdated: number;
+	averageRating: number | null;
+	videoCount: number;
 }

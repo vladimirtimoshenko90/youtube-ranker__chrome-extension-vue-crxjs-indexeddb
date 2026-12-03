@@ -1,164 +1,273 @@
 import type { AuthorReview } from './entities/AuthorReview';
 import type { VideoReview } from './entities/VideoReview';
-import { dbManager } from './db/AuthorReviewsDbManager';
+import { dbManager } from './db/dbManager';
+
+/** Scraped author payload passed into rate/skip upserts. */
+export interface AuthorInput {
+	id: string;
+	name: string;
+	alias?: string | null;
+}
+
+/** Video fields for rate/skip (authorIds applied from authors[]). */
+export interface VideoReviewInput {
+	id: string;
+	title: string;
+	rating: number | null;
+	skipped: boolean;
+	comment: string;
+}
 
 /**
- * Provides storage operations for AuthorReview records in IndexedDB
+ * Provides storage operations for AuthorReview + VideoReview records in IndexedDB
  */
 export class AuthorReviewsStorage {
-	private storeName = 'authorReviews';
+	private authorStoreName = 'authorReviews';
+	private videoStoreName = 'videoReviews';
 
 	/**
 	 * Get all author reviews
 	 */
 	async getAllAuthors(): Promise<AuthorReview[]> {
 		const db = await dbManager.getDB();
-		return new Promise((resolve, reject) => {
-			const transaction = db.transaction([this.storeName], 'readonly');
-			const store = transaction.objectStore(this.storeName);
-			const request = store.getAll();
-
-			request.onerror = () => {
-				reject(new Error(`Failed to get all authors: ${request.error}`));
-			};
-
-			request.onsuccess = () => {
-				resolve(request.result || []);
-			};
-		});
+		return this.requestToPromise(db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).getAll());
 	}
 
 	/**
-	 * Get an author review by URL
+	 * Get an author review by id
 	 */
-	async getAuthor(authorUrl: string): Promise<AuthorReview | null> {
+	async getAuthor(id: string): Promise<AuthorReview | null> {
 		const db = await dbManager.getDB();
-		return new Promise((resolve, reject) => {
-			const transaction = db.transaction([this.storeName], 'readonly');
-			const store = transaction.objectStore(this.storeName);
-			const request = store.get(authorUrl);
-
-			request.onerror = () => {
-				reject(new Error(`Failed to get author: ${request.error}`));
-			};
-
-			request.onsuccess = () => {
-				resolve(request.result || null);
-			};
-		});
+		const result = await this.requestToPromise<AuthorReview | undefined>(
+			db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).get(id)
+		);
+		return result ?? null;
 	}
 
 	/**
 	 * Get an author review by name
 	 */
-	async getAuthorByName(authorName: string): Promise<AuthorReview | null> {
+	async getAuthorByName(name: string): Promise<AuthorReview | null> {
 		const db = await dbManager.getDB();
-		return new Promise((resolve, reject) => {
-			const transaction = db.transaction([this.storeName], 'readonly');
-			const store = transaction.objectStore(this.storeName);
-			const index = store.index('authorName');
-			const request = index.get(authorName);
-
-			request.onerror = () => {
-				reject(new Error(`Failed to get author by name: ${request.error}`));
-			};
-
-			request.onsuccess = () => {
-				resolve(request.result || null);
-			};
-		});
+		const result = await this.requestToPromise<AuthorReview | undefined>(
+			db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).index('name').get(name)
+		);
+		return result ?? null;
 	}
 
 	/**
-	 * Delete an author review by URL
+	 * Get a video review by id
 	 */
-	async deleteAuthor(authorUrl: string): Promise<void> {
+	async getVideo(id: string): Promise<VideoReview | null> {
 		const db = await dbManager.getDB();
-		return new Promise((resolve, reject) => {
-			const transaction = db.transaction([this.storeName], 'readwrite');
-			const store = transaction.objectStore(this.storeName);
-			const request = store.delete(authorUrl);
-
-			request.onerror = () => {
-				reject(new Error(`Failed to delete author: ${request.error}`));
-			};
-
-			request.onsuccess = () => {
-				resolve();
-			};
-		});
+		const result = await this.requestToPromise<VideoReview | undefined>(
+			db.transaction([this.videoStoreName], 'readonly').objectStore(this.videoStoreName).get(id)
+		);
+		return result ?? null;
 	}
 
 	/**
-	 * Upsert a video review for an author
-	 * If author doesn't exist, creates it with the video review
-	 * If author exists, adds or updates the video review
+	 * Get video reviews linked to an author, newest lastUpdated first
 	 */
-	async upsertVideoReview(authorUrl: string, authorName: string, videoReview: VideoReview): Promise<void> {
-		let author = await this.getAuthor(authorUrl);
+	async getVideosByAuthor(authorId: string): Promise<VideoReview[]> {
+		const db = await dbManager.getDB();
+		const videos = await this.requestToPromise<VideoReview[]>(
+			db
+				.transaction([this.videoStoreName], 'readonly')
+				.objectStore(this.videoStoreName)
+				.index('authorIds')
+				.getAll(authorId)
+		);
+		return (videos || []).slice().sort((a, b) => b.lastUpdated - a.lastUpdated);
+	}
 
-		if (!author) {
-			// Create new author with this video review
-			author = {
-				authorUrl,
-				authorName,
-				reviews: [{ ...videoReview }]
-			};
-		} else {
-			// Update existing author - add or update video review
-			const videoIndex = author.reviews.findIndex((v) => v.videoUrl === videoReview.videoUrl);
-			if (videoIndex >= 0) {
-				// Update existing video review
-				author.reviews[videoIndex] = { ...videoReview };
+	/**
+	 * Upsert a video review (rate or skip) and protectively upsert linked authors,
+	 * then recompute each author's averageRating and videoCount.
+	 */
+	async upsertVideoReview(video: VideoReviewInput, authors: AuthorInput[]): Promise<void> {
+		if (!authors.length) {
+			throw new Error('upsertVideoReview requires at least one author');
+		}
+
+		const authorIds = authors.map((a) => a.id);
+		const videoReview: VideoReview = {
+			id: video.id,
+			title: video.title,
+			rating: video.skipped ? null : video.rating,
+			skipped: video.skipped,
+			comment: video.comment,
+			lastUpdated: Date.now(),
+			authorIds
+		};
+
+		const db = await dbManager.getDB();
+		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
+		const done = this.transactionDone(tx);
+		const videoStore = tx.objectStore(this.videoStoreName);
+		const authorStore = tx.objectStore(this.authorStoreName);
+
+		await this.requestToPromise(videoStore.put(videoReview));
+
+		for (const author of authors) {
+			await this.protectiveUpsertAuthor(authorStore, author);
+			await this.recomputeAuthorStats(videoStore, authorStore, author.id);
+		}
+
+		await done;
+	}
+
+	/**
+	 * Delete a video review and refresh (or remove) linked authors
+	 */
+	async deleteVideoReview(videoId: string): Promise<void> {
+		const db = await dbManager.getDB();
+		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
+		const done = this.transactionDone(tx);
+		const videoStore = tx.objectStore(this.videoStoreName);
+		const authorStore = tx.objectStore(this.authorStoreName);
+
+		const existing = await this.requestToPromise<VideoReview | undefined>(videoStore.get(videoId));
+		if (!existing) {
+			throw new Error(`Video not found: ${videoId}`);
+		}
+
+		const authorIds = [...existing.authorIds];
+		await this.requestToPromise(videoStore.delete(videoId));
+
+		for (const authorId of authorIds) {
+			const remaining = await this.requestToPromise<VideoReview[]>(
+				videoStore.index('authorIds').getAll(authorId)
+			);
+			if (!remaining.length) {
+				await this.requestToPromise(authorStore.delete(authorId));
 			} else {
-				// Add new video review
-				author.reviews.push({ ...videoReview });
+				await this.recomputeAuthorStats(videoStore, authorStore, authorId);
 			}
 		}
 
-		await this.upsertAuthorReview(author);
+		await done;
 	}
 
 	/**
-	 * Delete a video review from an author
-	 * If this is the last video review, removes the author entirely
+	 * Collab-safe author delete: remove sole-owned videos; strip author from shared videos
+	 * and refresh remaining co-authors; then delete the AuthorReview.
 	 */
-	async deleteVideoReview(authorUrl: string, videoUrl: string): Promise<void> {
-		const author = await this.getAuthor(authorUrl);
-		if (!author) {
-			throw new Error(`Author not found: ${authorUrl}`);
-		}
-
-		// Remove the video review
-		author.reviews = author.reviews.filter((v) => v.videoUrl !== videoUrl);
-
-		// If no reviews left, delete the author entirely
-		if (author.reviews.length === 0) {
-			await this.deleteAuthor(authorUrl);
-		} else {
-			await this.upsertAuthorReview(author);
-		}
-	}
-
-	/**
-	 * Internal: Add or update an author review record
-	 */
-	private async upsertAuthorReview(review: AuthorReview): Promise<string> {
+	async deleteAuthor(authorId: string): Promise<void> {
 		const db = await dbManager.getDB();
+		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
+		const done = this.transactionDone(tx);
+		const videoStore = tx.objectStore(this.videoStoreName);
+		const authorStore = tx.objectStore(this.authorStoreName);
+
+		const existingAuthor = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(authorId));
+		if (!existingAuthor) {
+			throw new Error(`Author not found: ${authorId}`);
+		}
+
+		const linkedVideos = await this.requestToPromise<VideoReview[]>(
+			videoStore.index('authorIds').getAll(authorId)
+		);
+		const coAuthorsToRefresh = new Set<string>();
+
+		for (const video of linkedVideos) {
+			const onlyThisAuthor = video.authorIds.length === 1 && video.authorIds[0] === authorId;
+			if (onlyThisAuthor) {
+				await this.requestToPromise(videoStore.delete(video.id));
+			} else {
+				const nextAuthorIds = video.authorIds.filter((id) => id !== authorId);
+				const updated: VideoReview = { ...video, authorIds: nextAuthorIds };
+				await this.requestToPromise(videoStore.put(updated));
+				for (const coAuthorId of nextAuthorIds) {
+					coAuthorsToRefresh.add(coAuthorId);
+				}
+			}
+		}
+
+		for (const coAuthorId of coAuthorsToRefresh) {
+			await this.recomputeAuthorStats(videoStore, authorStore, coAuthorId);
+		}
+
+		await this.requestToPromise(authorStore.delete(authorId));
+		await done;
+	}
+
+	private async protectiveUpsertAuthor(
+		authorStore: IDBObjectStore,
+		author: AuthorInput
+	): Promise<void> {
+		const existing = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(author.id));
+		const alias = author.alias ?? null;
+
+		if (!existing) {
+			const created: AuthorReview = {
+				id: author.id,
+				name: author.name,
+				alias,
+				lastUpdated: Date.now(),
+				averageRating: null,
+				videoCount: 0
+			};
+			await this.requestToPromise(authorStore.put(created));
+			return;
+		}
+
+		const refreshed: AuthorReview = {
+			...existing,
+			name: author.name,
+			alias,
+			lastUpdated: Date.now()
+		};
+		await this.requestToPromise(authorStore.put(refreshed));
+	}
+
+	private async recomputeAuthorStats(
+		videoStore: IDBObjectStore,
+		authorStore: IDBObjectStore,
+		authorId: string
+	): Promise<void> {
+		const author = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(authorId));
+		if (!author) {
+			return;
+		}
+
+		const videos = await this.requestToPromise<VideoReview[]>(
+			videoStore.index('authorIds').getAll(authorId)
+		);
+		const videoCount = videos.length;
+		const numericRatings = videos
+			.filter((v) => !v.skipped && v.rating != null)
+			.map((v) => v.rating as number);
+		const averageRating =
+			numericRatings.length === 0
+				? null
+				: numericRatings.reduce((sum, r) => sum + r, 0) / numericRatings.length;
+
+		const updated: AuthorReview = {
+			...author,
+			videoCount,
+			averageRating,
+			lastUpdated: Date.now()
+		};
+		await this.requestToPromise(authorStore.put(updated));
+	}
+
+	private requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
 		return new Promise((resolve, reject) => {
-			const transaction = db.transaction([this.storeName], 'readwrite');
-			const store = transaction.objectStore(this.storeName);
-
-			// Use put to insert or update
-			const request = store.put(review);
-
 			request.onerror = () => {
-				reject(new Error(`Failed to upsert author: ${request.error}`));
+				reject(request.error ?? new Error('IndexedDB request failed'));
 			};
-
 			request.onsuccess = () => {
-				resolve(request.result as string);
+				resolve(request.result);
 			};
+		});
+	}
+
+	private transactionDone(tx: IDBTransaction): Promise<void> {
+		return new Promise((resolve, reject) => {
+			tx.oncomplete = () => resolve();
+			tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
+			tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
 		});
 	}
 }

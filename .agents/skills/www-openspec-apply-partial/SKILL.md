@@ -1,14 +1,14 @@
 ---
-name: www-openspec-apply-change-partial
+name: www-openspec-apply-partial
 description: >-
   Commit-scoped OpenSpec apply: same as openspec-apply-change, but only the next
   incomplete ## Commit N slice in tasks.md, then stop for /www-git-commit. Use when
-  the user asks for www-openspec-apply-change-partial, partial apply, next commit
+  the user asks for www-openspec-apply-partial, partial apply, next commit
   slice, or commit-fenced apply — not when they want every remaining task applied.
 disable-model-invocation: true
 ---
 
-# www-openspec-apply-change-partial
+# www-openspec-apply-partial
 
 Same job as stock **`openspec-apply-change`**, but **one git-commit slice at a
 time**. Do not re-implement apply mechanics here; do not edit OpenSpec library

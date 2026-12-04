@@ -69,11 +69,11 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 ## Commit 7 — Other surfaces
 
-**Boundary:** home / search / watch-sidebar / channel inject only. No OpenSpec archive here.
+**Boundary:** home / search / watch-sidebar / channel inject, plus minimal shared scraping helper extraction/alignment needed to support those surfaces. No OpenSpec archive here.
 
 **Suggested subject:** `YRC-12: content-scripts: pass co-authors on readonly surfaces`
 
-- [ ] 7.1 Pass best-effort `{ id, name, alias? }` on remaining surfaces without blocking inject; verify readonly widgets (manual: home, search, watch-sidebar, channel)
+- [x] 7.1 Pass best-effort `{ id, name, alias? }` on remaining surfaces; for now do not inject when no author id is scrapable (door open later for author-less cards); verify readonly widgets when authors are present (manual: home, search, watch-sidebar, channel)
 
 ---
 

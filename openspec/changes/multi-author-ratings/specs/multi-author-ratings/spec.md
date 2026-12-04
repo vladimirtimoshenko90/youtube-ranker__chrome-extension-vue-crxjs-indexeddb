@@ -58,6 +58,17 @@ On the watch main surface, when the page exposes multiple co-authors for the cur
 - **THEN** the editable watch-main video rating widget is present
 - **AND** saving a rating associates the video with each scraped co-author id
 
+### Requirement: Inject expects scrapable authors (current default)
+When scraping a video for rating inject on any surface, the system MUST treat a detectable author id as the normal success path. For the current product rule, if no author id can be scraped, the system MUST NOT mount the rating widget for that card or watch surface. This is the strong default because author average ratings matter at least as much as the per-video rating; it is not a permanent prohibition on author-less inject — a later change MAY allow mounting or rating flows when authors cannot be scraped, without inventing author ids.
+
+#### Scenario: Readonly card with scrapable author mounts
+- **WHEN** a home, search, watch-sidebar, or channel card scrape yields a video id/title and at least one author id
+- **THEN** the readonly rating widget may mount for that card
+
+#### Scenario: No scrapable author skips inject for now
+- **WHEN** a card or watch scrape yields a video id/title but no author id
+- **THEN** the rating widget is not mounted for that item under the current rule
+
 ### Requirement: Author average uses linked videos only
 An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric ratings of VideoReviews that list that author’s id, and MUST update when any such VideoReview’s rating is saved, changed, or removed. Average refresh MUST run after the protective AuthorReview upsert for that save.
 

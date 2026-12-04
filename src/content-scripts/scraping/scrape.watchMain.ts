@@ -1,24 +1,13 @@
 import type { AuthorInput } from '@/infrastructure/storage';
 import { urlUtils } from '@/infrastructure/utils/urlUtils';
 import type { ScrapedVideoData } from './ScrapedVideoData';
-
-const CHANNEL_ID_RE = /^UC[\w-]+$/;
-
-// ---------------------------------------------------------------------------
-// Shared (reuse from other surfaces later)
-// ---------------------------------------------------------------------------
-
-function aliasFromPath(path: string | null | undefined): string | null {
-	if (!path) return null;
-	const match = path.match(/^\/@([^/?#]+)/);
-	return match ? decodeURIComponent(match[1]) : null;
-}
-
-function aliasFromText(text: string | null | undefined): string | null {
-	if (!text) return null;
-	const match = text.replace(/[\u200e\u200f\u2066-\u2069]/g, '').match(/@([\w.-]+)/);
-	return match ? match[1] : null;
-}
+import {
+	aliasFromPath,
+	aliasFromText,
+	authorFromChannelAnchor,
+	isChannelId,
+	pageChannelId
+} from './utils';
 
 /** Walk YouTube command trees for browseEndpoint { browseId, canonicalBaseUrl }. */
 function browseEndpoint(node: unknown): { browseId?: string; canonicalBaseUrl?: string } | null {
@@ -39,10 +28,7 @@ function browseEndpoint(node: unknown): { browseId?: string; canonicalBaseUrl?: 
 	return null;
 }
 
-/**
- * Authors from a videoOwnerRenderer-shaped object (collab dialog list or single owner).
- * Shared: any surface that can reach this JSON can reuse it.
- */
+/** Authors from a videoOwnerRenderer-shaped object (collab dialog list or single owner). */
 function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 	if (!owner || typeof owner !== 'object') return [];
 	const data = owner as any;
@@ -60,7 +46,7 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 			const browse = browseEndpoint(title);
 			const id = browse?.browseId as string | undefined;
 			const name = (title?.content as string | undefined)?.trim();
-			if (!id || !CHANNEL_ID_RE.test(id) || !name || seen.has(id)) continue;
+			if (!isChannelId(id) || !name || seen.has(id)) continue;
 			seen.add(id);
 			authors.push({
 				id,
@@ -74,38 +60,9 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 	const browse =
 		browseEndpoint(data.navigationEndpoint) ?? browseEndpoint(data.title?.runs?.[0]);
 	const name = (data.title?.runs?.[0]?.text as string | undefined)?.trim() ?? '';
-	if (!browse?.browseId || !CHANNEL_ID_RE.test(browse.browseId) || !name) return [];
+	if (!isChannelId(browse?.browseId) || !name) return [];
 	return [{ id: browse.browseId, name, alias: aliasFromPath(browse.canonicalBaseUrl) }];
 }
-
-function authorFromChannelAnchor(link: Element): AuthorInput | null {
-	const href = link.getAttribute('href')?.trim() ?? '';
-	const name = link.textContent?.trim() ?? '';
-	if (!name) return null;
-
-	const id =
-		href.match(/\/channel\/(UC[\w-]+)/)?.[1] ??
-		document
-			.querySelector('#microformat span[itemprop="author"] link[itemprop="url"]')
-			?.getAttribute('href')
-			?.match(/\/channel\/(UC[\w-]+)/)?.[1] ??
-		document.querySelector('meta[itemprop="channelId"]')?.getAttribute('content') ??
-		null;
-	if (!id || !CHANNEL_ID_RE.test(id)) return null;
-
-	let alias: string | null = null;
-	try {
-		const path = href.startsWith('/') ? href : new URL(href, 'https://www.youtube.com').pathname;
-		alias = aliasFromPath(path);
-	} catch {
-		alias = null;
-	}
-	return { id, name, alias };
-}
-
-// ---------------------------------------------------------------------------
-// Watch main
-// ---------------------------------------------------------------------------
 
 function watchMainAuthorsFromYtInitialData(videoId: string): AuthorInput[] {
 	const text = Array.from(document.querySelectorAll('script'))
@@ -176,7 +133,7 @@ function watchMainAuthors(primaryInner: Element, videoId: string): AuthorInput[]
 	const channelName = primaryInner.querySelector('ytd-video-owner-renderer ytd-channel-name');
 	if (!channelName || channelName.hasAttribute('hidden')) return [];
 	const link = channelName.querySelector('a.yt-simple-endpoint, a');
-	const author = link ? authorFromChannelAnchor(link) : null;
+	const author = authorFromChannelAnchor(link, pageChannelId());
 	return author ? [author] : [];
 }
 

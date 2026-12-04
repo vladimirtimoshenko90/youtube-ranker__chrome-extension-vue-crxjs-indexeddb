@@ -148,7 +148,7 @@ Extend `serviceWorkerClient` + matching SW actions (replace authorUrl-centric ra
 - Collab owner UI (avatar stack / attributed name / hidden `ytd-channel-name`): parse current video’s co-authors list (dialog / owner renderer data), not a global page search for “Соавторы” (SPA residue risk).
 - Single-author: classic owner link + channel id from microdata/player fields + alias from `/@…` when present.
 - Pass full author list (`id`, `name`, `alias?`) into inject/rate; watch-main must not early-return when classic channel-name link is absent.
-- Other surfaces: best-effort author list (often one); prefer author `id` when scrapable; alias optional per surface.
+- Other surfaces: best-effort author list (often one); alias optional per surface. **For now (default path):** require at least one scrapable author `id` to mount — author averages matter more than a video-only widget; do not invent authors or mount with an empty `authors` list. **Later (escape hatch):** a future change MAY allow inject/rate flows for cards where authors are not scrapable; keep scrape/inject shaped so that relaxation does not need a redesign.
 
 ### 7. Read path for inject lists
 
@@ -162,7 +162,8 @@ Batch load `VideoReview`s by `id` for on-screen cards; batch-load `AuthorReview`
 ## Risks / Trade-offs
 
 - **[Risk] YouTube DOM/JSON for co-authors changes** → Isolate scrape helpers per surface; manual verify watch-main on 1-, 2-, and 4-author snapshots/pages.
-- **[Risk] Partial author lists on non-watch surfaces** → Links/overview may be incomplete until user opens watch-main; acceptable for v1; do not invent authors.
+- **[Risk] Cards without a scrapable UC… id** → `/@alias`-only or name-only rows skip inject under the current rule; acceptable for now (prefer no widget over averages-blind mount). Collab co-authors beyond the card’s visible owner may stay incomplete until watch-main. Do not invent authors.
+- **[Trade-off] Author-required inject is the strong default, not an eternal hard law** → v1 fails closed without author id; leaving room later for author-less video-only inject if product wants it — storage already rejects rate/skip with zero authors until that path is designed.
 - **[Risk] Missing alias on some surfaces** → Allow null alias; still upsert name/id; links fall back to `/channel/{id}`.
 - **[Risk] Average / videoCount drift if a write skips refresh** → Keep upsert + recompute of both fields inside the single rate/delete storage API (recompute from index, not ±1).
 - **[Risk] Dense UI for many co-authors** → Accept for v1 (N ≤ ~10); compact layout later if needed.

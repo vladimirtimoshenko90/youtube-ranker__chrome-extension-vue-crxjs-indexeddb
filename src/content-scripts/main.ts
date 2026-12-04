@@ -1,4 +1,5 @@
 import { injectRatings } from './injectRatings';
+import { scrapeWatchMain } from './scraping/scrape.watchMain';
 
 function handleHomeVideos() {
 	if (window.location.pathname !== '/') return;
@@ -41,22 +42,14 @@ function handleSearchVideos() {
 
 function handleWatchMain() {
 	if (window.location.pathname !== '/watch') return;
-	const el_primaryInner = document.querySelector('#primary-inner');
-	if (!el_primaryInner) return;
-
-	if (el_primaryInner.querySelector('.rating-root')) return;
 
 	const el_injectInto = document.querySelector('#player-container ytd-player');
-	const el_videoTitle = el_primaryInner.querySelector('#primary-inner #title-row h1');
-	const el_authorLink = el_primaryInner.querySelector('.ytd-channel-name a');
-	if (!el_injectInto || !el_videoTitle || !el_authorLink) return;
+	if (!el_injectInto || el_injectInto.querySelector('.rating-root')) return;
 
-	injectRatings(el_injectInto, 'watch-main', false, {
-		videoUrl: window.location.href.trim(),
-		videoTitle: el_videoTitle.textContent!.trim(),
-		authorUrl: `https://www.youtube.com${el_authorLink.getAttribute('href')!.trim()}`,
-		authorName: el_authorLink.textContent!.trim()
-	});
+	const videoData = scrapeWatchMain();
+	if (!videoData) return;
+
+	injectRatings(el_injectInto, 'watch-main', false, videoData);
 }
 
 function handleWatchSidebar() {

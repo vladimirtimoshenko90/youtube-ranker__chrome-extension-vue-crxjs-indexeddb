@@ -1,23 +1,19 @@
 import VideoRatingsInject, { RatingsInjectContext } from './VideoRatingsInject.vue';
 
-import type { AuthorInput } from '@/infrastructure/storage';
+import type { ScrapedVideoData } from './scraping/ScrapedVideoData';
 import { createApp } from 'vue';
 
 export function injectRatings(
 	el_injectInto: Element,
 	context: RatingsInjectContext,
 	readOnly: boolean,
-	videoInfo: {
-		videoId: string;
-		videoTitle: string;
-		authors: AuthorInput[];
-	}
+	videoData: ScrapedVideoData
 ): void {
 	const el_root = document.createElement('div');
 	el_injectInto.appendChild(el_root);
 
 	const app = createApp(VideoRatingsInject, {
-		...videoInfo,
+		...videoData,
 		context,
 		readOnly
 	});

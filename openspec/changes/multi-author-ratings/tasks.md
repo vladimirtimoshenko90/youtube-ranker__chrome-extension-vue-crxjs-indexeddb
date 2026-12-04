@@ -63,7 +63,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: watch: extract co-authors and restore editable collab rating`
 
-- [ ] 6.1 Scrape co-authors + wire `injectRatings` (remove collab early-return); verify editable widget and multi-author save (manual: watch-main; snapshots OK)
+- [x] 6.1 Scrape co-authors + wire `injectRatings` (remove collab early-return); verify editable widget and multi-author save (manual: watch-main; snapshots OK)
 
 ---
 

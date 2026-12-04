@@ -53,7 +53,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: shared-ui: show video rating and all co-author averages`
 
-- [ ] 5.1 Switch props/load/save/delete to video `id` + `authors[]`; show each author’s `averageRating` beside the video rating; verify 1- and 2+-author layouts
+- [x] 5.1 Switch props/load/save/delete to video `id` + `authors[]`; show each author’s `averageRating` beside the video rating; verify 1- and 2+-author layouts
 
 ---
 

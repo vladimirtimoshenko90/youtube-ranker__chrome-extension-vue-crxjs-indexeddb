@@ -1,28 +1,16 @@
 import VideoRatingsInject, { RatingsInjectContext } from './VideoRatingsInject.vue';
 
+import type { AuthorInput } from '@/infrastructure/storage';
 import { createApp } from 'vue';
-
-function sanitizeVideoUrl(url: string): string {
-	try {
-		const parsed = new URL(url);
-		const v = parsed.searchParams.get('v');
-		const clean = new URL(parsed.origin + parsed.pathname);
-		if (v) clean.searchParams.set('v', v);
-		return clean.toString();
-	} catch {
-		return url;
-	}
-}
 
 export function injectRatings(
 	el_injectInto: Element,
 	context: RatingsInjectContext,
 	readOnly: boolean,
 	videoInfo: {
-		videoUrl: string;
+		videoId: string;
 		videoTitle: string;
-		authorUrl: string | null;
-		authorName: string;
+		authors: AuthorInput[];
 	}
 ): void {
 	const el_root = document.createElement('div');
@@ -30,7 +18,6 @@ export function injectRatings(
 
 	const app = createApp(VideoRatingsInject, {
 		...videoInfo,
-		videoUrl: sanitizeVideoUrl(videoInfo.videoUrl),
 		context,
 		readOnly
 	});

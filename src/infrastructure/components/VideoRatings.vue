@@ -4,12 +4,12 @@
 	import RatingModal from './RatingModal.vue';
 	import Rating from './Rating.vue';
 	import type { RatingData } from '../common/rating-data';
+	import type { AuthorReview, VideoReview } from '../storage';
 	import { serviceWorkerClient as swClient } from '../serviceWorkerClient';
 
 	const props = defineProps<{
-		videoRating: RatingData | null;
-		authorRating: number | null;
-		authorUrl: string | null;
+		video: VideoReview | null;
+		authors: AuthorReview[];
 		readOnly?: boolean;
 	}>();
 
@@ -24,17 +24,15 @@
 		emit('updateRating', data);
 	};
 
-	const openAuthorOverview = () => {
-		if (!props.authorUrl) return;
-		const authorId = new URL(props.authorUrl).pathname.slice(1);
+	const openAuthorOverview = (authorId: string) => {
 		swClient.openAuthorOverview(authorId);
 	};
 </script>
 
 <template>
 	<div class="video-metrics" @click="!props.readOnly && (isModalOpen = true)">
-		<span v-if="!videoRating" class="rate-prompt">{{ props.readOnly ? 'not rated yet' : 'Rate video?' }}</span>
-		<span class="skipped" v-else-if="videoRating.skipped">
+		<span v-if="!video" class="rate-prompt">{{ props.readOnly ? 'not rated yet' : 'Rate video?' }}</span>
+		<span class="skipped" v-else-if="video.skipped">
 			<MinusCircle :size="14" />
 			<span class="skipped__text">not relevant</span>
 			<button v-if="!props.readOnly" class="delete-btn" @click.stop.prevent="emit('deleteRating')">
@@ -42,25 +40,32 @@
 			</button>
 		</span>
 		<span v-else class="rating-row">
-			<Rating :model-value="videoRating.rating" :star-size="24" readonly />
+			<Rating :model-value="video.rating" :star-size="24" readonly />
 			<button v-if="!props.readOnly" class="delete-btn" @click.stop.prevent="emit('deleteRating')">
 				<Trash2 :size="18" />
 			</button>
 		</span>
 
-		<p v-if="videoRating?.comment" class="comment">{{ videoRating.comment }}</p>
+		<p v-if="video?.comment" class="comment">{{ video.comment }}</p>
 
-		<div v-if="authorRating" class="author-rating">
-			<Rating :model-value="authorRating" :star-size="15" readonly />
-			<button v-if="props.authorUrl" class="author-link" @click.stop.prevent="openAuthorOverview">Author</button>
-			<span v-else>Author</span>
+		<div class="author-ratings">
+			<div
+				v-for="author in authors.filter((a) => a.averageRating)"
+				:key="author.id"
+				class="author-rating"
+			>
+				<Rating :model-value="author.averageRating" :star-size="15" readonly />
+				<button class="author-link" @click.stop.prevent="openAuthorOverview(author.id)">
+					{{ author.name }}
+				</button>
+			</div>
 		</div>
 	</div>
 
 	<RatingModal
 		:is-open="isModalOpen"
 		title="Update Rating"
-		:data="videoRating"
+		:data="video"
 		@close="isModalOpen = false"
 		@save="handleSaveRating"
 	/>
@@ -125,6 +130,13 @@
 			overflow: hidden;
 			word-break: break-word;
 			text-align: center;
+		}
+
+		.author-ratings {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
 		}
 
 		.author-rating {

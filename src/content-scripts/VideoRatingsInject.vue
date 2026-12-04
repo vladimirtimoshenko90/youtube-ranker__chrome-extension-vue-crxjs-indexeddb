@@ -3,59 +3,62 @@
 	import VideoRatings from '@/infrastructure/components/VideoRatings.vue';
 	import { useServiceWorkerEvent } from '@/infrastructure/useServiceWorkerEvent';
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
-	import { AuthorReview, VideoReview } from '@/infrastructure/storage';
+	import type { AuthorInput, AuthorReview, VideoReview } from '@/infrastructure/storage';
 	import { SERVICE_WORKER_NOTIFICATION_TYPES } from '@/service-worker/broadcast-events/notification-types';
 	import type { AuthorReviewChangedPayload } from '@/service-worker/broadcast-events/notification-types';
-	import { ref, onMounted, computed } from 'vue';
+	import { ref, onMounted } from 'vue';
 
 	export type RatingsInjectContext = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
 
 	const props = defineProps<{
 		context: RatingsInjectContext;
 		readOnly: boolean;
-		videoUrl: string;
+		videoId: string;
 		videoTitle: string;
-		authorUrl: string | null;
-		authorName: string;
+		authors: AuthorInput[];
 	}>();
 
-	const author = ref<AuthorReview | null>(null);
 	const video = ref<VideoReview | null>(null);
+	const authors = ref<AuthorReview[]>([]);
 
-	const authorRating = computed(() => {
-		const ratings = author.value?.reviews.filter((r) => !r.skipped && !!r.rating) || [];
-		return !ratings.length ? null : ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
-	});
+	async function loadVideo() {
+		video.value = await swClient.getVideo(props.videoId);
+	}
 
-	const videoRating = computed(() => {
-		return !!video.value ? { ...video.value } : null;
-	});
+	async function loadAuthors() {
+		authors.value = (
+			await Promise.all(props.authors.map((author) => swClient.getAuthor(author.id)))
+		).filter((review) => review) as AuthorReview[];
+	}
 
 	const handleUpdateRating = async (updatedRating: RatingData) => {
-		await swClient.rateVideo(props.authorUrl, props.authorName, props.videoUrl, props.videoTitle, updatedRating);
+		await swClient.rateVideo(
+			{ ...updatedRating, id: props.videoId, title: props.videoTitle },
+			props.authors
+		);
+		void loadVideo();
+		void loadAuthors();
 	};
 
 	const handleDeleteRating = async () => {
 		if (!confirm(`Remove your rating for "${props.videoTitle}"?`)) return;
-		await swClient.deleteVideoReview(props.authorUrl ?? author.value?.authorUrl ?? '', props.videoUrl);
+		await swClient.deleteVideoReview(props.videoId);
+		video.value = null;
+		void loadAuthors();
 	};
 
-	onMounted(async () => {
-		if (props.authorUrl) {
-			author.value = await swClient.getAuthorByUrl(props.authorUrl);
-		} else {
-			author.value = await swClient.getAuthorByName(props.authorName);
-		}
-		video.value = author.value?.reviews.find((r) => r.videoUrl === props.videoUrl) || null;
+	onMounted(() => {
+		void loadVideo();
+		void loadAuthors();
 	});
 
 	useServiceWorkerEvent<AuthorReviewChangedPayload>(
 		SERVICE_WORKER_NOTIFICATION_TYPES.AUTHOR_REVIEW_CHANGED,
-		({ entity, authorUrl }) => {
-			if (authorUrl === props.authorUrl || authorUrl === author.value?.authorUrl) {
-				author.value = entity;
-				video.value = author.value?.reviews.find((r) => r.videoUrl === props.videoUrl) || null;
-			}
+		({ entity, authorId }) => {
+			if (!props.authors.some((a) => a.id === authorId)) return;
+			authors.value = entity
+				? [...authors.value.filter((a) => a.id !== authorId), entity]
+				: authors.value.filter((a) => a.id !== authorId);
 		}
 	);
 </script>
@@ -63,9 +66,8 @@
 <template>
 	<div :class="`rating-root rating-root__${props.context}`" @click.stop.prevent="() => {}">
 		<VideoRatings
-			:videoRating="videoRating"
-			:authorRating="authorRating"
-			:authorUrl="props.authorUrl"
+			:video="video"
+			:authors="authors"
 			:readOnly="props.readOnly"
 			@updateRating="handleUpdateRating"
 			@deleteRating="handleDeleteRating"

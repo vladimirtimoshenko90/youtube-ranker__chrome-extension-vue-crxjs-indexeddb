@@ -9,7 +9,8 @@
 	},
 	"search.exclude": {
 		"**/node_modules": true,
-		".vscode": true
+		".vscode": true,
+		"openspec": true
 	},
 
 	"prettier.printWidth": 120,

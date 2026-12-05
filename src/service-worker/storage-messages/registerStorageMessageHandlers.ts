@@ -1,6 +1,6 @@
 import { authorReviewsCache } from './author-reviews-cache';
 import { authorReviewsStorage } from '../../infrastructure/storage';
-import { broadcastAuthorReview } from '../broadcast-events/broadcastAuthorReview';
+import { broadcastAuthorReview } from './broadcast.author-review';
 
 // Storage message action constants
 export const STORAGE_MESSAGE_ACTIONS = {

@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted } from 'vue';
 
-import type { ServiceWorkerNotification } from '@/service-worker/broadcast-events/notification';
+import type { ServiceWorkerNotification } from '@/infrastructure/sw-notifications';
 
 export function useServiceWorkerEvent<T>(action: string, handler: (payload: T) => void): void {
 	function onMessage(message: ServiceWorkerNotification<unknown>) {

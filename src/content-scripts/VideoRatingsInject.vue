@@ -4,8 +4,10 @@
 	import { useServiceWorkerEvent } from '@/infrastructure/useServiceWorkerEvent';
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
 	import type { AuthorInput, AuthorReview, VideoReview } from '@/infrastructure/storage';
-	import { SERVICE_WORKER_NOTIFICATION_TYPES } from '@/service-worker/broadcast-events/notification-types';
-	import type { AuthorReviewChangedPayload } from '@/service-worker/broadcast-events/notification-types';
+	import {
+		SERVICE_WORKER_NOTIFICATION_TYPES,
+		type AuthorReviewChangedPayload
+	} from '@/infrastructure/sw-notifications';
 	import { ref, onMounted } from 'vue';
 
 	export type RatingsInjectContext = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';

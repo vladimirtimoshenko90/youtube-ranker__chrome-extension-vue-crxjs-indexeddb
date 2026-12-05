@@ -1,4 +1,4 @@
-import { AuthorReview } from '@/infrastructure/storage';
+import type { AuthorReview } from '@/infrastructure/storage';
 
 export const SERVICE_WORKER_NOTIFICATION_TYPES = {
 	AUTHOR_REVIEW_CHANGED: 'authorReviewChanged'

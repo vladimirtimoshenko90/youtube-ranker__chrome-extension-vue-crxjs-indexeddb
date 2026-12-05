@@ -4,6 +4,8 @@ Implementation only. Each `## Commit N` is a **hard git commit boundary**: finis
 
 Behavior detail (denorms, delete cascades, field names) lives in `design.md` / specs — follow those; do not re-derive in ad hoc ways.
 
+**Remaining (8–11):** implement in order. Done commits 1–7 stay checked; Commit 7’s readonly path is incomplete until Commit 8 (channel ids). Commit 11 replaces today’s unlink-on-delete-author storage with sole-owned-only (design §1d).
+
 ---
 
 ## Commit 1 — Storage
@@ -77,8 +79,51 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 ---
 
+## Commit 8 — Readonly inject channel ids
+
+**Boundary:** content-script scraping + `main.ts` surface gates. Watch-main scrape stays as-is unless a tiny shared helper is needed. One commit; separate tickets per surface that currently fails to show ratings.
+
+**Suggested subject:** `YRC-12: content-scripts: scrape channel ids on readonly surfaces`
+
+- [ ] 8.1 **Home:** when card DOM only has `/@handle` or a plain name, read `UC…` / `browseId` from card/page data; keep `/@` as alias only; verify rating widgets inject on home cards when a channel id is available (still skip when none exists)
+- [ ] 8.2 **Search:** same channel-id scrape for `ytd-video-renderer` results; verify widgets inject on search results when a channel id is available
+- [ ] 8.3 **Watch-sidebar:** same for related/sidebar lockups (name-only DOM today); verify widgets inject on watch sidebar cards when a channel id is available
+- [ ] 8.4 **Channel:** same for channel tab lockups; also run the channel inject gate for `/channel/UC…` paths (not only `/@…`); verify widgets inject on channel videos when a channel id is available
+
+---
+
+## Commit 9 — Video review broadcasts
+
+**Boundary:** SW notification types + broadcast helper + storage handlers; inject/overview listeners that consume video changes. Author broadcasts stay as-is.
+
+**Suggested subject:** `YRC-12: service-worker: broadcast video review changes`
+
+- [ ] 9.1 Add `VIDEO_REVIEW_CHANGED` (payload: video entity or null + `videoId`); fire on rate/skip, delete-video, and videos actually removed by delete-author; wire inject/overview listeners for that video id; verify another open page updates when a video rating is saved or removed
+
+---
+
+## Commit 10 — Upsert dropped-author refresh
+
+**Boundary:** `infrastructure/storage` only.
+
+**Suggested subject:** `YRC-12: storage: refresh authors dropped from video upsert`
+
+- [ ] 10.1 On video upsert, load previous `authorIds`, then refresh or orphan-delete authors no longer listed; verify re-save that shrinks the author list updates `averageRating`/`videoCount` (or deletes the orphan)
+
+---
+
+## Commit 11 — Delete-author sole-owned only
+
+**Boundary:** storage `deleteAuthor` + overview confirm copy (drop any unlink/rewrite path; SW only broadcasts deleted sole-owned videos + deleted author).
+
+**Suggested subject:** `YRC-12: storage: delete-author removes sole-owned videos only`
+
+- [ ] 11.1 Change `deleteAuthor` to delete sole-owned videos only and leave shared/multi-author videos untouched (no unlink / no co-author recompute); update overview confirm copy to match; verify shared rows and co-author denorms stay unchanged while sole-owned videos and the AuthorReview are removed
+
+---
+
 ## Agent notes
 
 - Stop at each commit fence; commit before the next slice.
-- Intermediate builds may be incomplete until Commit 6+.
+- Apply from Commit 8 onward; do not re-open 1–7 unless a regression forces it.
 - Archive / spec sync is owner-handled, not part of these tasks.

@@ -12,8 +12,9 @@
 - Content-scripts (especially watch-main) extract **all** co-authors when present and pass them into rate/load APIs; restore editable widget on multi-author watch pages.
 - Inject/watch UI shows the video rating picker/display **and** every co-author’s `averageRating`.
 - Overview / author-overview list `AuthorReview`s with `averageRating` and `videoCount`; expand loads that author’s `VideoReview`s sorted by `lastUpdated`; prefer `/@alias` links when present.
-- Deleting an `AuthorReview` from overview: for each linked `VideoReview`, **delete the video if that author was the only one**, otherwise **remove the author id from `authorIds`** and refresh remaining co-authors’ `averageRating` / `videoCount`; then delete the `AuthorReview`. Do not wipe shared collab videos for other authors.
+- Deleting an `AuthorReview` from overview: load that author’s videos; **fully delete only sole-owned ones**; **do not modify shared/multi-author videos** (leave their `authorIds` and rating as-is — co-author denorms unchanged). Then delete the `AuthorReview`. Accept that shared rows may still list the deleted author id until a later video re-save. Do not wipe shared collab videos for other authors.
 - Extend `serviceWorkerClient` + SW storage handlers/broadcasts for the new shape (no parallel client).
+- Fix readonly-surface inject: home / search / watch-sidebar / channel must scrape stable channel ids (`UC…`) from card/page data when the DOM only shows handle or name (watch-main already works).
 
 ### Out of scope
 

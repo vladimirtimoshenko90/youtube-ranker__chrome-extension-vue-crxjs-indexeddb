@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md — Why (YRC-12 and subtasks YRC-36–YRC-40). Today IndexedDB is a single `authorReviews` store keyed by `authorUrl` with nested `reviews[]` (`AuthorReview` / `VideoReview`). Rate/get/delete flow through `authorReviewsStorage`, SW `STORAGE_MESSAGE_ACTIONS`, `serviceWorkerClient`, and inject/overview UIs that assume one author per video. Watch-main fails closed when `.ytd-channel-name a` is missing on collab owner UI. Snapshots under the user’s Downloads `yt-ranker-dom-snapshots` folder (outside git) confirm co-author `browseId` + display name + `@alias` are available from the owner “Соавторы” dialog or classic single-owner DOM/microdata.
+See proposal.md — Why (YRC-12 and subtasks YRC-36–YRC-40). Commits 1–7 landed the video-centric stores, SW/client, overview, shared UI, and watch-main multi-author scrape. Remaining work (tasks Commit 8–11): readonly-surface channel-id scrape so widgets inject off watch-main; `VIDEO_REVIEW_CHANGED` broadcasts; upsert refresh for authors dropped from a video; simplify `deleteAuthor` to sole-owned deletes only (current storage still unlinks shared videos — replace that).
 
 **Naming:** Keep entity type/file names (`AuthorReview.ts`, `VideoReview.ts`). Prefer short entity fields: PK `id` on both (YouTube video id / channel `UC…`), AuthorReview `name` (not `authorName`), VideoReview `title` (not `videoTitle`). Keep `rating`, `skipped`, `comment`, `lastUpdated` on `VideoReview`. Do not rename types to `Author` / `Video`. Introduce a sibling `videoReviews` store; keep the `authorReviews` store name. **One** DB config + manager for both stores: rename `AuthorReviewsDbConfig` / `AuthorReviewsDbManager` → unprefixed `dbConfig.ts` (`DB_CONFIG`) / `dbManager.ts` (`dbManager`); IndexedDB database name `authorReviewsDb` → `rankerDb`. Keep `authorReviews.storage.ts` unless imports force otherwise.
 
@@ -15,8 +15,8 @@ See proposal.md — Why (YRC-12 and subtasks YRC-36–YRC-40). Today IndexedDB i
 - `VideoReview.lastUpdated` sorts an author’s videos (newest activity first).
 - Watch-main multi-author scrape so editable rating works on collabs.
 - Show video rating chrome and every co-author’s average on inject/overview.
-- Collab-safe delete-author from overview (sole-owned videos removed; shared videos kept for remaining authors).
-- Extend existing SW client/handlers/broadcasts/injectRatings — no parallel stack.
+- Collab-safe delete-author from overview: delete sole-owned videos only; leave shared/multi-author videos untouched.
+- Broadcast video + author changes to open pages; extend existing SW client/handlers/broadcasts/injectRatings — no parallel stack.
 
 **Non-Goals:**
 
@@ -72,12 +72,14 @@ Add authorIds[], alias, averageRating, videoCount; drop reviews[]; add videoRevi
 
 ```
 rate/skip VideoReview V with authors [A, B, ...]
-  upsert VideoReview V (lastUpdated)
+  load existing V (if any); capture previousAuthorIds
+  upsert VideoReview V (lastUpdated, authorIds from scrape list)
   for each author in scrape list:
     protective upsert AuthorReview (create | refresh name/alias/lastUpdated)
-    recompute videoCount = count of VideoReviews listing that author id
-    recompute averageRating from those rows (non-skipped numerics only)
-    persist videoCount + averageRating (null average if no numerics)
+    recompute/persist videoCount + averageRating
+  for each authorId in previousAuthorIds not in scrape list:
+    if author has no remaining linked videos: delete AuthorReview
+    else: recompute/persist videoCount + averageRating
 
 delete VideoReview V
   load V (capture authorIds)
@@ -90,12 +92,15 @@ delete VideoReview V
 - Scrape/pass `{ id, name, alias? }` per co-author; store `alias` when known (nullable if a surface cannot scrape it).
 - Recompute `videoCount` and `averageRating` from `videoReviews` via `authorIds` multiEntry index (do not ±1 — avoids drift). `videoCount` includes skipped; `averageRating` uses non-skipped numerics only.
 - If an author still has linked videos but no non-skipped numeric ratings after refresh, persist `averageRating` as `null` (or omit); do not invent `0`. `videoCount` stays > 0 in that case.
+- Authors **dropped** from a video’s `authorIds` on upsert get the same orphan-delete / recompute treatment as after `deleteVideoReview`.
 - On delete, load the existing `VideoReview` first so its `authorIds` still drive refresh after the row is removed. For each listed author: if they have **no remaining linked videos** (rated or skipped), **delete that `AuthorReview` immediately**; otherwise refresh `videoCount` / `averageRating` / `lastUpdated` as usual.
 - Never assume the `AuthorReview` row already exists or that stored name/alias are still current.
 - Channel links may use `/@alias` when present, else `/channel/{id}`.
 - No `videoCount` (or similar) on `VideoReview` — overview needs the author-side denorm only.
 
-### 1d. Delete AuthorReview from overview (collab-safe cascade)
+### 1d. Delete AuthorReview from overview (sole-owned only)
+
+**Rule:** Load every VideoReview that lists A. **Fully delete only videos that belong to A alone.** Shared/multi-author videos are **not modified** (no unlink, no co-author recompute). Then delete AuthorReview A.
 
 ```
 delete AuthorReview A
@@ -103,16 +108,20 @@ delete AuthorReview A
   for each VideoReview V:
     if V.authorIds == [A] only:
       delete V
+      // SW: VIDEO_REVIEW_CHANGED(null, V.id)
     else:
-      remove A from V.authorIds; persist V
-      for each remaining author on V:
-        recompute/persist videoCount + averageRating
+      leave V unchanged
   delete AuthorReview A
+  // SW: AUTHOR_REVIEW_CHANGED(null, A)
 ```
 
-- **Why**: Matches “remove this author and their reviews” without destroying co-authors’ ratings on shared videos.
-- **Alternatives**: Delete every linked video including collabs — rejected (punishes co-authors); delete author only and leave stale `authorIds` — rejected (orphans / drift).
-- Overview confirm copy should reflect the behavior (sole-owned videos removed; shared videos kept for remaining authors).
+- Co-author denorms do not change on this path (shared videos still list them with the same rating) → no co-author author-broadcast required for delete-author.
+- **Trade-off**: shared videos may still list deleted author id A in `authorIds` until a later rate/skip re-save refreshes the list. Inject already skips missing AuthorReview rows; acceptable vs unlink complexity.
+- **Why**: Simple “remove this author” = drop their sole videos + directory row; keep collab ratings intact for everyone else without rewriting shared rows.
+- **Alternatives rejected**:
+  - Delete every video that lists A (including collabs) — punishes co-authors
+  - Unlink A from shared `authorIds` + recompute/broadcast co-authors — extra consistency surface; not needed if shared rows are left alone
+- Overview confirm copy: sole-owned videos deleted; shared collab videos left unchanged.
 
 ### 2. MultiEntry index on `videoReviews.authorIds`
 
@@ -141,7 +150,11 @@ infrastructure/storage/db/
 
 ### 5. Client/SW API shape
 
-Extend `serviceWorkerClient` + matching SW actions (replace authorUrl-centric rate/get/delete with video `id` + `authors: { id, name, alias? }[]` inputs). Broadcasts should invalidate/refresh by author `id` and/or video `id` as needed for inject and overview. Keep message-action style; no new framework. Adapt parameter names only where they still mean URL keys.
+Extend `serviceWorkerClient` + matching SW actions (replace authorUrl-centric rate/get/delete with video `id` + `authors: { id, name, alias? }[]` inputs). Broadcast both:
+- `AUTHOR_REVIEW_CHANGED` — author denorms / directory (on rate/skip/delete-video author refresh; on delete-author, broadcast deleted author as `null` only — co-authors unchanged)
+- `VIDEO_REVIEW_CHANGED` — video rating row (`entity` or `null` + `videoId`) on rate/skip, delete-video, and sole-owned videos removed by delete-author
+
+Open inject/overview pages listen for the video they show (and authors they show). Keep message-action style; no new framework. Adapt parameter names only where they still mean URL keys.
 
 ### 6. Content-script author extraction
 
@@ -149,6 +162,7 @@ Extend `serviceWorkerClient` + matching SW actions (replace authorUrl-centric ra
 - Single-author: classic owner link + channel id from microdata/player fields + alias from `/@…` when present.
 - Pass full author list (`id`, `name`, `alias?`) into inject/rate; watch-main must not early-return when classic channel-name link is absent.
 - Other surfaces: best-effort author list (often one); alias optional per surface. **For now (default path):** require at least one scrapable author `id` to mount — author averages matter more than a video-only widget; do not invent authors or mount with an empty `authors` list. **Later (escape hatch):** a future change MAY allow inject/rate flows for cards where authors are not scrapable; keep scrape/inject shaped so that relaxation does not need a redesign.
+- Readonly cards (home / search / watch-sidebar / channel): when the visible DOM only has `/@handle` or a plain channel name, read stable channel id (`browseId` / `UC…`) from the card’s or page’s data payload (same family of sources as watch-main). Keep `/@` as alias only. Channel tab handler MUST run for `/channel/UC…` paths as well as `/@…`.
 
 ### 7. Read path for inject lists
 
@@ -157,15 +171,16 @@ Batch load `VideoReview`s by `id` for on-screen cards; batch-load `AuthorReview`
 ### 8. Overview
 
 - Authors-first list of `AuthorReview` with `averageRating` and `videoCount` (no per-row video query for the count); on expand, load `VideoReview`s by multiEntry index sorted by `lastUpdated`. Prefer `/@alias` when present.
-- Delete-author action uses the collab-safe cascade in §1d (storage API + confirm copy).
+- Delete-author action uses sole-owned-only deletion in §1d (storage API + confirm copy).
 
 ## Risks / Trade-offs
 
 - **[Risk] YouTube DOM/JSON for co-authors changes** → Isolate scrape helpers per surface; manual verify watch-main on 1-, 2-, and 4-author snapshots/pages.
-- **[Risk] Cards without a scrapable UC… id** → `/@alias`-only or name-only rows skip inject under the current rule; acceptable for now (prefer no widget over averages-blind mount). Collab co-authors beyond the card’s visible owner may stay incomplete until watch-main. Do not invent authors.
+- **[Bug] Readonly surfaces often fail to inject** → Home / search / watch-sidebar / channel cards frequently expose only a channel handle or a plain name in the DOM, not a stable channel id (`UC…`). Under the author-required rule, scrape returns null and the rating widget does not mount. Watch-main still works because owner/page payloads carry channel ids. **Fix in Commit 8:** read channel ids from per-card / page data payloads (do not invent authors; `/@` stays alias-only). Also allow channel tab URLs under `/channel/UC…`, not only `/@…`.
 - **[Trade-off] Author-required inject is the strong default, not an eternal hard law** → v1 fails closed without author id; leaving room later for author-less video-only inject if product wants it — storage already rejects rate/skip with zero authors until that path is designed.
 - **[Risk] Missing alias on some surfaces** → Allow null alias; still upsert name/id; links fall back to `/channel/{id}`.
-- **[Risk] Average / videoCount drift if a write skips refresh** → Keep upsert + recompute of both fields inside the single rate/delete storage API (recompute from index, not ±1).
+- **[Risk] Average / videoCount drift if a write skips refresh** → Keep upsert + recompute of both fields inside the single rate/delete storage API (recompute from index, not ±1). Upsert must also refresh authors dropped from `authorIds`.
+- **[Trade-off] Delete-author leaves deleted id on shared videos** → Accepted; avoids unlink/recompute/broadcast complexity. Next video save can refresh `authorIds` from scrape.
 - **[Risk] Dense UI for many co-authors** → Accept for v1 (N ≤ ~10); compact layout later if needed.
 - **[Risk] Greenfield wipe** → Acceptable: no production installs; document that nested `AuthorReview.reviews[]` is abandoned.
 - **[Trade-off] AuthorReview without nested reviews** → Name is slightly historical; kept for continuity with existing files/types.

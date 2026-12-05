@@ -65,6 +65,14 @@ When scraping a video for rating inject on any surface, the system MUST treat a 
 - **WHEN** a home, search, watch-sidebar, or channel card scrape yields a video id/title and at least one author id
 - **THEN** the readonly rating widget may mount for that card
 
+#### Scenario: Channel id from card or page data when DOM lacks channel href
+- **WHEN** a readonly card’s visible DOM has only a channel handle or plain name, but card or page data exposes a channel id (`UC…`)
+- **THEN** scrape uses that channel id so the widget can mount under the author-required rule
+
+#### Scenario: Channel tab under /channel/ path
+- **WHEN** the user is on a channel videos URL whose path is `/channel/UC…` (not only `/@…`) and a card scrape yields video id/title plus author id
+- **THEN** the readonly rating widget may mount for that card
+
 #### Scenario: No scrapable author skips inject for now
 - **WHEN** a card or watch scrape yields a video id/title but no author id
 - **THEN** the rating widget is not mounted for that item under the current rule
@@ -91,6 +99,11 @@ An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric rati
 #### Scenario: No numeric ratings clears average
 - **WHEN** author A still has linked videos but only skipped ones (no remaining non-skipped numeric ratings)
 - **THEN** AuthorReview A’s `averageRating` is null (or absent), not zero
+
+#### Scenario: Dropped co-author refreshed on re-save
+- **WHEN** VideoReview V listed authors A and B, and the user later saves V listing only A
+- **THEN** V no longer lists B
+- **AND** AuthorReview B’s `averageRating` and `videoCount` no longer include V (or B is deleted if V was B’s last linked video)
 
 ### Requirement: Display all co-author averages on rating UI
 When a VideoReview lists one or more author ids, the rating widget MUST show each listed AuthorReview’s `averageRating` in addition to the video’s own rating display/controls as applicable for that surface.
@@ -121,19 +134,38 @@ An AuthorReview’s `videoCount` MUST equal the number of linked VideoReviews (i
 - **WHEN** the user deletes a VideoReview that listed author A and A still has other linked videos
 - **THEN** AuthorReview A’s `videoCount` no longer includes the deleted video
 
+#### Scenario: Dropped co-author videoCount refreshed on re-save
+- **WHEN** VideoReview V listed authors A and B, and the user later saves V listing only A, and B still has other linked videos
+- **THEN** AuthorReview B’s `videoCount` no longer includes V
+
 #### Scenario: Overview shows videoCount without per-author video fetch
 - **WHEN** the user opens overview listing authors who have linked videos
 - **THEN** each author row can display `videoCount` from the AuthorReview record alone
 
 ### Requirement: Delete author is collab-safe
-When the user deletes an AuthorReview, the system MUST delete each linked VideoReview that lists only that author, MUST remove that author id from shared VideoReviews that still list other authors (refreshing those co-authors’ `averageRating` and `videoCount`), and MUST then delete the AuthorReview. The system MUST NOT delete a shared VideoReview solely because one of its co-authors was removed.
+When the user deletes an AuthorReview, the system MUST load that author’s linked VideoReviews and MUST fully delete only those that list that author alone. For shared/multi-author VideoReviews, the system MUST leave those videos unchanged (same `authorIds`, rating, and co-author denorms) and MUST then delete the AuthorReview. The system MUST NOT delete a shared VideoReview solely because one of its co-authors was removed.
 
 #### Scenario: Sole-author videos removed with author
 - **WHEN** the user deletes AuthorReview A and video V lists only A
 - **THEN** VideoReview V is deleted and AuthorReview A is deleted
 
-#### Scenario: Shared collab video kept for co-authors
+#### Scenario: Shared collab video left unchanged
 - **WHEN** the user deletes AuthorReview A and video V lists authors A and B
-- **THEN** VideoReview V remains with authorIds containing B but not A
-- **AND** AuthorReview B’s `averageRating` and `videoCount` are refreshed
+- **THEN** VideoReview V remains unchanged (still lists A and B)
+- **AND** AuthorReview B’s `averageRating` and `videoCount` are unchanged
 - **AND** AuthorReview A is deleted
+
+### Requirement: Video review changes notify open pages
+When a VideoReview is saved, updated, or deleted, the system MUST notify open inject/overview pages with that video’s id and the resulting VideoReview (or null if deleted), so surfaces showing that video can refresh without a full reload.
+
+#### Scenario: Rate updates another open page
+- **WHEN** the user saves a rating for VideoReview V and another open page is showing V
+- **THEN** that page is notified for V and can show the updated rating
+
+#### Scenario: Delete-video clears another open page
+- **WHEN** the user deletes VideoReview V and another open page is showing V
+- **THEN** that page is notified that V was removed
+
+#### Scenario: Delete-author notifies sole-owned deleted videos
+- **WHEN** the user deletes AuthorReview A and that deletes sole-owned VideoReview V
+- **THEN** open pages are notified that V was removed

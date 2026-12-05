@@ -1,30 +1,21 @@
-import type { AuthorInput } from '@/infrastructure/storage';
 import type { ScrapedVideoData } from './ScrapedVideoData';
-import { aliasFromPath, authorFromChannelAnchor, pageChannelId, videoFromAnchor } from './utils';
+import { aliasFromPath, pageChannelId, scrapeLockupCard } from './utils';
 
-/** Channel videos tab lockup. Requires author id (card link and/or page channelId). */
-export function scrapeChannelCard(el_video: Element): ScrapedVideoData | null {
-	const video = videoFromAnchor(el_video.querySelector('a.ytLockupMetadataViewModelTitle'));
-	if (!video) return null;
+const AUTHOR_ROW = '.ytContentMetadataViewModelMetadataRow a, .ytContentMetadataViewModelMetadataRow';
 
-	const pageAuthorId = pageChannelId();
-	const el_authorLink = el_video.querySelector('.ytContentMetadataViewModelMetadataRow a');
+export function scrapeChannelCard(el: Element): ScrapedVideoData | null {
+	const pageId = pageChannelId();
+	const data = scrapeLockupCard(el, AUTHOR_ROW, pageId);
+	if (!data || data.authors.length || !pageId) return data;
 
-	let author: AuthorInput | null = authorFromChannelAnchor(el_authorLink, pageAuthorId);
-	if (!author && pageAuthorId) {
-		const name =
-			el_authorLink?.textContent?.trim() ||
-			document.querySelector('#channel-name, #page-header yt-formatted-string')?.textContent?.trim() ||
-			'';
-		if (name) {
-			author = {
-				id: pageAuthorId,
-				name,
-				alias: aliasFromPath(window.location.pathname) ?? aliasFromPath(el_authorLink?.getAttribute('href'))
-			};
-		}
-	}
-	if (!author) return null;
+	const name =
+		el.querySelector(AUTHOR_ROW)?.textContent?.trim() ||
+		document.querySelector('#channel-name, #page-header yt-formatted-string')?.textContent?.trim() ||
+		'';
+	if (!name) return data;
 
-	return { ...video, authors: [author] };
+	return {
+		...data,
+		authors: [{ id: pageId, name, alias: aliasFromPath(window.location.pathname) }]
+	};
 }

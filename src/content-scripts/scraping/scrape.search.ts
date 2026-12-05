@@ -1,19 +1,19 @@
 import type { ScrapedVideoData } from './ScrapedVideoData';
-import { authorFromChannelAnchor, videoFromAnchor } from './utils';
+import { authorFromDom, videoIdFromHref } from './utils';
 
-/** Search result (`ytd-video-renderer`). Requires a scrapable author id. */
-export function scrapeSearchCard(el_video: Element): ScrapedVideoData | null {
-	const el_videoLink = el_video.querySelector('a#video-title');
-	const video = videoFromAnchor(
-		el_videoLink,
-		el_videoLink?.querySelector('yt-formatted-string')
-	);
-	if (!video) return null;
+export function scrapeSearchCard(el: Element): ScrapedVideoData | null {
+	const link = el.querySelector('a#video-title');
+	const authorEl = el.querySelector('ytd-channel-name a');
+	if (!link || !authorEl) return null;
 
-	const author = authorFromChannelAnchor(
-		el_video.querySelector('ytd-channel-name a.yt-simple-endpoint, ytd-channel-name a')
-	);
-	if (!author) return null;
+	const videoId = videoIdFromHref(link.getAttribute('href'));
+	if (!videoId) return null;
 
-	return { ...video, authors: [author] };
+	const videoTitle =
+		link.querySelector('yt-formatted-string')?.textContent?.trim() ||
+		link.getAttribute('title')?.trim() ||
+		videoId;
+
+	const author = authorFromDom(authorEl);
+	return { videoId, videoTitle, authors: author ? [author] : [] };
 }

@@ -1,15 +1,9 @@
 import type { ScrapedVideoData } from './ScrapedVideoData';
-import { authorFromChannelAnchor, videoFromAnchor } from './utils';
+import { scrapeLockupCard } from './utils';
 
-/** Home feed card (`yt-lockup-view-model`). Requires a scrapable author id. */
-export function scrapeHomeCard(el_video: Element): ScrapedVideoData | null {
-	const video = videoFromAnchor(el_video.querySelector('a.ytLockupViewModelContentImage'));
-	if (!video) return null;
+const AUTHOR_META = '.ytLockupMetadataViewModelMetadata a';
 
-	const author = authorFromChannelAnchor(
-		el_video.querySelector('.ytLockupMetadataViewModelMetadata a')
-	);
-	if (!author) return null;
-
-	return { ...video, authors: [author] };
+export function scrapeHomeCard(el: Element): ScrapedVideoData | null {
+	if (!el.querySelector(AUTHOR_META)) return null;
+	return scrapeLockupCard(el, AUTHOR_META);
 }

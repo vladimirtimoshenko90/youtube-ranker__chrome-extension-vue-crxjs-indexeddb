@@ -85,10 +85,10 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: content-scripts: scrape channel ids on readonly surfaces`
 
-- [ ] 8.1 **Home:** when card DOM only has `/@handle` or a plain name, read `UC…` / `browseId` from card/page data; keep `/@` as alias only; verify rating widgets inject on home cards when a channel id is available (still skip when none exists)
-- [ ] 8.2 **Search:** same channel-id scrape for `ytd-video-renderer` results; verify widgets inject on search results when a channel id is available
-- [ ] 8.3 **Watch-sidebar:** same for related/sidebar lockups (name-only DOM today); verify widgets inject on watch sidebar cards when a channel id is available
-- [ ] 8.4 **Channel:** same for channel tab lockups; also run the channel inject gate for `/channel/UC…` paths (not only `/@…`); verify widgets inject on channel videos when a channel id is available
+- [x] 8.1 **Home:** when card DOM only has `/@handle` or a plain name, read `UC…` / `browseId` from card/page data; keep `/@` as alias only; verify rating widgets inject on home cards when a channel id is available (still skip when none exists)
+- [x] 8.2 **Search:** same channel-id scrape for `ytd-video-renderer` results; verify widgets inject on search results when a channel id is available
+- [x] 8.3 **Watch-sidebar:** same for related/sidebar lockups (name-only DOM today); verify widgets inject on watch sidebar cards when a channel id is available
+- [x] 8.4 **Channel:** same for channel tab lockups; also run the channel inject gate for `/channel/UC…` paths (not only `/@…`); verify widgets inject on channel videos when a channel id is available
 
 ---
 

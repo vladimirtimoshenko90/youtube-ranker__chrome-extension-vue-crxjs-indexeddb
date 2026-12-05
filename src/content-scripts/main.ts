@@ -57,7 +57,9 @@ function handleWatchSidebar() {
 }
 
 function handleChannelVideos() {
-	if (!window.location.pathname.startsWith('/@')) return;
+	const path = window.location.pathname;
+	if (!path.startsWith('/@') && !/^\/channel\/UC[\w-]+/.test(path)) return;
+
 	document.querySelectorAll('yt-lockup-view-model').forEach((el_video) => {
 		if (el_video.querySelector('.rating-root')) return;
 

@@ -1,32 +1,15 @@
-import type { AuthorInput } from '@/infrastructure/storage';
-import { urlUtils } from '@/infrastructure/utils/urlUtils';
-import type { ScrapedVideoData } from './ScrapedVideoData';
 import {
 	aliasFromPath,
 	aliasFromText,
-	authorFromChannelAnchor,
+	authorFromDom,
+	browseEndpoint,
 	isChannelId,
 	pageChannelId
 } from './utils';
 
-/** Walk YouTube command trees for browseEndpoint { browseId, canonicalBaseUrl }. */
-function browseEndpoint(node: unknown): { browseId?: string; canonicalBaseUrl?: string } | null {
-	if (!node || typeof node !== 'object') return null;
-	const record = node as Record<string, unknown>;
-	const direct = record.browseEndpoint as
-		| { browseId?: string; canonicalBaseUrl?: string }
-		| undefined;
-	if (direct?.browseId) return direct;
-
-	const nested = (record.onTap as { innertubeCommand?: unknown } | undefined)?.innertubeCommand;
-	if (nested) return browseEndpoint(nested);
-
-	for (const run of (record.commandRuns as unknown[] | undefined) ?? []) {
-		const found = browseEndpoint(run);
-		if (found?.browseId) return found;
-	}
-	return null;
-}
+import type { AuthorInput } from '@/infrastructure/storage';
+import type { ScrapedVideoData } from './ScrapedVideoData';
+import { urlUtils } from '@/infrastructure/utils/urlUtils';
 
 /** Authors from a videoOwnerRenderer-shaped object (collab dialog list or single owner). */
 function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
@@ -34,8 +17,8 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 	const data = owner as any;
 
 	const listItems =
-		data.navigationEndpoint?.showDialogCommand?.panelLoadingStrategy?.inlineContent
-			?.dialogViewModel?.customContent?.listViewModel?.listItems;
+		data.navigationEndpoint?.showDialogCommand?.panelLoadingStrategy?.inlineContent?.dialogViewModel?.customContent
+			?.listViewModel?.listItems;
 
 	if (Array.isArray(listItems)) {
 		const authors: AuthorInput[] = [];
@@ -57,8 +40,7 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 		if (authors.length) return authors;
 	}
 
-	const browse =
-		browseEndpoint(data.navigationEndpoint) ?? browseEndpoint(data.title?.runs?.[0]);
+	const browse = browseEndpoint(data.navigationEndpoint) ?? browseEndpoint(data.title?.runs?.[0]);
 	const name = (data.title?.runs?.[0]?.text as string | undefined)?.trim() ?? '';
 	if (!isChannelId(browse?.browseId) || !name) return [];
 	return [{ id: browse.browseId, name, alias: aliasFromPath(browse.canonicalBaseUrl) }];
@@ -106,12 +88,9 @@ function watchMainAuthorsFromYtInitialData(videoId: string): AuthorInput[] {
 		const dataVideoId = data?.currentVideoEndpoint?.watchEndpoint?.videoId;
 		if (dataVideoId && dataVideoId !== videoId) return [];
 
-		const contents =
-			data?.contents?.twoColumnWatchNextResults?.results?.results?.contents ?? [];
+		const contents = data?.contents?.twoColumnWatchNextResults?.results?.results?.contents ?? [];
 		for (const item of contents) {
-			const authors = authorsFromOwnerRenderer(
-				item?.videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer
-			);
+			const authors = authorsFromOwnerRenderer(item?.videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer);
 			if (authors.length) return authors;
 		}
 	} catch {
@@ -121,9 +100,7 @@ function watchMainAuthorsFromYtInitialData(videoId: string): AuthorInput[] {
 }
 
 function watchMainAuthors(primaryInner: Element, videoId: string): AuthorInput[] {
-	const owner = document.querySelector('ytd-video-owner-renderer') as
-		| (Element & { data?: unknown })
-		| null;
+	const owner = document.querySelector('ytd-video-owner-renderer') as (Element & { data?: unknown }) | null;
 	const fromOwnerData = authorsFromOwnerRenderer(owner?.data);
 	if (fromOwnerData.length) return fromOwnerData;
 
@@ -133,7 +110,7 @@ function watchMainAuthors(primaryInner: Element, videoId: string): AuthorInput[]
 	const channelName = primaryInner.querySelector('ytd-video-owner-renderer ytd-channel-name');
 	if (!channelName || channelName.hasAttribute('hidden')) return [];
 	const link = channelName.querySelector('a.yt-simple-endpoint, a');
-	const author = authorFromChannelAnchor(link, pageChannelId());
+	const author = authorFromDom(link, pageChannelId());
 	return author ? [author] : [];
 }
 

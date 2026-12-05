@@ -1,4 +1,5 @@
 import type { AuthorInput } from '@/infrastructure/storage';
+import type { ScrapedVideoData } from './ScrapedVideoData';
 
 const CHANNEL_ID_RE = /^UC[\w-]+$/;
 
@@ -12,45 +13,41 @@ export function aliasFromPath(path: string | null | undefined): string | null {
 	return match ? decodeURIComponent(match[1]) : null;
 }
 
-/** `@handle` from dialog subtitle text (strips bidi isolates YouTube wraps around handles). */
 export function aliasFromText(text: string | null | undefined): string | null {
 	if (!text) return null;
 	const match = text.replace(/[\u200e\u200f\u2066-\u2069]/g, '').match(/@([\w.-]+)/);
 	return match ? match[1] : null;
 }
 
-/** Video id + title from a card's watch anchor; null if either is missing. */
-export function videoFromAnchor(
-	link: Element | null | undefined,
-	titleEl?: Element | null
-): { videoId: string; videoTitle: string } | null {
-	if (!link) return null;
-	const videoId = link.getAttribute('href')?.match(/[?&]v=([\w-]+)/)?.[1] ?? null;
-	const videoTitle = (titleEl ?? link).textContent?.trim() ?? '';
-	if (!videoId || !videoTitle) return null;
-	return { videoId, videoTitle };
+export function videoIdFromHref(href: string | null | undefined): string | null {
+	return href?.match(/[?&]v=([\w-]+)/)?.[1] ?? null;
 }
 
-/**
- * Best-effort author from a channel anchor.
- * Needs a UC… id (`/channel/UC…` in href, or `fallbackId`); `/@alias` alone is not enough.
- */
-export function authorFromChannelAnchor(
-	link: Element | null | undefined,
-	fallbackId?: string | null
-): AuthorInput | null {
-	if (!link) return null;
-	const name = link.textContent?.trim();
-	if (!name) return null;
-
-	const href = link.getAttribute('href')?.trim() ?? '';
-	const id = href.match(/\/channel\/(UC[\w-]+)/)?.[1] ?? fallbackId ?? null;
-	if (!isChannelId(id)) return null;
-
-	return { id, name, alias: aliasFromPath(href) };
+/** First capture from polymer `.data` on el or nearby parents. */
+function matchInNearbyData(el: Element, re: RegExp): string | null {
+	let node: Element | null = el;
+	for (let i = 0; i < 6 && node; i++) {
+		const data =
+			(node as Element & { data?: unknown; __data?: unknown }).data ??
+			(node as Element & { __data?: unknown }).__data;
+		if (data) {
+			try {
+				const match = JSON.stringify(data).match(re);
+				if (match?.[1]) return match[1];
+			} catch {
+				/* circular polymer graphs */
+			}
+		}
+		node = node.parentElement;
+	}
+	return null;
 }
 
-/** UC… from page microdata / channel meta when present (watch or channel pages). */
+export function browseIdFromElementData(el: Element): string | null {
+	const id = matchInNearbyData(el, /"browseId"\s*:\s*"(UC[\w-]+)"/);
+	return isChannelId(id) ? id : null;
+}
+
 export function pageChannelId(): string | null {
 	const fromMeta = document
 		.querySelector('meta[itemprop="channelId"]')
@@ -58,9 +55,81 @@ export function pageChannelId(): string | null {
 		?.trim();
 	if (isChannelId(fromMeta)) return fromMeta;
 
+	const fromPath = window.location.pathname.match(/^\/channel\/(UC[\w-]+)/)?.[1];
+	if (isChannelId(fromPath)) return fromPath;
+
 	const fromMicroformat = document
 		.querySelector('#microformat span[itemprop="author"] link[itemprop="url"]')
 		?.getAttribute('href')
 		?.match(/\/channel\/(UC[\w-]+)/)?.[1];
 	return isChannelId(fromMicroformat) ? fromMicroformat : null;
+}
+
+/** Name + optional href; UC from `/channel/` or nearby `.data`. */
+export function authorFromDom(
+	el: Element | null | undefined,
+	fallbackId?: string | null
+): AuthorInput | null {
+	if (!el) return null;
+	const name = el.textContent?.trim() ?? '';
+	if (!name) return null;
+
+	const href = el.getAttribute?.('href')?.trim() ?? '';
+	const id =
+		href.match(/\/channel\/(UC[\w-]+)/)?.[1] ?? fallbackId ?? browseIdFromElementData(el);
+	if (!isChannelId(id)) return null;
+
+	return { id, name, alias: aliasFromPath(href) };
+}
+
+/** Shared scrape for `yt-lockup-view-model` cards. */
+export function scrapeLockupCard(
+	el: Element,
+	authorSelector: string,
+	fallbackAuthorId?: string | null
+): ScrapedVideoData | null {
+	const image = el.querySelector('a.ytLockupViewModelContentImage');
+	const titleEl = el.querySelector('a.ytLockupMetadataViewModelTitle');
+	if (!image && !titleEl) return null;
+
+	const videoId =
+		videoIdFromHref(titleEl?.getAttribute('href')) ??
+		videoIdFromHref(image?.getAttribute('href'));
+	if (!videoId) return null;
+
+	const rawTitle = matchInNearbyData(
+		el,
+		/"title"\s*:\s*\{\s*"content"\s*:\s*"((?:\\.|[^"\\])*)"/
+	);
+	const videoTitle =
+		titleEl?.textContent?.trim() ||
+		titleEl?.getAttribute('title')?.trim() ||
+		(rawTitle ? rawTitle.replace(/\\"/g, '"') : '') ||
+		videoId;
+
+	const author = authorFromDom(el.querySelector(authorSelector), fallbackAuthorId);
+	return { videoId, videoTitle, authors: author ? [author] : [] };
+}
+
+/** Walk YouTube command trees for browseEndpoint — watch-main collab scrape. */
+export function browseEndpoint(
+	node: unknown
+): { browseId?: string; canonicalBaseUrl?: string } | null {
+	if (!node || typeof node !== 'object') return null;
+	const record = node as Record<string, unknown>;
+	const direct = record.browseEndpoint as
+		| { browseId?: string; canonicalBaseUrl?: string }
+		| undefined;
+	if (direct?.browseId) return direct;
+
+	const nested = (record.onTap as { innertubeCommand?: unknown } | undefined)?.innertubeCommand;
+	if (nested) return browseEndpoint(nested);
+
+	for (const run of (record.commandRuns as unknown[] | undefined) ?? []) {
+		const found = browseEndpoint(run);
+		if (found?.browseId) return found;
+	}
+	if (record.navigationEndpoint) return browseEndpoint(record.navigationEndpoint);
+	if (record.innertubeCommand) return browseEndpoint(record.innertubeCommand);
+	return null;
 }

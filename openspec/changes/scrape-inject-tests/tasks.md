@@ -9,7 +9,7 @@ Each numbered section is one incremental commit unless noted. Scope: one lightwe
 
 ## 2. Test runner setup
 
-- [ ] 2.1 Add Vitest (+ DOM environment), Vitest config with `@` → `src` alias, `npm test` script, and `include` for `tests/content-scripts/**/*.{test,spec}.ts`; create empty `tests/content-scripts/` (or placeholder) so discovery is wired; verify `npm test` exits successfully with no real cases yet
+- [x] 2.1 Add Vitest (+ DOM environment), Vitest config with `@` → `src` alias, `npm test` script, and `include` for `tests/content-scripts/**/*.{test,spec}.ts`; create empty `tests/content-scripts/` (or placeholder) so discovery is wired; verify `npm test` exits successfully with no real cases yet
 
 ## 3. Happy-path fixtures (all surfaces)
 

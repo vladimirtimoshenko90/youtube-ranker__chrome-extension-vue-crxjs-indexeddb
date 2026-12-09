@@ -5,7 +5,8 @@
 	"private": true,
 	"scripts": {
 		"dev": "vite",
-		"build": "vue-tsc -b && vite build"
+		"build": "vue-tsc -b && vite build",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"lucide-vue-next": "^0.577.0",
@@ -18,10 +19,12 @@
 		"@types/node": "^24.0.15",
 		"@vitejs/plugin-vue": "^6.0.0",
 		"@vue/tsconfig": "^0.7.0",
+		"happy-dom": "^21.0.4",
 		"sass": "^1.97.3",
 		"typescript": "~5.8.3",
 		"vite": "^7.0.5",
 		"vite-plugin-zip-pack": "^1.2.4",
+		"vitest": "^5.1.2",
 		"vue-tsc": "^3.0.3"
 	}
 }

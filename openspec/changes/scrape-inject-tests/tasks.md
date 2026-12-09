@@ -4,8 +4,8 @@ Each numbered section is one incremental commit unless noted. Scope: one lightwe
 
 ## 1. Production prep — export surface handlers
 
-- [ ] 1.1 Extract/export all five surface handlers so each is callable without `setInterval`; leave `main.ts` as a thin interval caller; verify `npm run build`
-- [ ] 1.2 Manual check: at least watch-main and one list surface (home or search) still show rating UI after refreshing the existing unpacked load (do not reinstall)
+- [x] 1.1 Extract/export all five surface handlers so each is callable without `setInterval`; leave `main.ts` as a thin interval caller; verify `npm run build`
+- [x] 1.2 Manual check: at least watch-main and one list surface (home or search) still show rating UI after refreshing the existing unpacked load (do not reinstall)
 
 ## 2. Test runner setup
 

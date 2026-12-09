@@ -4,7 +4,7 @@
  */
 import type { AuthorInput } from '@/infrastructure/storage';
 import type { ScrapedVideoData } from './ScrapedVideoData';
-import { aliasFromPath, aliasFromText, browseEndpoint, isChannelId } from './utils';
+import { aliasFromPath, aliasFromText, browseEndpoint, isChannelId } from './scrapeUtils';
 
 let index: Map<string, ScrapedVideoData> | null = null;
 let indexPath: string | null = null;

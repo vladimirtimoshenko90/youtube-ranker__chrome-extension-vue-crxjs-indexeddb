@@ -1,6 +1,6 @@
 import VideoRatingsInject, { RatingsInjectContext } from './VideoRatingsInject.vue';
 
-import type { ScrapedVideoData } from './scraping/ScrapedVideoData';
+import type { ScrapedVideoData } from './shared/ScrapedVideoData';
 import { createApp } from 'vue';
 
 export function injectRatings(

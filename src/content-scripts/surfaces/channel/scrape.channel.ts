@@ -1,5 +1,5 @@
-import type { ScrapedVideoData } from './ScrapedVideoData';
-import { aliasFromPath, pageChannelId, scrapeLockupCard } from './utils';
+import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
+import { aliasFromPath, pageChannelId, scrapeLockupCard } from '../../shared/scrapeUtils';
 
 const AUTHOR_ROW = '.ytContentMetadataViewModelMetadataRow a, .ytContentMetadataViewModelMetadataRow';
 

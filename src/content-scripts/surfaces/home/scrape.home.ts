@@ -1,6 +1,6 @@
-import type { ScrapedVideoData } from './ScrapedVideoData';
-import { getHomeVideoFromYtData } from './ytInitialData';
-import { scrapeLockupCard, videoIdFromHref } from './utils';
+import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
+import { scrapeLockupCard, videoIdFromHref } from '../../shared/scrapeUtils';
+import { getHomeVideoFromYtData } from '../../shared/ytInitialData';
 
 const AUTHOR_META = '.ytLockupMetadataViewModelMetadata a';
 

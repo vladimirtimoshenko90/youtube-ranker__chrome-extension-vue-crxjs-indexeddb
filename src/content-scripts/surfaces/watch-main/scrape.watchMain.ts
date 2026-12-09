@@ -5,10 +5,10 @@ import {
 	browseEndpoint,
 	isChannelId,
 	pageChannelId
-} from './utils';
+} from '../../shared/scrapeUtils';
 
 import type { AuthorInput } from '@/infrastructure/storage';
-import type { ScrapedVideoData } from './ScrapedVideoData';
+import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
 import { urlUtils } from '@/infrastructure/utils/urlUtils';
 
 /** Authors from a videoOwnerRenderer-shaped object (collab dialog list or single owner). */

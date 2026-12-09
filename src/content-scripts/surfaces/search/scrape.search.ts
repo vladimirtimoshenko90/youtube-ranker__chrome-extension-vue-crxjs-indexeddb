@@ -1,5 +1,5 @@
-import type { ScrapedVideoData } from './ScrapedVideoData';
-import { authorFromDom, videoIdFromHref } from './utils';
+import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
+import { authorFromDom, videoIdFromHref } from '../../shared/scrapeUtils';
 
 export function scrapeSearchCard(el: Element): ScrapedVideoData | null {
 	const link = el.querySelector('a#video-title');

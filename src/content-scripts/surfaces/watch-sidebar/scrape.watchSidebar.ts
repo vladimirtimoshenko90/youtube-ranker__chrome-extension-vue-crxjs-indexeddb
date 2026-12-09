@@ -1,5 +1,5 @@
-import type { ScrapedVideoData } from './ScrapedVideoData';
-import { scrapeLockupCard } from './utils';
+import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
+import { scrapeLockupCard } from '../../shared/scrapeUtils';
 
 const AUTHOR_ROW = '.ytContentMetadataViewModelMetadataRow a, .ytContentMetadataViewModelMetadataRow';
 

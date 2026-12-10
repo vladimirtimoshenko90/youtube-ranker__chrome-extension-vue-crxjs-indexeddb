@@ -1,0 +1,11 @@
+---
+description: Unit/integration test conventions — AAA and when to add tests (AI agents)
+globs: tests/**/*,**/*.{test,spec}.{ts,tsx,js,jsx}
+alwaysApply: false
+---
+
+# Tests
+
+- Match existing layout under `tests/`; don’t invent a parallel tree.
+- Every `it`: `// arrange` → `// act` → `// assert` (lowercase labels; blank line between blocks).
+- Bug fix for behavior under test → add/adjust a covering test → `npm test` green before done.

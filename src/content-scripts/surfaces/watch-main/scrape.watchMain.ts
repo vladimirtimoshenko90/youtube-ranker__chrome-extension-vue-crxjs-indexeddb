@@ -99,37 +99,39 @@ function watchMainAuthorsFromYtInitialData(videoId: string): AuthorInput[] {
 	return [];
 }
 
-function watchMainAuthors(primaryInner: Element, videoId: string): AuthorInput[] {
-	const owner = document.querySelector('ytd-video-owner-renderer') as (Element & { data?: unknown }) | null;
-	const fromOwnerData = authorsFromOwnerRenderer(owner?.data);
+function watchMainAuthors(el_primaryInner: Element, videoId: string): AuthorInput[] {
+	const el_owner = document.querySelector('ytd-video-owner-renderer') as
+		| (Element & { data?: unknown })
+		| null;
+	const fromOwnerData = authorsFromOwnerRenderer(el_owner?.data);
 	if (fromOwnerData.length) return fromOwnerData;
 
 	const fromInitial = watchMainAuthorsFromYtInitialData(videoId);
 	if (fromInitial.length) return fromInitial;
 
-	const channelName = primaryInner.querySelector('ytd-video-owner-renderer ytd-channel-name');
-	if (!channelName || channelName.hasAttribute('hidden')) return [];
-	const link = channelName.querySelector('a.yt-simple-endpoint, a');
-	const author = authorFromDom(link, pageChannelId());
+	const el_channelName = el_primaryInner.querySelector('ytd-video-owner-renderer ytd-channel-name');
+	if (!el_channelName || el_channelName.hasAttribute('hidden')) return [];
+	const el_link = el_channelName.querySelector('a.yt-simple-endpoint, a');
+	const author = authorFromDom(el_link, pageChannelId());
 	return author ? [author] : [];
 }
 
 /** Watch-page scrape. Caller must already know the URL is `/watch`. */
 export function scrapeWatchMain(): ScrapedVideoData | null {
-	const primaryInner = document.querySelector('#primary-inner');
-	if (!primaryInner) return null;
+	const el_primaryInner = document.querySelector('#primary-inner');
+	if (!el_primaryInner) return null;
 
 	const videoId = urlUtils.queryParam('v')?.trim();
 	if (!videoId) return null;
 
 	const videoTitle = (
-		primaryInner.querySelector('#title h1') ??
-		primaryInner.querySelector('#title-row h1') ??
-		primaryInner.querySelector('h1.ytd-watch-metadata')
+		el_primaryInner.querySelector('#title h1') ??
+		el_primaryInner.querySelector('#title-row h1') ??
+		el_primaryInner.querySelector('h1.ytd-watch-metadata')
 	)?.textContent?.trim();
 	if (!videoTitle) return null;
 
-	const authors = watchMainAuthors(primaryInner, videoId);
+	const authors = watchMainAuthors(el_primaryInner, videoId);
 	if (!authors.length) return null;
 
 	return { videoId, videoTitle, authors };

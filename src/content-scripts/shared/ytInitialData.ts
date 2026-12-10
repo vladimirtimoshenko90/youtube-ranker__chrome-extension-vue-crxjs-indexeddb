@@ -166,7 +166,7 @@ function ensureIndex(): Map<string, ScrapedVideoData> {
 	return index;
 }
 
-function fillFromLive(cardEl: Element): void {
+function fillFromLive(el_card: Element): void {
 	const map = ensureIndex();
 	const now = Date.now();
 	if (now - lastLiveMergeAt >= 900) {
@@ -174,9 +174,9 @@ function fillFromLive(cardEl: Element): void {
 		indexLockups(polymerData(document.querySelector('ytd-rich-grid-renderer')), map);
 	}
 
-	let node: Element | null = cardEl;
-	for (let i = 0; i < 4 && node; i++) {
-		const raw = polymerData(node);
+	let el_node: Element | null = el_card;
+	for (let i = 0; i < 4 && el_node; i++) {
+		const raw = polymerData(el_node);
 		if (raw && typeof raw === 'object') {
 			const record = raw as Record<string, any>;
 			const scraped =
@@ -188,18 +188,18 @@ function fillFromLive(cardEl: Element): void {
 				return;
 			}
 		}
-		node = node.parentElement;
+		el_node = el_node.parentElement;
 	}
 }
 
-/** Look up home video metadata; `cardEl` enables scroll/SPA fill when id is missing from the script blob. */
-export function getHomeVideoFromYtData(videoId: string, cardEl?: Element): ScrapedVideoData | null {
+/** Look up home video metadata; `el_card` enables scroll/SPA fill when id is missing from the script blob. */
+export function getHomeVideoFromYtData(videoId: string, el_card?: Element): ScrapedVideoData | null {
 	const map = ensureIndex();
 	const hit = map.get(videoId);
 	if (hit?.authors.length) return hit;
 
-	if (cardEl) {
-		fillFromLive(cardEl);
+	if (el_card) {
+		fillFromLive(el_card);
 		const again = map.get(videoId);
 		if (again?.authors.length) return again;
 	}

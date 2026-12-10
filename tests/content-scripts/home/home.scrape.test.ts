@@ -7,11 +7,11 @@ describe('home scrape', () => {
 	it('scrapes happy-path fixture', () => {
 		// arrange
 		loadFixture('home')
-		const card = document.querySelector('yt-lockup-view-model')
-		expect(card).not.toBeNull()
+		const el_card = document.querySelector('yt-lockup-view-model')
+		expect(el_card).not.toBeNull()
 
 		// act
-		const result = scrapeHomeCard(card!)
+		const result = scrapeHomeCard(el_card!)
 
 		// assert
 		assertHappyPathScrape(result)

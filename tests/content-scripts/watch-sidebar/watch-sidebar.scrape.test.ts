@@ -7,11 +7,11 @@ describe('watch-sidebar scrape', () => {
 	it('scrapes happy-path fixture', () => {
 		// arrange
 		loadFixture('watch-sidebar')
-		const card = document.querySelector('yt-lockup-view-model')
-		expect(card).not.toBeNull()
+		const el_card = document.querySelector('yt-lockup-view-model')
+		expect(el_card).not.toBeNull()
 
 		// act
-		const result = scrapeWatchSidebarCard(card!)
+		const result = scrapeWatchSidebarCard(el_card!)
 
 		// assert
 		assertHappyPathScrape(result)

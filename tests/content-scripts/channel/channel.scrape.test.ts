@@ -7,11 +7,11 @@ describe('channel scrape', () => {
 	it('scrapes happy-path fixture', () => {
 		// arrange
 		loadFixture('channel')
-		const card = document.querySelector('yt-lockup-view-model')
-		expect(card).not.toBeNull()
+		const el_card = document.querySelector('yt-lockup-view-model')
+		expect(el_card).not.toBeNull()
 
 		// act
-		const result = scrapeChannelCard(card!)
+		const result = scrapeChannelCard(el_card!)
 
 		// assert
 		assertHappyPathScrape(result)

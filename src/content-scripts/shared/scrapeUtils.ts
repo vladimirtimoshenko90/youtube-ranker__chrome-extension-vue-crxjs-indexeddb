@@ -25,11 +25,11 @@ export function videoIdFromHref(href: string | null | undefined): string | null 
 
 /** First capture from polymer `.data` on el or nearby parents. */
 function matchInNearbyData(el: Element, re: RegExp): string | null {
-	let node: Element | null = el;
-	for (let i = 0; i < 6 && node; i++) {
+	let el_node: Element | null = el;
+	for (let i = 0; i < 6 && el_node; i++) {
 		const data =
-			(node as Element & { data?: unknown; __data?: unknown }).data ??
-			(node as Element & { __data?: unknown }).__data;
+			(el_node as Element & { data?: unknown; __data?: unknown }).data ??
+			(el_node as Element & { __data?: unknown }).__data;
 		if (data) {
 			try {
 				const match = JSON.stringify(data).match(re);
@@ -38,7 +38,7 @@ function matchInNearbyData(el: Element, re: RegExp): string | null {
 				/* circular polymer graphs */
 			}
 		}
-		node = node.parentElement;
+		el_node = el_node.parentElement;
 	}
 	return null;
 }
@@ -73,14 +73,14 @@ export function authorFromDom(
 	if (!el) return null;
 
 	// Selectors often match a metadata row; prefer an inner author link for href/name.
-	const link =
+	const el_link =
 		el.tagName === 'A'
 			? el
 			: el.querySelector('a[href*="/channel/"], a[href^="/@"], a[href]');
-	const name = (link?.textContent ?? el.textContent)?.trim() ?? '';
+	const name = (el_link?.textContent ?? el.textContent)?.trim() ?? '';
 	if (!name) return null;
 
-	const href = (link ?? el).getAttribute?.('href')?.trim() ?? '';
+	const href = (el_link ?? el).getAttribute?.('href')?.trim() ?? '';
 	const id =
 		href.match(/\/channel\/(UC[\w-]+)/)?.[1] ?? fallbackId ?? browseIdFromElementData(el);
 	if (!isChannelId(id)) return null;
@@ -94,13 +94,13 @@ export function scrapeLockupCard(
 	authorSelector: string,
 	fallbackAuthorId?: string | null
 ): ScrapedVideoData | null {
-	const image = el.querySelector('a.ytLockupViewModelContentImage');
-	const titleEl = el.querySelector('a.ytLockupMetadataViewModelTitle');
-	if (!image && !titleEl) return null;
+	const el_image = el.querySelector('a.ytLockupViewModelContentImage');
+	const el_title = el.querySelector('a.ytLockupMetadataViewModelTitle');
+	if (!el_image && !el_title) return null;
 
 	const videoId =
-		videoIdFromHref(titleEl?.getAttribute('href')) ??
-		videoIdFromHref(image?.getAttribute('href'));
+		videoIdFromHref(el_title?.getAttribute('href')) ??
+		videoIdFromHref(el_image?.getAttribute('href'));
 	if (!videoId) return null;
 
 	const rawTitle = matchInNearbyData(
@@ -108,8 +108,8 @@ export function scrapeLockupCard(
 		/"title"\s*:\s*\{\s*"content"\s*:\s*"((?:\\.|[^"\\])*)"/
 	);
 	const videoTitle =
-		titleEl?.textContent?.trim() ||
-		titleEl?.getAttribute('title')?.trim() ||
+		el_title?.textContent?.trim() ||
+		el_title?.getAttribute('title')?.trim() ||
 		(rawTitle ? rawTitle.replace(/\\"/g, '"') : '') ||
 		videoId;
 

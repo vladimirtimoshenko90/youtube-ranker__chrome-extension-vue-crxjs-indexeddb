@@ -7,11 +7,11 @@ describe('search scrape', () => {
 	it('scrapes happy-path fixture', () => {
 		// arrange
 		loadFixture('search')
-		const card = document.querySelector('ytd-video-renderer')
-		expect(card).not.toBeNull()
+		const el_card = document.querySelector('ytd-video-renderer')
+		expect(el_card).not.toBeNull()
 
 		// act
-		const result = scrapeSearchCard(card!)
+		const result = scrapeSearchCard(el_card!)
 
 		// assert
 		assertHappyPathScrape(result)

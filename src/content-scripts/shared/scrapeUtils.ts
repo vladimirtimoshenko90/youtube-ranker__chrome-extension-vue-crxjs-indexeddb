@@ -71,10 +71,16 @@ export function authorFromDom(
 	fallbackId?: string | null
 ): AuthorInput | null {
 	if (!el) return null;
-	const name = el.textContent?.trim() ?? '';
+
+	// Selectors often match a metadata row; prefer an inner author link for href/name.
+	const link =
+		el.tagName === 'A'
+			? el
+			: el.querySelector('a[href*="/channel/"], a[href^="/@"], a[href]');
+	const name = (link?.textContent ?? el.textContent)?.trim() ?? '';
 	if (!name) return null;
 
-	const href = el.getAttribute?.('href')?.trim() ?? '';
+	const href = (link ?? el).getAttribute?.('href')?.trim() ?? '';
 	const id =
 		href.match(/\/channel\/(UC[\w-]+)/)?.[1] ?? fallbackId ?? browseIdFromElementData(el);
 	if (!isChannelId(id)) return null;

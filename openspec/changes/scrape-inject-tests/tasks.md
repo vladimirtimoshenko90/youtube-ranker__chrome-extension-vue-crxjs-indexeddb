@@ -17,7 +17,7 @@ Each numbered section is one incremental commit unless noted. Scope: one lightwe
 
 ## 3. Happy-path fixtures (all surfaces)
 
-- [ ] 3.1 Add one trimmed happy-path HTML fixture per surface under `tests/content-scripts/fixtures/` (`home`, `search`, `watch-main`, `watch-sidebar`, `channel`) plus a small load helper; verify each fixture loads into the test DOM (no scrape/inject assertions in this commit)
+- [x] 3.1 Add one trimmed happy-path HTML fixture per surface under `tests/content-scripts/fixtures/` (`home`, `search`, `watch-main`, `watch-sidebar`, `channel`) plus a small load helper; verify each fixture loads into the test DOM (no scrape/inject assertions in this commit)
 
 **Suggested subject:** `YRC-34: content-scripts: add happy-path HTML fixtures per surface`
 

@@ -21,7 +21,14 @@ See proposal.md — Why (**YRC-34**). Today `main.ts` polls five surfaces: home,
 ## Decisions
 
 ### 1. Layout: `tests/content-scripts/`
-Fixtures under `tests/content-scripts/fixtures/<surface>/`. Scrape and inject tests as separate files or suites (e.g. `*.scrape.test.ts` / `*.inject.test.ts`, or clearly separated `describe` blocks in separate modules). Not under `src/`.
+Fixtures under `tests/content-scripts/fixtures/<surface>/` as **flat scenario files** (no per-scenario subfolders):
+- Baseline stem shared across surfaces: `happy-path.html`
+- Later scenarios: semantic kebab-case stems beside it (`multi-author.html`, …)
+- **HTML only** — parse DOM; if needed, embed global `ytInitialData` in the same HTML. No polymer `.data` / `*.data.json` harness
+- **No URL files** — `loadFixture` sets surface location defaults in code; rare overrides via `loadFixture(surface, scenario, { url })`
+- **Minimal in-file page shell** — each fixture wraps the real scrape/inject target in top-level YouTube hosts (`ytd-app`, `#masthead-container`, `#guide`, `#columns`, `#primary` / `#secondary`, grid/list placeholders). Empty sibling hosts render as rectangles; trailing `<style>` targets existing selectors only for single-file preview
+
+Scrape and inject tests are separate files or suites (e.g. `*.scrape.test.ts` / `*.inject.test.ts`). Not under `src/`. Full multi‑MB page dumps stay outside the repo; commit trimmed shortcuts only.
 
 ### 2. Vitest + a DOM environment
 Reuse `@` alias. Use jsdom or happy-dom — whichever mounts cleanly during apply.

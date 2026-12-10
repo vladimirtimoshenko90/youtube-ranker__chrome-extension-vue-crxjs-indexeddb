@@ -1,7 +1,6 @@
 {
   "editor.formatOnSave": true,
-  "typescript.preferences.quoteStyle": "single",
-  "javascript.preferences.quoteStyle": "single",
+  "js/ts.preferences.quoteStyle": "single",
   "files.exclude": {
     "dist": true,
     "release": true,

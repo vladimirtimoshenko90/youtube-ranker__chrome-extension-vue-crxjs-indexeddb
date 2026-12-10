@@ -48,7 +48,7 @@ function bodyHtmlFromFixture(raw: string): string {
 }
 
 /**
- * Load `fixtures/<surface>/<scenario>.html` into `document.body`.
+ * Load `_fixtures/<surface>/<scenario>.html` into `document.body`.
  * Fixtures are DOM (+ optional in-HTML `ytInitialData` / `<style>`) only.
  */
 export function loadFixture(

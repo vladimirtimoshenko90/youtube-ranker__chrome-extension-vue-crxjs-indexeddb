@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { scrapeWatchSidebarCard } from '@/content-scripts/surfaces/watch-sidebar/scrape.watchSidebar'
-import { assertHappyPathScrape } from '../assertHappyPathScrape'
-import { loadFixture } from '../fixtures/loadFixture'
+import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape'
+import { loadFixture } from '../_fixtures/loadFixture'
 
 describe('watch-sidebar scrape', () => {
 	it('scrapes happy-path fixture', () => {

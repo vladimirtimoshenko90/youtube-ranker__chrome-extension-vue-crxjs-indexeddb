@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { scrapeChannelCard } from '@/content-scripts/surfaces/channel/scrape.channel'
-import { assertHappyPathScrape } from '../assertHappyPathScrape'
-import { loadFixture } from '../fixtures/loadFixture'
+import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape'
+import { loadFixture } from '../_fixtures/loadFixture'
 
 describe('channel scrape', () => {
 	it('scrapes happy-path fixture', () => {

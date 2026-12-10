@@ -21,7 +21,7 @@ See proposal.md — Why (**YRC-34**). Today `main.ts` polls five surfaces: home,
 ## Decisions
 
 ### 1. Layout: `tests/content-scripts/`
-Fixtures under `tests/content-scripts/fixtures/<surface>/` as **flat scenario files** (no per-scenario subfolders):
+Fixtures under `tests/content-scripts/_fixtures/<surface>/` as **flat scenario files** (no per-scenario subfolders):
 - Baseline stem shared across surfaces: `happy-path.html`
 - Later scenarios: semantic kebab-case stems beside it (`multi-author.html`, …)
 - **HTML only** — parse DOM; if needed, embed global `ytInitialData` in the same HTML. No polymer `.data` / `*.data.json` harness

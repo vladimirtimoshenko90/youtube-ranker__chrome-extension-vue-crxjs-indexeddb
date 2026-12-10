@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md for motivation. Today `main.ts` polls five surfaces: home, search, watch-main, watch-sidebar, channel. This change adds a minimal harness, one happy-path fixture per surface, and **two separate test sets** (scrape vs inject). No IndexedDB changes. Edge cases come later when bugs appear.
+See proposal.md — Why (**YRC-34**). Today `main.ts` polls five surfaces: home, search, watch-main, watch-sidebar, channel. This change adds a minimal harness, one happy-path fixture per surface, and **two separate test sets** (scrape vs inject). No IndexedDB changes. Edge cases come later when bugs appear. Commits 1–2 landed handler exports and Vitest setup; remaining work (tasks 3–6): fixtures, scrape suite, inject suite, process rule.
 
 ## Goals / Non-Goals
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-Scrape and inject are unstable across surfaces, so rating UI often fails to appear. We introduce minimal automated fixture tests — one lightweight happy path per existing scrape/inject surface — with scrape and inject covered as separate test sets, and grow edge cases later when bugs show up.
+**YRC-34**: Scrape and inject are unstable across surfaces, so rating UI often fails to appear. We introduce minimal automated fixture tests — one lightweight happy path per existing scrape/inject surface — with scrape and inject covered as separate test sets, and grow edge cases later when bugs show up.
 
 ## What Changes
 

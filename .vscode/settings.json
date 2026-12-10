@@ -1,42 +1,46 @@
 {
-	"editor.formatOnSave": true,
-	"typescript.preferences.quoteStyle": "single",
-	"javascript.preferences.quoteStyle": "single",
-	"files.exclude": {
-		"dist": true,
-		"release": true,
-		"tsconfig.tsbuildinfo": true
-	},
-	"search.exclude": {
-		"**/node_modules": true,
-		".vscode": true,
-		"openspec": true
-	},
+  "editor.formatOnSave": true,
+  "typescript.preferences.quoteStyle": "single",
+  "javascript.preferences.quoteStyle": "single",
+  "files.exclude": {
+    "dist": true,
+    "release": true,
+    "tsconfig.tsbuildinfo": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    ".vscode": true,
+    "openspec": true
+  },
 
-	"prettier.printWidth": 120,
-	"prettier.jsxSingleQuote": true,
-	"prettier.tabWidth": 4,
-	"prettier.trailingComma": "none",
-	"prettier.singleQuote": true,
-	"prettier.vueIndentScriptAndStyle": true,
+  "prettier.printWidth": 120,
+  "prettier.jsxSingleQuote": true,
+  "prettier.tabWidth": 4,
+  "prettier.trailingComma": "none",
+  "prettier.singleQuote": true,
+  "prettier.vueIndentScriptAndStyle": true,
 
-	"[jsonc]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[html]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode",
-		"editor.tabSize": 2,
-		"editor.insertSpaces": true
-	},
-	"[javascript]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[vue]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[json]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
 
-	"github.copilot.chat.codeGeneration.useInstructionFiles": true
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true
 }

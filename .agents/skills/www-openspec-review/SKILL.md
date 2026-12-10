@@ -1,15 +1,16 @@
 ---
-name: www-openspec-code-review
+name: www-openspec-review
 description: >-
   Read-only review of uncommitted work against the active OpenSpec change:
   correctness, task coverage, and tech-debt risk. Use when the user asks for
-  www-openspec-code-review, OpenSpec code review, review pending/uncommitted
-  changes before commit, or when an implementing agent wants a cold second
-  opinion so a dirty commit is avoided. Never edits files or commits.
+  www-openspec-review, OpenSpec review, OpenSpec code review, review
+  pending/uncommitted changes before commit, or when an implementing agent
+  wants a cold second opinion so a dirty commit is avoided. Never edits
+  files or commits.
 disable-model-invocation: true
 ---
 
-# www-openspec-code-review
+# www-openspec-review
 
 **Job:** Review uncommitted changes. Write a clear résumé. Stop.
 
@@ -59,7 +60,7 @@ say that — do not claim pass.
 ## 4. Résumé (only output)
 
 ```markdown
-## OpenSpec code review (uncommitted)
+## OpenSpec review (uncommitted)
 
 **Change:** ...
 **Slice:** ...

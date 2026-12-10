@@ -23,7 +23,7 @@ derive everything from the review summary content the user provides.
 ## Input
 The user message contains a pasted block like:
 
-- `## OpenSpec code review (uncommitted)`
+- `## OpenSpec review (uncommitted)`
   - `**Change:** ...`
   - `**Slice:** ...`
   - `**Verdict:** ...`

@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest'
+import { scrapeSearchCard } from '@/content-scripts/surfaces/search/scrape.search'
+import { assertHappyPathScrape } from '../assertHappyPathScrape'
+import { loadFixture } from '../fixtures/loadFixture'
+
+describe('search scrape', () => {
+	it('scrapes happy-path fixture', () => {
+		loadFixture('search')
+		const card = document.querySelector('ytd-video-renderer')
+		expect(card).not.toBeNull()
+		assertHappyPathScrape(scrapeSearchCard(card!))
+	})
+})

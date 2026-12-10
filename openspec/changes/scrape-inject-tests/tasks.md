@@ -23,7 +23,7 @@ Each numbered section is one incremental commit unless noted. Scope: one lightwe
 
 ## 4. Scrape test set
 
-- [ ] 4.1 Add scrape-only tests for all five happy-path fixtures (home, search, watch-main, watch-sidebar, channel): assert video id, non-empty title, ≥1 `UC…` author; no inject / no SW; verify `npm test` passes for the scrape suite
+- [x] 4.1 Add scrape-only tests for all five happy-path fixtures (home, search, watch-main, watch-sidebar, channel): assert video id, non-empty title, ≥1 `UC…` author; no inject / no SW; verify `npm test` passes for the scrape suite
 
 **Suggested subject:** `YRC-34: content-scripts: add scrape happy-path fixture tests`
 

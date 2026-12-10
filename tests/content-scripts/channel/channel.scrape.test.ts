@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest'
+import { scrapeChannelCard } from '@/content-scripts/surfaces/channel/scrape.channel'
+import { assertHappyPathScrape } from '../assertHappyPathScrape'
+import { loadFixture } from '../fixtures/loadFixture'
+
+describe('channel scrape', () => {
+	it('scrapes happy-path fixture', () => {
+		loadFixture('channel')
+		const card = document.querySelector('yt-lockup-view-model')
+		expect(card).not.toBeNull()
+		assertHappyPathScrape(scrapeChannelCard(card!))
+	})
+})

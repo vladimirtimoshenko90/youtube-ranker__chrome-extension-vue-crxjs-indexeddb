@@ -5,9 +5,15 @@ import { loadFixture } from '../_fixtures/loadFixture'
 
 describe('watch-sidebar scrape', () => {
 	it('scrapes happy-path fixture', () => {
+		// arrange
 		loadFixture('watch-sidebar')
 		const card = document.querySelector('yt-lockup-view-model')
 		expect(card).not.toBeNull()
-		assertHappyPathScrape(scrapeWatchSidebarCard(card!))
+
+		// act
+		const result = scrapeWatchSidebarCard(card!)
+
+		// assert
+		assertHappyPathScrape(result)
 	})
 })

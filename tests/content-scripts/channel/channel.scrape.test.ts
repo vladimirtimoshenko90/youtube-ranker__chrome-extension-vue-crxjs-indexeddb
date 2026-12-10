@@ -5,9 +5,15 @@ import { loadFixture } from '../_fixtures/loadFixture'
 
 describe('channel scrape', () => {
 	it('scrapes happy-path fixture', () => {
+		// arrange
 		loadFixture('channel')
 		const card = document.querySelector('yt-lockup-view-model')
 		expect(card).not.toBeNull()
-		assertHappyPathScrape(scrapeChannelCard(card!))
+
+		// act
+		const result = scrapeChannelCard(card!)
+
+		// assert
+		assertHappyPathScrape(result)
 	})
 })

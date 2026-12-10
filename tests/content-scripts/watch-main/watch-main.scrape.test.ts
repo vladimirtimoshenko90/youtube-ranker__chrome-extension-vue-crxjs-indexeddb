@@ -5,7 +5,13 @@ import { loadFixture } from '../_fixtures/loadFixture'
 
 describe('watch-main scrape', () => {
 	it('scrapes happy-path fixture', () => {
+		// arrange
 		loadFixture('watch-main')
-		assertHappyPathScrape(scrapeWatchMain())
+
+		// act
+		const result = scrapeWatchMain()
+
+		// assert
+		assertHappyPathScrape(result)
 	})
 })

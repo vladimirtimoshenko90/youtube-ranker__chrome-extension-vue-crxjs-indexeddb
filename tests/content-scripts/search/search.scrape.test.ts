@@ -5,9 +5,15 @@ import { loadFixture } from '../_fixtures/loadFixture'
 
 describe('search scrape', () => {
 	it('scrapes happy-path fixture', () => {
+		// arrange
 		loadFixture('search')
 		const card = document.querySelector('ytd-video-renderer')
 		expect(card).not.toBeNull()
-		assertHappyPathScrape(scrapeSearchCard(card!))
+
+		// act
+		const result = scrapeSearchCard(card!)
+
+		// assert
+		assertHappyPathScrape(result)
 	})
 })

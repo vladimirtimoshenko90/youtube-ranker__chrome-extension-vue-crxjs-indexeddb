@@ -30,9 +30,8 @@ rules:
 operations:
   apply:
     guidance:
-      - "Default git cadence for a change: (1) commit plan after propose, before apply; (2) commit once after apply and archive together."
-      - "If apply runs in multiple sessions/slices, commit each coherent partial apply; the final commit should include finishing apply plus archive."
+      - "Git cadence: (1) commit plan after propose, before apply; (2) during/after apply, commit coherent implementation as it lands — one apply commit or several slices are both fine; (3) archive may share the last apply commit or be a separate later commit. Follow the user's choice; if apply is finished and archive is still open and intent is unclear, ask."
       - "Commit subjects: [YRC-N: ]<area>: <what was done>. Areas are a fixed vocabulary (see /www-git-commit). Natural language after the area; no OpenSpec change-folder name required. Trailing (plan)/(archive) only for plan-only or archive-only commits — never (apply)/(partial). Never start with openspec."
   archive:
     guidance:
-      - "Prefer folding archive (folder move + any spec sync) into the post-apply commit; do not require a third commit for archive in the default path."
+      - "Archive (folder move + any spec sync) may be folded into an apply commit or committed alone with (archive). Neither path is required — ask when bundling is unclear rather than assuming apply+archive must be one commit."

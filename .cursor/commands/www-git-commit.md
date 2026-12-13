@@ -60,13 +60,17 @@ Prefer these labels over inventing new ones. Surface areas match `RatingsInjectC
 
 ## Cadence (reminder)
 
-- Default: (1) commit plan after propose; (2) commit once after apply + archive together.
-- Multi-apply: commit each coherent implementation slice; final commit finishes apply + archive.
+Flexible — do not force a fixed commit count per change:
+
+- **Plan:** commit after propose, before apply (`(plan)`).
+- **Apply:** one commit for the whole apply, or several coherent slices — both OK.
+- **Archive:** fold into the last apply commit, **or** commit separately later (`(archive)`). Neither is required.
+- If apply is done and archive is still open and the user has not said how to bundle, **ask** (apply-only vs apply+archive vs archive later).
 
 ## Procedure
 
 1. Run `git status`, `git diff`, `git diff --staged`, `git log -15 --oneline`. Inspect `openspec/changes/` (active) and recent `openspec/changes/archive/` if relevant.
-2. Classify: `plan` | `apply` | `apply-partial` | `archive` | `apply+archive` | `unrelated` | `mixed`. If `mixed`/ambiguous, ask before committing.
+2. Classify: `plan` | `apply` | `apply-partial` | `archive` | `apply+archive` | `unrelated` | `mixed`. If `mixed`/ambiguous (including apply done but archive still open with no bundling choice), ask before committing.
 3. Choose **area** from the vocabulary (primary path if multi-area). Draft **one** subject from the naming rules above.
 4. Stage intentional paths for that classification — not blind `git add -A` when unrelated files are present.
 5. Commit with PowerShell-safe `-m`. No amend unless the user explicitly requested it and separate amend-safety rules allow.

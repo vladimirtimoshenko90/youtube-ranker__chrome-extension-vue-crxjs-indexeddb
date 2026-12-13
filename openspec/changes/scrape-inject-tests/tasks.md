@@ -29,8 +29,8 @@ Each numbered section is one incremental commit unless noted. Scope: one lightwe
 
 ## 5. Inject test set
 
-- [ ] 5.1 Add SW/`chrome` stubs (empty ratings) shared by inject tests; verify a minimal mount path does not throw
-- [ ] 5.2 Add inject-only tests for all five surfaces: call the exported handler on each fixture; assert `.rating-root` under that surface’s inject target; verify `npm test` passes for scrape + inject suites
+- [x] 5.1 Add SW/`chrome` stubs (empty ratings) shared by inject tests; verify a minimal mount path does not throw
+- [x] 5.2 Add inject-only tests for all five surfaces: call the exported handler on each fixture; assert `.rating-root` under that surface’s inject target; verify `npm test` passes for scrape + inject suites
 
 **Suggested subject:** `YRC-34: content-scripts: add inject happy-path fixture tests`
 

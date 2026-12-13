@@ -36,7 +36,7 @@ Each numbered section is one incremental commit unless noted. Scope: one lightwe
 
 ## 6. Process rule for scrape/inject bugs
 
-- [ ] 6.1 Add a short rule to `openspec/config.yaml` (tasks and/or context): when fixing a scrape or inject bug, add a fixture test for that case (in the matching scrape or inject set) and keep all tests green; verify the rule text is present (process only — no product-spec change)
+- [x] 6.1 Add a short rule to `openspec/config.yaml` (tasks and/or context): when fixing a scrape or inject bug, add a fixture test for that case (in the matching scrape or inject set) and keep all tests green; verify the rule text is present (process only — no product-spec change)
 
 **Suggested subject:** `YRC-34: tooling: require fixture tests for scrape/inject bug fixes`
 

@@ -12,6 +12,7 @@ context: |
   OpenSpec change names: purpose kebab-case folder only — never put YRC-* in the change-folder name. When a YRC issue drives the work, the ticket key MUST appear inside the change artifacts (at least proposal.md) so the root cause stays reverse-engineerable after archive.
   Do not invent storage/client APIs — extend serviceWorkerClient and matching SW handlers. Do not add state libraries unless the change explicitly targets that work.
   Git commit cadence and subject naming: see operations guidance and /www-git-commit.
+  When fixing a scrape or inject bug, add a fixture test for that case in the matching scrape or inject set under tests/content-scripts/ and keep npm test green.
 
 rules:
   proposal:
@@ -24,6 +25,7 @@ rules:
   tasks:
     - Prefer small chunks (roughly ≤2 hours each)
     - For YouTube UI injection work, include a manual verification note for the affected surface(s)
+    - When fixing a scrape or inject bug, include a fixture test for that case in the matching scrape or inject set and keep all tests green
 
 operations:
   apply:

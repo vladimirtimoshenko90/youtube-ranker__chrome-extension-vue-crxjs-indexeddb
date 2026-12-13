@@ -3,6 +3,7 @@ import {
 	aliasFromText,
 	authorFromDom,
 	browseEndpoint,
+	browseIdFromElementData,
 	isChannelId,
 	pageChannelId
 } from '../../shared/scrapeUtils';
@@ -99,6 +100,15 @@ function watchMainAuthorsFromYtInitialData(videoId: string): AuthorInput[] {
 	return [];
 }
 
+/** First UC… under watch primary chrome — not whole-document (sidebar/home leftovers). */
+function channelIdFromPrimaryInner(el_primaryInner: Element): string | null {
+	for (const el_link of el_primaryInner.querySelectorAll('a[href*="/channel/"]')) {
+		const id = el_link.getAttribute('href')?.match(/\/channel\/(UC[\w-]+)/)?.[1];
+		if (isChannelId(id)) return id;
+	}
+	return null;
+}
+
 function watchMainAuthors(el_primaryInner: Element, videoId: string): AuthorInput[] {
 	const el_owner = document.querySelector('ytd-video-owner-renderer') as
 		| (Element & { data?: unknown })
@@ -112,7 +122,13 @@ function watchMainAuthors(el_primaryInner: Element, videoId: string): AuthorInpu
 	const el_channelName = el_primaryInner.querySelector('ytd-video-owner-renderer ytd-channel-name');
 	if (!el_channelName || el_channelName.hasAttribute('hidden')) return [];
 	const el_link = el_channelName.querySelector('a.yt-simple-endpoint, a');
-	const author = authorFromDom(el_link, pageChannelId());
+
+	const fallbackId =
+		pageChannelId() ??
+		(el_owner ? browseIdFromElementData(el_owner) : null) ??
+		(el_link ? browseIdFromElementData(el_link) : null) ??
+		channelIdFromPrimaryInner(el_primaryInner);
+	const author = authorFromDom(el_link, fallbackId);
 	return author ? [author] : [];
 }
 

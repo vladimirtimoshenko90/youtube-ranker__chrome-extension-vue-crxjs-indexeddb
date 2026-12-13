@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Watch main · nav-after-home fixture (post home→watch SPA)</title>
+</head>
+<body>
+<!-- SPA failure mode: handle-only owner, home-shaped ytInitialData (unusable for this v=), UC… only under #primary-inner description — not owner href / meta / watch ytInitialData. -->
+<ytd-app>
+	<div id="content" class="style-scope ytd-app">
+		<div id="masthead-container" class="style-scope ytd-app">
+			<div id="masthead" class="style-scope ytd-app"></div>
+		</div>
+		<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+			<ytd-watch-flexy class="style-scope ytd-page-manager">
+				<div id="columns" class="style-scope ytd-watch-flexy">
+					<div id="primary" class="style-scope ytd-watch-flexy">
+						<div id="primary-inner" class="style-scope ytd-watch-flexy">
+							<div id="player" class="style-scope ytd-watch-flexy">
+								<div id="player-container" class="style-scope ytd-watch-flexy">
+									<ytd-player id="ytd-player" class="style-scope ytd-watch-flexy"></ytd-player>
+								</div>
+							</div>
+							<div id="below" class="style-scope ytd-watch-flexy">
+								<ytd-watch-metadata class="watch-active-metadata style-scope ytd-watch-flexy">
+									<div id="above-the-fold" class="style-scope ytd-watch-metadata">
+										<div id="title-row" class="style-scope ytd-watch-metadata">
+											<div id="title" class="style-scope ytd-watch-metadata">
+												<h1 class="style-scope ytd-watch-metadata">
+													<yt-formatted-string class="style-scope ytd-watch-metadata" title="Gentle Giants 🐘 The Zoo | Animal Planet">Gentle Giants 🐘 The Zoo | Animal Planet</yt-formatted-string>
+												</h1>
+											</div>
+										</div>
+										<div id="top-row" class="style-scope ytd-watch-metadata">
+											<div id="owner" class="item style-scope ytd-watch-metadata">
+												<ytd-video-owner-renderer class="style-scope ytd-watch-metadata">
+													<a class="yt-simple-endpoint style-scope ytd-video-owner-renderer" href="https://www.youtube.com/@animalplanet">
+														<yt-img-shadow id="avatar" class="style-scope ytd-video-owner-renderer"></yt-img-shadow>
+													</a>
+													<div id="upload-info" class="style-scope ytd-video-owner-renderer">
+														<ytd-channel-name id="channel-name" class="style-scope ytd-video-owner-renderer">
+															<div id="container" class="style-scope ytd-channel-name">
+																<div id="text-container" class="style-scope ytd-channel-name">
+																	<yt-formatted-string id="text" title="Animal Planet" class="style-scope ytd-channel-name">
+																		<a class="yt-simple-endpoint style-scope yt-formatted-string" href="https://www.youtube.com/@animalplanet">Animal Planet</a>
+																	</yt-formatted-string>
+																</div>
+															</div>
+														</ytd-channel-name>
+														<yt-formatted-string id="owner-sub-count" class="style-scope ytd-video-owner-renderer">1.2M subscribers</yt-formatted-string>
+													</div>
+												</ytd-video-owner-renderer>
+											</div>
+											<div id="actions" class="item style-scope ytd-watch-metadata"></div>
+										</div>
+										<div id="bottom-row" class="style-scope ytd-watch-metadata">
+											<div id="description" class="item style-scope ytd-watch-metadata">
+												<!-- Owner UC… lives here after SPA; must be primary-scoped (not first /channel/ on document). -->
+												<a class="yt-simple-endpoint" href="https://www.youtube.com/channel/UCkEBDbzLyH-LbB2FgMoSMaQ">Animal Planet</a>
+											</div>
+										</div>
+									</div>
+								</ytd-watch-metadata>
+							</div>
+						</div>
+					</div>
+					<div id="secondary" class="style-scope ytd-watch-flexy">
+						<div id="secondary-inner" class="style-scope ytd-watch-flexy">
+							<div id="related" class="style-scope ytd-watch-flexy">
+								<!-- Decoy leftover /channel/UC outside primary — scrape must not prefer this. -->
+								<a href="https://www.youtube.com/channel/UCdecoySidebarChannel1">Sidebar Decoy</a>
+								<ytd-watch-next-secondary-results-renderer class="style-scope ytd-watch-flexy">
+									<ytd-compact-video-renderer class="style-scope ytd-watch-next-secondary-results-renderer"></ytd-compact-video-renderer>
+								</ytd-watch-next-secondary-results-renderer>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ytd-watch-flexy>
+		</ytd-page-manager>
+	</div>
+</ytd-app>
+<!-- Home-shaped leftover payload: not watch-shaped for this v= (no usable videoOwnerRenderer). -->
+<script>var ytInitialData = {
+	"contents": {
+		"twoColumnBrowseResultsRenderer": {
+			"tabs": [
+				{
+					"tabRenderer": {
+						"content": {
+							"richGridRenderer": {
+								"contents": []
+							}
+						}
+					}
+				}
+			]
+		}
+	}
+};</script>
+<style>
+	body { margin: 0; background: #0f0f0f; color: #f1f1f1; font: 14px/1.4 Roboto, Arial, sans-serif; }
+	a { color: inherit; text-decoration: none; }
+	[hidden] { display: none !important; }
+
+	#masthead-container { height: 56px; background: #212121; border-bottom: 1px solid #303030; }
+	#columns {
+		display: flex;
+		gap: 24px;
+		align-items: flex-start;
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 24px;
+		min-height: calc(100vh - 56px);
+	}
+	#primary { flex: 1; min-width: 0; max-width: 960px; }
+	#secondary { width: 402px; flex: none; }
+
+	#player-container ytd-player {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background: #272727;
+		border-radius: 12px;
+	}
+	#below { margin-top: 12px; }
+	#title h1 { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
+	#top-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+	ytd-video-owner-renderer { display: flex; align-items: center; gap: 12px; }
+	ytd-video-owner-renderer #avatar {
+		display: block;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: #3f3f3f;
+	}
+	ytd-video-owner-renderer #upload-info { display: flex; flex-direction: column; gap: 2px; }
+	ytd-video-owner-renderer #owner-sub-count { color: #aaa; font-size: 12px; }
+	#actions {
+		width: 220px;
+		height: 36px;
+		background: #212121;
+		border-radius: 18px;
+	}
+	#description {
+		padding: 12px;
+		background: #212121;
+		border-radius: 12px;
+	}
+
+	#related { display: flex; flex-direction: column; gap: 12px; }
+	ytd-watch-next-secondary-results-renderer { display: flex; flex-direction: column; gap: 12px; }
+	ytd-compact-video-renderer {
+		display: block;
+		min-height: 94px;
+		background: #212121;
+		border-radius: 8px;
+	}
+
+	#player-container,
+	#primary-inner {
+		outline: 3px dashed #ff9800;
+		outline-offset: 6px;
+	}
+</style>
+
+</body>
+</html>

@@ -9,12 +9,28 @@ describe('watch-main inject', () => {
 	})
 
 	it('mounts .rating-root under watch-main inject target', () => {
+		// arrange
 		loadFixture('watch-main')
 		const target = document.querySelector('#player-container ytd-player')
 		expect(target).not.toBeNull()
 
+		// act
 		injectWatchMain()
 
+		// assert
+		expect(target!.querySelector('.rating-root')).not.toBeNull()
+	})
+
+	it('mounts after soft navigation', () => {
+		// arrange
+		loadFixture('watch-main', 'nav-after-home')
+		const target = document.querySelector('#player-container ytd-player')
+		expect(target).not.toBeNull()
+
+		// act
+		injectWatchMain()
+
+		// assert
 		expect(target!.querySelector('.rating-root')).not.toBeNull()
 	})
 })

@@ -1,7 +1,7 @@
-import { describe, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { scrapeWatchMain } from '@/content-scripts/surfaces/watch-main/scrape.watchMain'
 import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape'
-import { loadFixture } from '../_fixtures/loadFixture'
+import { loadFixture, SURFACE_MARKERS, SURFACE_URLS } from '../_fixtures/loadFixture'
 
 describe('watch-main scrape', () => {
 	it('scrapes happy-path fixture', () => {
@@ -13,5 +13,23 @@ describe('watch-main scrape', () => {
 
 		// assert
 		assertHappyPathScrape(result)
+	})
+
+	it('resolves after soft navigation', () => {
+		// arrange
+		loadFixture('watch-main', 'nav-after-home')
+		expect(window.location.href).toBe(SURFACE_URLS['watch-main'])
+		expect(document.querySelector(SURFACE_MARKERS['watch-main'])).not.toBeNull()
+		expect(document.querySelector('#primary-inner a[href*="/channel/UC"]')).not.toBeNull()
+		expect(
+			document.querySelector('ytd-video-owner-renderer a')?.getAttribute('href')
+		).toContain('/@')
+
+		// act
+		const result = scrapeWatchMain()
+
+		// assert
+		assertHappyPathScrape(result)
+		expect(result!.authors.some((a) => a.id === 'UCkEBDbzLyH-LbB2FgMoSMaQ')).toBe(true)
 	})
 })

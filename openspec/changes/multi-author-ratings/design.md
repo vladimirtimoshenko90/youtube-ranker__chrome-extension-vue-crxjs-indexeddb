@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md — Why (YRC-12 and subtasks YRC-36–YRC-40). Commits 1–7 landed the video-centric stores, SW/client, overview, shared UI, and watch-main multi-author scrape. Remaining work (tasks Commit 8–11): readonly-surface channel-id scrape so widgets inject off watch-main; `VIDEO_REVIEW_CHANGED` broadcasts; upsert refresh for authors dropped from a video; simplify `deleteAuthor` to sole-owned deletes only (current storage still unlinks shared videos — replace that).
+See proposal.md — Why (YRC-12 and subtasks YRC-36–YRC-40). Commits 1–8 landed the video-centric stores, SW/client, overview, shared UI, watch-main multi-author scrape, and readonly-surface channel-id scrape. Remaining work (tasks Commit 9–12): `VIDEO_REVIEW_CHANGED` broadcasts; upsert refresh for authors dropped from a video; simplify `deleteAuthor` to sole-owned deletes only (current storage still unlinks shared videos — replace that); fixture-backed watch-main multi-author scrape/inject unit tests (collab DOM not covered by single-author fixtures).
 
 **Naming:** Keep entity type/file names (`AuthorReview.ts`, `VideoReview.ts`). Prefer short entity fields: PK `id` on both (YouTube video id / channel `UC…`), AuthorReview `name` (not `authorName`), VideoReview `title` (not `videoTitle`). Keep `rating`, `skipped`, `comment`, `lastUpdated` on `VideoReview`. Do not rename types to `Author` / `Video`. Introduce a sibling `videoReviews` store; keep the `authorReviews` store name. **One** DB config + manager for both stores: rename `AuthorReviewsDbConfig` / `AuthorReviewsDbManager` → unprefixed `dbConfig.ts` (`DB_CONFIG`) / `dbManager.ts` (`dbManager`); IndexedDB database name `authorReviewsDb` → `rankerDb`. Keep `authorReviews.storage.ts` unless imports force otherwise.
 
@@ -164,6 +164,8 @@ Open inject/overview pages listen for the video they show (and authors they show
 - Other surfaces: best-effort author list (often one); alias optional per surface. **For now (default path):** require at least one scrapable author `id` to mount — author averages matter more than a video-only widget; do not invent authors or mount with an empty `authors` list. **Later (escape hatch):** a future change MAY allow inject/rate flows for cards where authors are not scrapable; keep scrape/inject shaped so that relaxation does not need a redesign.
 - Readonly cards (home / search / watch-sidebar / channel): when the visible DOM only has `/@handle` or a plain channel name, read stable channel id (`browseId` / `UC…`) from the card’s or page’s data payload (same family of sources as watch-main). Keep `/@` as alias only. Channel tab handler MUST run for `/channel/UC…` paths as well as `/@…`.
 
+**Watch-main multi-author fixture tests (Commit 12):** Existing `tests/content-scripts/watch-main` fixtures (`happy-path`, `nav-after-home`) are single-author owner shapes. Add a collab scenario under the same loader (`loadFixture('watch-main', '<scenario>')`) that mirrors real multi-author DOM/JSON: classic `ytd-channel-name` hidden or absent as on collabs; co-authors available via `ytd-video-owner-renderer` owner data and/or watch-shaped `ytInitialData` `videoOwnerRenderer` with the dialog `listItems` path (`showDialogCommand` → `listViewModel.listItems`) that `authorsFromOwnerRenderer` already parses. Scrape test must assert **2+** distinct `UC…` author ids (not only “≥1”). Inject test on the same fixture must mount `.rating-root` under the watch-main target so the author-required gate still passes when classic channel-name DOM is missing. Keep arrange/act/assert and `npm test` green.
+
 ### 7. Read path for inject lists
 
 Batch load `VideoReview`s by `id` for on-screen cards; batch-load `AuthorReview`s for listed `authorIds` to render each average alongside the video rating.
@@ -175,7 +177,7 @@ Batch load `VideoReview`s by `id` for on-screen cards; batch-load `AuthorReview`
 
 ## Risks / Trade-offs
 
-- **[Risk] YouTube DOM/JSON for co-authors changes** → Isolate scrape helpers per surface; manual verify watch-main on 1-, 2-, and 4-author snapshots/pages.
+- **[Risk] YouTube DOM/JSON for co-authors changes** → Isolate scrape helpers per surface; lock the collab path with a watch-main multi-author fixture + scrape/inject unit tests (Commit 12); still manually spot-check live 1-/2-/4-author pages when YouTube markup drifts.
 - **[Bug] Readonly surfaces often fail to inject** → Home / search / watch-sidebar / channel cards frequently expose only a channel handle or a plain name in the DOM, not a stable channel id (`UC…`). Under the author-required rule, scrape returns null and the rating widget does not mount. Watch-main still works because owner/page payloads carry channel ids. **Fix in Commit 8:** read channel ids from per-card / page data payloads (do not invent authors; `/@` stays alias-only). Also allow channel tab URLs under `/channel/UC…`, not only `/@…`.
 - **[Trade-off] Author-required inject is the strong default, not an eternal hard law** → v1 fails closed without author id; leaving room later for author-less video-only inject if product wants it — storage already rejects rate/skip with zero authors until that path is designed.
 - **[Risk] Missing alias on some surfaces** → Allow null alias; still upsert name/id; links fall back to `/channel/{id}`.

@@ -53,6 +53,10 @@ The system MUST persist a `lastUpdated` timestamp on each VideoReview when its r
 ### Requirement: Watch-main injects for multi-author videos
 On the watch main surface, when the page exposes multiple co-authors for the current video, the system MUST still show the editable video rating widget and use those co-author ids when saving.
 
+#### Scenario: Collab watch scrape yields all co-author ids
+- **WHEN** watch-main scrape runs on a watch page whose owner UI exposes multiple co-authors (including when the classic single-author channel-name control is hidden or absent)
+- **THEN** the scrape result includes each of those co-author channel ids
+
 #### Scenario: Collab watch page shows editable widget
 - **WHEN** the user opens a watch URL whose owner UI exposes multiple co-authors
 - **THEN** the editable watch-main video rating widget is present

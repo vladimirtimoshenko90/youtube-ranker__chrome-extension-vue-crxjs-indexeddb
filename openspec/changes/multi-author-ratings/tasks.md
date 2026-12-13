@@ -4,7 +4,7 @@ Implementation only. Each `## Commit N` is a **hard git commit boundary**: finis
 
 Behavior detail (denorms, delete cascades, field names) lives in `design.md` / specs — follow those; do not re-derive in ad hoc ways.
 
-**Remaining (8–11):** implement in order. Done commits 1–7 stay checked; Commit 7’s readonly path is incomplete until Commit 8 (channel ids). Commit 11 replaces today’s unlink-on-delete-author storage with sole-owned-only (design §1d).
+**Remaining (9–12):** implement in order. Done commits 1–8 stay checked. Commit 11 replaces today’s unlink-on-delete-author storage with sole-owned-only (design §1d). Commit 12 adds fixture-backed watch-main multi-author scrape/inject unit tests (collab DOM; independent of 9–11 storage/SW work but listed last so apply order stays stable).
 
 ---
 
@@ -122,8 +122,20 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 ---
 
+## Commit 12 — Watch-main multi-author scrape/inject tests
+
+**Boundary:** `tests/content-scripts/watch-main` (+ fixture under `_fixtures/watch-main`) only. No production scrape/inject changes unless a test reveals a real bug (then fix + keep tests green).
+
+**Suggested subject:** `YRC-12: tests: cover watch-main multi-author scrape and inject`
+
+- [ ] 12.1 Add a watch-main collab fixture scenario (distinct from `happy-path` / `nav-after-home`) whose owner UI matches multi-author DOM/JSON — classic `ytd-channel-name` hidden or absent; co-authors via owner-renderer data and/or watch-shaped `ytInitialData` dialog `listItems` path (design §6)
+- [ ] 12.2 Extend `watch-main.scrape.test.ts` to load that scenario and assert scrape returns **2+** distinct `UC…` author ids (not only “≥1”); verify `npm test` covers this case
+- [ ] 12.3 Extend `watch-main.inject.test.ts` to load the same scenario and assert `.rating-root` mounts under the watch-main inject target; verify `npm test` stays green
+
+---
+
 ## Agent notes
 
 - Stop at each commit fence; commit before the next slice.
-- Apply from Commit 8 onward; do not re-open 1–7 unless a regression forces it.
+- Apply from Commit 9 onward; do not re-open 1–8 unless a regression forces it. Commit 12 may be applied out of order after 8 if preferred (no dependency on 9–11).
 - Archive / spec sync is owner-handled, not part of these tasks.

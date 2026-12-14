@@ -128,9 +128,10 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: tests: cover watch-main multi-author scrape and inject`
 
-- [ ] 12.1 Add a watch-main collab fixture scenario (distinct from `happy-path` / `nav-after-home`) whose owner UI matches multi-author DOM/JSON — classic `ytd-channel-name` hidden or absent; co-authors via owner-renderer data and/or watch-shaped `ytInitialData` dialog `listItems` path (design §6)
-- [ ] 12.2 Extend `watch-main.scrape.test.ts` to load that scenario and assert scrape returns **2+** distinct `UC…` author ids (not only “≥1”); verify `npm test` covers this case
-- [ ] 12.3 Extend `watch-main.inject.test.ts` to load the same scenario and assert `.rating-root` mounts under the watch-main inject target; verify `npm test` stays green
+- [x] 12.1 Add a watch-main collab fixture scenario (distinct from `happy-path` / `nav-after-home`) whose owner UI matches multi-author DOM/JSON — classic `ytd-channel-name` hidden or absent; co-authors via owner-renderer data and/or watch-shaped `ytInitialData` dialog `listItems` path (design §6)
+- [x] 12.2 Extend `watch-main.scrape.test.ts` to load that scenario and assert scrape returns **2+** distinct `UC…` author ids (not only “≥1”); verify `npm test` covers this case
+- [x] 12.3 Extend `watch-main.inject.test.ts` to load the same scenario and assert `.rating-root` mounts under the watch-main inject target; verify `npm test` stays green
+
 
 ---
 

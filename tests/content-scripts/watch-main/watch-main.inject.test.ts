@@ -33,4 +33,19 @@ describe('watch-main inject', () => {
 		// assert
 		expect(target!.querySelector('.rating-root')).not.toBeNull()
 	})
+
+	it('shows the rating widget when the watch page has multiple co-authors', () => {
+		// arrange
+		loadFixture('watch-main', 'multi-author')
+		const target = document.querySelector('#player-container ytd-player')
+		expect(target).not.toBeNull()
+
+		// act
+		injectWatchMain()
+
+		// assert
+		expect(target!.querySelector('.rating-root')).not.toBeNull()
+	})
 })
+
+

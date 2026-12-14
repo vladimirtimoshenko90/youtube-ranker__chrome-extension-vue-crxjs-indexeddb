@@ -18,6 +18,11 @@ export interface VideoReviewInput {
 	comment: string;
 }
 
+/** Side effects from deleteAuthor that callers may need to broadcast. */
+export interface DeleteAuthorResult {
+	removedVideoIds: string[];
+}
+
 /**
  * Provides storage operations for AuthorReview + VideoReview records in IndexedDB
  */
@@ -153,7 +158,7 @@ export class AuthorReviewsStorage {
 	 * Collab-safe author delete: remove sole-owned videos; strip author from shared videos
 	 * and refresh remaining co-authors; then delete the AuthorReview.
 	 */
-	async deleteAuthor(authorId: string): Promise<void> {
+	async deleteAuthor(authorId: string): Promise<DeleteAuthorResult> {
 		const db = await dbManager.getDB();
 		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
 		const done = this.transactionDone(tx);
@@ -168,12 +173,14 @@ export class AuthorReviewsStorage {
 		const linkedVideos = await this.requestToPromise<VideoReview[]>(
 			videoStore.index('authorIds').getAll(authorId)
 		);
+		const removedVideoIds: string[] = [];
 		const coAuthorsToRefresh = new Set<string>();
 
 		for (const video of linkedVideos) {
 			const onlyThisAuthor = video.authorIds.length === 1 && video.authorIds[0] === authorId;
 			if (onlyThisAuthor) {
 				await this.requestToPromise(videoStore.delete(video.id));
+				removedVideoIds.push(video.id);
 			} else {
 				const nextAuthorIds = video.authorIds.filter((id) => id !== authorId);
 				const updated: VideoReview = { ...video, authorIds: nextAuthorIds };
@@ -190,6 +197,8 @@ export class AuthorReviewsStorage {
 
 		await this.requestToPromise(authorStore.delete(authorId));
 		await done;
+
+		return { removedVideoIds };
 	}
 
 	private async protectiveUpsertAuthor(

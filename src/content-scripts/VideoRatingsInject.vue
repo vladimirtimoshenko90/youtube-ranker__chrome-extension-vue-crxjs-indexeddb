@@ -6,7 +6,8 @@
 	import type { AuthorInput, AuthorReview, VideoReview } from '@/infrastructure/storage';
 	import {
 		SERVICE_WORKER_NOTIFICATION_TYPES,
-		type AuthorReviewChangedPayload
+		type AuthorReviewChangedPayload,
+		type VideoReviewChangedPayload
 	} from '@/infrastructure/sw-notifications';
 	import { ref, onMounted } from 'vue';
 
@@ -61,6 +62,13 @@
 			authors.value = entity
 				? [...authors.value.filter((a) => a.id !== authorId), entity]
 				: authors.value.filter((a) => a.id !== authorId);
+		}
+	);
+
+	useServiceWorkerEvent<VideoReviewChangedPayload>(
+		SERVICE_WORKER_NOTIFICATION_TYPES.VIDEO_REVIEW_CHANGED,
+		({ entity, videoId }) => {
+			if (videoId === props.videoId) video.value = entity;
 		}
 	);
 </script>

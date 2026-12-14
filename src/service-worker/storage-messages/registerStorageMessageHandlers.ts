@@ -1,6 +1,7 @@
 import { authorReviewsCache } from './author-reviews-cache';
 import { authorReviewsStorage } from '../../infrastructure/storage';
 import { broadcastAuthorReview } from './broadcast.author-review';
+import { broadcastVideoReview } from './broadcast.video-review';
 
 // Storage message action constants
 export const STORAGE_MESSAGE_ACTIONS = {
@@ -79,14 +80,21 @@ function handleStorageMessage(
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.DELETE_AUTHOR: {
-				await authorReviewsStorage.deleteAuthor(params.authorId);
+				const { removedVideoIds } = await authorReviewsStorage.deleteAuthor(params.authorId);
 				authorReviewsCache.remove(params.authorId);
 				await broadcastAuthorReview(null, params.authorId);
+
+				for (const videoId of removedVideoIds) {
+					await broadcastVideoReview(null, videoId);
+				}
 				break;
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.RATE_VIDEO: {
 				await authorReviewsStorage.upsertVideoReview(params.video, params.authors);
+
+				const video = await authorReviewsStorage.getVideo(params.video.id);
+				await broadcastVideoReview(video, params.video.id);
 
 				for (const author of params.authors) {
 					await refreshCacheAndBroadcast(author.id);
@@ -99,6 +107,7 @@ function handleStorageMessage(
 				const authorIds = existing?.authorIds ?? [];
 
 				await authorReviewsStorage.deleteVideoReview(params.videoId);
+				await broadcastVideoReview(null, params.videoId);
 
 				for (const authorId of authorIds) {
 					await refreshCacheAndBroadcast(authorId);

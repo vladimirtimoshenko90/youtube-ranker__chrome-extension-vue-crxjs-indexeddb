@@ -159,17 +159,17 @@ When the user deletes an AuthorReview, the system MUST load that author’s link
 - **AND** AuthorReview B’s `averageRating` and `videoCount` are unchanged
 - **AND** AuthorReview A is deleted
 
-### Requirement: Video review changes notify open pages
-When a VideoReview is saved, updated, or deleted, the system MUST notify open inject/overview pages with that video’s id and the resulting VideoReview (or null if deleted), so surfaces showing that video can refresh without a full reload.
+### Requirement: Video review changes notify open YouTube inject surfaces
+When a VideoReview is saved, updated, or deleted, the system MUST notify open YouTube inject surfaces with that video’s id and the resulting VideoReview (or null if deleted), so inject widgets showing that video can refresh without a full reload. Overview / author-overview pages are NOT required to receive or handle these notifications; they MAY load data on open and refresh only after their own local actions.
 
-#### Scenario: Rate updates another open page
-- **WHEN** the user saves a rating for VideoReview V and another open page is showing V
-- **THEN** that page is notified for V and can show the updated rating
+#### Scenario: Rate updates another open YouTube inject
+- **WHEN** the user saves a rating for VideoReview V and another open YouTube tab’s inject is showing V
+- **THEN** that inject is notified for V and can show the updated rating
 
-#### Scenario: Delete-video clears another open page
-- **WHEN** the user deletes VideoReview V and another open page is showing V
-- **THEN** that page is notified that V was removed
+#### Scenario: Delete-video clears another open YouTube inject
+- **WHEN** the user deletes VideoReview V and another open YouTube tab’s inject is showing V
+- **THEN** that inject is notified that V was removed
 
-#### Scenario: Delete-author notifies sole-owned deleted videos
+#### Scenario: Delete-author notifies sole-owned deleted videos on YouTube injects
 - **WHEN** the user deletes AuthorReview A and that deletes sole-owned VideoReview V
-- **THEN** open pages are notified that V was removed
+- **THEN** open YouTube inject surfaces are notified that V was removed

@@ -94,11 +94,11 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 ## Commit 9 — Video review broadcasts
 
-**Boundary:** SW notification types + broadcast helper + storage handlers; inject/overview listeners that consume video changes. Author broadcasts stay as-is.
+**Boundary:** SW notification types + broadcast helper + storage handlers; inject listeners on YouTube tabs that consume video changes. Author broadcasts stay as-is. Overview is not a broadcast consumer (load-on-open / local refresh after its own actions).
 
 **Suggested subject:** `YRC-12: service-worker: broadcast video review changes`
 
-- [ ] 9.1 Add `VIDEO_REVIEW_CHANGED` (payload: video entity or null + `videoId`); fire on rate/skip, delete-video, and videos actually removed by delete-author; wire inject/overview listeners for that video id; verify another open page updates when a video rating is saved or removed
+- [x] 9.1 Add `VIDEO_REVIEW_CHANGED` (payload: video entity or null + `videoId`); fire on rate/skip, delete-video, and videos actually removed by delete-author; wire inject listeners for that video id on YouTube tabs only; verify another open YouTube tab updates when a video rating is saved or removed
 
 ---
 

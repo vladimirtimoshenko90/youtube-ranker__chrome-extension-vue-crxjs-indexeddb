@@ -16,7 +16,7 @@ See proposal.md — Why (YRC-12 and subtasks YRC-36–YRC-40). Commits 1–8 lan
 - Watch-main multi-author scrape so editable rating works on collabs.
 - Show video rating chrome and every co-author’s average on inject/overview.
 - Collab-safe delete-author from overview: delete sole-owned videos only; leave shared/multi-author videos untouched.
-- Broadcast video + author changes to open pages; extend existing SW client/handlers/broadcasts/injectRatings — no parallel stack.
+- Broadcast video + author changes to open YouTube inject surfaces (many tabs); overview is load-on-open / local after its own actions — not a real-time broadcast consumer. Extend existing SW client/handlers/broadcasts/injectRatings — no parallel stack.
 
 **Non-Goals:**
 
@@ -154,7 +154,7 @@ Extend `serviceWorkerClient` + matching SW actions (replace authorUrl-centric ra
 - `AUTHOR_REVIEW_CHANGED` — author denorms / directory (on rate/skip/delete-video author refresh; on delete-author, broadcast deleted author as `null` only — co-authors unchanged)
 - `VIDEO_REVIEW_CHANGED` — video rating row (`entity` or `null` + `videoId`) on rate/skip, delete-video, and sole-owned videos removed by delete-author
 
-Open inject/overview pages listen for the video they show (and authors they show). Keep message-action style; no new framework. Adapt parameter names only where they still mean URL keys.
+Deliver both broadcasts to YouTube tabs only (same `tabs.sendMessage` audience as today). Open inject surfaces listen for the video/authors they show so many simultaneous YouTube windows stay in sync. Overview / author-overview are opened rarely and MUST NOT depend on these broadcasts — they load fresh on open and refresh locally after their own mutations. Keep message-action style; no new framework. Adapt parameter names only where they still mean URL keys.
 
 ### 6. Content-script author extraction
 

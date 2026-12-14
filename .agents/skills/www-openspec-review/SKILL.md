@@ -12,10 +12,13 @@ disable-model-invocation: true
 
 # www-openspec-review
 
-**Job:** Review uncommitted changes. Write a clear résumé. Stop.
+**Job:** Review uncommitted changes for bugs, missing code vs the slice, fit,
+and debt. Write a clear résumé. Stop.
 
 **Do not:** edit files, stage, commit, push, update task checkboxes, or “just
-fix” findings.
+fix” findings. **Do not** demand proof of manual verify, ding checked
+“verify…” clauses you cannot reproduce, invent QA/process nits, or treat
+“I didn’t click through it” as a finding.
 
 Assume **no chat history**. Ignore any implementer narrative you were given;
 re-derive from git + OpenSpec only.
@@ -43,8 +46,10 @@ OpenSpec-related paths (or ask); list the rest under Ignored paths.
 
 Ask only:
 
-1. **Coverage** — Does the code finish that slice? Any `[x]` without real
-   behavior? Work outside **Boundary:**?
+1. **Coverage** — Does the **code** finish that slice? Any `[x]` whose
+   *implementation* is missing or stubbed? Work outside **Boundary:**?
+   Trust checked manual-verify / “verify…” wording — that is the
+   implementer’s responsibility, not the reviewer’s.
 2. **Correctness** — Will this break or quietly violate design/spec
    invariants? Spot-check call sites of changed symbols.
 3. **Debt** — Did this diff add much noise (dead helpers, needless
@@ -54,8 +59,9 @@ Ask only:
    boundaries, no parallel APIs).
 
 Optional: run a cheap readonly check the repo already uses (e.g.
-`npx vue-tsc --noEmit`). If a task says “verify” and you did not verify,
-say that — do not claim pass.
+`npx vue-tsc --noEmit`). Report only failures that matter to this diff.
+Do not claim the human’s manual verify passed or failed; do not list
+“unverified” as a gap.
 
 ## 4. Résumé (only output)
 
@@ -72,13 +78,15 @@ say that — do not claim pass.
 ### Findings
 - [blocker|should-fix|nit] `path`: ... → do this instead: ...
 
-### Verification gaps
+### Tooling notes
 ...
 
 ### Ignored paths
 ...
 ```
 
+- Omit **Tooling notes** unless a cheap check actually failed for a
+  reason tied to the change (skip unrelated pre-existing tooling noise).
 - **blocker** anywhere → Changes requested  
 - Load-bearing **should-fix** for the slice → Changes requested  
 - Otherwise Approve / Approve with notes  

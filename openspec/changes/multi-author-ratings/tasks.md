@@ -108,7 +108,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: storage: refresh authors dropped from video upsert`
 
-- [ ] 10.1 On video upsert, load previous `authorIds`, then refresh or orphan-delete authors no longer listed; verify re-save that shrinks the author list updates `averageRating`/`videoCount` (or deletes the orphan)
+- [x] 10.1 On video upsert, load previous `authorIds`, then refresh or orphan-delete authors no longer listed; verify re-save that shrinks the author list updates `averageRating`/`videoCount` (or deletes the orphan)
 
 ---
 

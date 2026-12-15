@@ -89,6 +89,7 @@ export class AuthorReviewsStorage {
 	/**
 	 * Upsert a video review (rate or skip) and protectively upsert linked authors,
 	 * then recompute each author's averageRating and videoCount.
+	 * Authors no longer listed on the video are refreshed, or deleted when orphaned.
 	 */
 	async upsertVideoReview(video: VideoReviewInput, authors: AuthorInput[]): Promise<void> {
 		if (!authors.length) {
@@ -112,11 +113,26 @@ export class AuthorReviewsStorage {
 		const videoStore = tx.objectStore(this.videoStoreName);
 		const authorStore = tx.objectStore(this.authorStoreName);
 
+		const existingVideo = await this.requestToPromise<VideoReview | undefined>(videoStore.get(video.id));
+		const previousAuthorIds = existingVideo ? [...existingVideo.authorIds] : [];
+
 		await this.requestToPromise(videoStore.put(videoReview));
 
 		for (const author of authors) {
 			await this.protectiveUpsertAuthor(authorStore, author);
 			await this.recomputeAuthorStats(videoStore, authorStore, author.id);
+		}
+
+		const droppedAuthorIds = previousAuthorIds.filter((id) => !authorIds.includes(id));
+		for (const droppedId of droppedAuthorIds) {
+			const remaining = await this.requestToPromise<VideoReview[]>(
+				videoStore.index('authorIds').getAll(droppedId)
+			);
+			if (!remaining.length) {
+				await this.requestToPromise(authorStore.delete(droppedId));
+			} else {
+				await this.recomputeAuthorStats(videoStore, authorStore, droppedId);
+			}
 		}
 
 		await done;

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-	defineProps<{ authorId?: string | null }>();
+	defineProps<{ alias?: string | null }>();
 </script>
 
 <template>
 	<div class="not-found">
 		<span class="not-found__emoji">📭</span>
 		<p class="not-found__title">No reviews found</p>
-		<p v-if="authorId" class="not-found__subtitle">
-			There are no saved reviews for <b>{{ authorId }}</b
+		<p v-if="alias" class="not-found__subtitle">
+			There are no saved reviews for <b>{{ alias }}</b
 			>.
 		</p>
 	</div>

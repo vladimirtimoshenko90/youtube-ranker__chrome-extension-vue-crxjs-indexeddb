@@ -7,21 +7,21 @@
 	import AuthorNotFound from './AuthorNotFound.vue';
 	import LoadingState from '../__shared/LoadingState.vue';
 
-	const authorId = ref<string | null>();
+	const alias = ref<string | null>();
 	const author = ref<AuthorReview | null>(null);
 	const loading = ref(true);
 
 	onMounted(async () => {
-		authorId.value = urlUtils.queryParam('authorId');
+		alias.value = urlUtils.queryParam('alias');
 
-		if (authorId.value) {
-			author.value = await swClient.getAuthor(authorId.value);
+		if (alias.value) {
+			author.value = await swClient.getAuthor(alias.value);
 		}
 
 		loading.value = false;
 	});
 
-	function onAuthorUpdated(_authorId: string, updated: AuthorReview | null) {
+	function onAuthorUpdated(_alias: string, updated: AuthorReview | null) {
 		author.value = updated;
 	}
 </script>
@@ -30,7 +30,7 @@
 	<div class="page">
 		<LoadingState v-if="loading" />
 
-		<AuthorNotFound v-else-if="!author" :author-id="authorId" />
+		<AuthorNotFound v-else-if="!author" :alias="alias" />
 
 		<AuthorCard
 			v-else

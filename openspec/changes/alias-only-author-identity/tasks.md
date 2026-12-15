@@ -25,4 +25,4 @@ Each numbered section below is one **commit boundary** (land that section’s fe
 
 ## 5. Commit boundary: overview by alias
 
-- [ ] 5.1 Switch overview / author-overview navigation and query param from `authorId` to `alias`; update `AuthorCard` / not-found as needed; verify UI opens author overview with `?alias=`
+- [x] 5.1 Switch overview / author-overview navigation and query param from `authorId` to `alias`; update `AuthorCard` / not-found as needed; verify UI opens author overview with `?alias=`

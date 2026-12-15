@@ -9,7 +9,7 @@
 
 	const props = defineProps<{ author: AuthorReview; alwaysExpanded?: boolean }>();
 	const emit = defineEmits<{
-		'author-updated': [authorId: string, author: AuthorReview | null];
+		'author-updated': [alias: string, author: AuthorReview | null];
 	}>();
 
 	const expanded = ref(false);
@@ -17,24 +17,22 @@
 	const videosLoading = ref(false);
 
 	const channelUrl = computed(() => {
-		if (props.author.alias) {
-			const alias = props.author.alias.replace(/^@/, '');
-			return `https://www.youtube.com/@${alias}`;
-		}
-		return `https://www.youtube.com/channel/${props.author.id}`;
+		const alias = props.author.alias.replace(/^@/, '');
+		return `https://www.youtube.com/@${alias}`;
 	});
 
 	async function loadVideos() {
 		videosLoading.value = true;
 		try {
-			videos.value = await swClient.getVideosByAuthor(props.author.id);
+			videos.value = await swClient.getVideosByAuthor(props.author.alias);
 		} finally {
 			videosLoading.value = false;
 		}
 	}
 
 	watch(
-		() => [expanded.value, props.alwaysExpanded, props.author.id, props.author.videoCount] as const,
+		() =>
+			[expanded.value, props.alwaysExpanded, props.author.alias, props.author.videoCount] as const,
 		([isExpanded, always]) => {
 			if (always || isExpanded) {
 				void loadVideos();
@@ -52,19 +50,19 @@
 					`This cannot be undone.`
 			)
 		) {
-			await swClient.deleteAuthor(props.author.id);
-			emit('author-updated', props.author.id, null);
+			await swClient.deleteAuthor(props.author.alias);
+			emit('author-updated', props.author.alias, null);
 		}
 	}
 
 	async function onDeleteReview(videoId: string) {
 		await swClient.deleteVideoReview(videoId);
 
-		const updated = await swClient.getAuthor(props.author.id);
+		const updated = await swClient.getAuthor(props.author.alias);
 		if (!updated || updated.videoCount === 0) {
-			emit('author-updated', props.author.id, null);
+			emit('author-updated', props.author.alias, null);
 		} else {
-			emit('author-updated', props.author.id, updated);
+			emit('author-updated', props.author.alias, updated);
 			void loadVideos();
 		}
 	}

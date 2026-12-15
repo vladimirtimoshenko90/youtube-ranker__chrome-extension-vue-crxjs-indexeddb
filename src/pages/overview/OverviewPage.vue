@@ -18,11 +18,11 @@
 		loading.value = false;
 	});
 
-	function onAuthorUpdated(authorId: string, author: AuthorReview | null) {
+	function onAuthorUpdated(alias: string, author: AuthorReview | null) {
 		if (!author) {
-			authors.value = authors.value.filter((a) => a.id !== authorId);
+			authors.value = authors.value.filter((a) => a.alias !== alias);
 		} else {
-			authors.value = authors.value.map((a) => (a.id === authorId ? author : a));
+			authors.value = authors.value.map((a) => (a.alias === alias ? author : a));
 		}
 	}
 </script>
@@ -36,7 +36,7 @@
 		<div v-else class="author-list">
 			<AuthorCard
 				v-for="author in sortedAuthors"
-				:key="author.id"
+				:key="author.alias"
 				:author="author"
 				@author-updated="onAuthorUpdated"
 			/>

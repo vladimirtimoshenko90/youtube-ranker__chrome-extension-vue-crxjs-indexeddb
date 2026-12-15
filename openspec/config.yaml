@@ -13,6 +13,7 @@ context: |
   Do not invent storage/client APIs — extend serviceWorkerClient and matching SW handlers. Do not add state libraries unless the change explicitly targets that work.
   Git commit cadence and subject naming: see operations guidance and /www-git-commit.
   When fixing a scrape or inject bug, add a fixture test for that case in the matching scrape or inject set under tests/content-scripts/ and keep npm test green.
+  OpenSpec change artifacts describe agent-doable work. Do not list human-only responsibilities (manual checks, live smoke, commits/staging/archive bundling, DB wipe/reload ops, or similar) as steps or checklist items in any artifact — those are outside the agent’s job.
 
 rules:
   proposal:
@@ -22,9 +23,11 @@ rules:
   design:
     - Prefer extending existing injection handlers, injectRatings, broadcasts, and serviceWorkerClient/SW message actions over new frameworks or parallel abstractions
     - Call out IndexedDB/migration risk if storage shape changes
+    - Operator/human-only facts may appear as constraints or assumptions, never as assigned steps or checklists
   tasks:
     - Prefer small chunks (roughly ≤2 hours each)
-    - For YouTube UI injection work, include a manual verification note for the affected surface(s)
+    - Tasks are agent-doable feature work only (code, fixtures, automated tests) — no manual checks, commit/staging/archive steps, or other human-only items
+    - Optional: label `##` sections as commit boundaries for gradual apply; never add “commit this” checkboxes
     - When fixing a scrape or inject bug, include a fixture test for that case in the matching scrape or inject set and keep all tests green
 
 operations:

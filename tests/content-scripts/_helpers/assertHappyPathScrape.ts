@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { isChannelId } from '@/content-scripts/shared/scrapeUtils'
+import { isChannelId } from '@/content-scripts/shared/scrape.util'
 import type { ScrapedVideoData } from '@/content-scripts/shared/ScrapedVideoData'
 
 export function assertHappyPathScrape(data: ScrapedVideoData | null): asserts data is ScrapedVideoData {

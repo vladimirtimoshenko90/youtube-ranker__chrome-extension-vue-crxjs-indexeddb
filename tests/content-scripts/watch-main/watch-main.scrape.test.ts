@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { scrapeWatchMain } from '@/content-scripts/surfaces/watch-main/scrape.watchMain'
-import { isChannelId } from '@/content-scripts/shared/scrapeUtils'
+import { isChannelId } from '@/content-scripts/shared/scrape.util'
 import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape'
 import { loadFixture, SURFACE_MARKERS, SURFACE_URLS } from '../_fixtures/loadFixture'
 

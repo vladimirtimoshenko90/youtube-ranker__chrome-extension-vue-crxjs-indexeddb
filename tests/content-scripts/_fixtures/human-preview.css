@@ -1,0 +1,340 @@
+/* Shared YouTube-shaped preview chrome for fixture HTML files opened in a browser.
+   Tests load body HTML only — this file is for human preview, not vitest. */
+
+body {
+	margin: 0;
+	background: #0f0f0f;
+	color: #f1f1f1;
+	font: 14px/1.4 Roboto, Arial, sans-serif;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+[hidden] {
+	display: none !important;
+}
+
+#masthead-container {
+	height: 56px;
+	background: #212121;
+	border-bottom: 1px solid #303030;
+}
+#page-manager {
+	min-height: calc(100vh - 56px);
+}
+
+/* —— Preview-only video stubs (not scrape/inject targets) —— */
+.fixture-stub {
+	display: block;
+	background: #212121;
+	border-radius: 12px;
+}
+.fixture-stub--grid {
+	min-height: 220px;
+}
+.fixture-stub--shelf {
+	min-height: 180px;
+}
+.fixture-stub--row {
+	min-height: 140px;
+}
+.fixture-stub--related {
+	min-height: 94px;
+	border-radius: 8px;
+}
+.fixture-stub--player {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-radius: 12px;
+}
+.fixture-stub--below {
+	height: 96px;
+	margin-top: 12px;
+	border-radius: 8px;
+}
+
+/* —— Shared lockup / metadata —— */
+.ytLockupViewModelVertical {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.ytLockupViewModelHorizontal {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+.ytLockupViewModelHorizontal .ytLockupViewModelContentImage {
+	flex: none;
+}
+.ytLockupMetadataViewModelVertical {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+}
+.ytLockupMetadataViewModelHorizontal,
+.ytLockupMetadataViewModelTextContainer {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+.ytLockupMetadataViewModelTitle {
+	font-size: 14px;
+	font-weight: 500;
+}
+.ytContentMetadataViewModelMetadataRow {
+	color: #aaa;
+	font-size: 12px;
+}
+.ytThumbnailViewModelImage {
+	display: block;
+	aspect-ratio: 16 / 9;
+	background: #272727;
+	border-radius: 12px;
+}
+.ytThumbnailViewModelMedium .ytThumbnailViewModelImage {
+	width: 168px;
+	border-radius: 8px;
+}
+.ytSpecAvatarShapeAvatarSizeMedium {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: #272727;
+}
+
+/* —— Home —— */
+ytd-browse[page-subtype='home'] {
+	display: block;
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 12px 24px 48px;
+}
+#contents.ytd-rich-grid-renderer {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+ytd-rich-item-renderer:has(yt-lockup-view-model) {
+	outline: 3px dashed #ff9800;
+	outline-offset: 6px;
+}
+
+/* —— Search —— */
+#container.ytd-search {
+	display: block;
+	max-width: 1096px;
+	margin: 0 auto;
+	padding: 12px 24px 48px;
+}
+ytd-video-renderer #dismissible {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+}
+ytd-video-renderer ytd-thumbnail {
+	flex: none;
+	width: 360px;
+}
+ytd-video-renderer ytd-thumbnail yt-image {
+	display: block;
+	aspect-ratio: 16 / 9;
+	background: #272727;
+	border-radius: 12px;
+}
+ytd-video-renderer .text-wrapper,
+ytd-video-renderer #meta {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+ytd-video-renderer #channel-info {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+ytd-video-renderer #video-title {
+	font-size: 18px;
+	font-weight: 500;
+}
+ytd-video-renderer ytd-channel-name a {
+	color: #aaa;
+	font-size: 12px;
+}
+ytd-video-renderer:has(#video-title) {
+	outline: 3px dashed #ff9800;
+	outline-offset: 6px;
+}
+
+/* —— Channel —— */
+ytd-browse[page-subtype='channels'] {
+	display: block;
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 0 24px 48px;
+}
+#page-header {
+	padding: 12px 0 8px;
+}
+.ytPageHeaderViewModelHeadline {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+}
+.ytSpecAvatarShapeAvatarSizeGiant {
+	width: 96px;
+	height: 96px;
+	border-radius: 50%;
+	background: #3f3f3f;
+}
+.ytPageHeaderViewModelHeadlineInfo {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.dynamicTextViewModelH1 {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+}
+.ytPageHeaderViewModelHeadlineMetadata {
+	color: #aaa;
+	font-size: 13px;
+}
+#tabs-inner-container {
+	border-bottom: 1px solid #303030;
+	margin-bottom: 12px;
+}
+#tabs {
+	height: 36px;
+	background: linear-gradient(90deg, #212121 0 72px, transparent 72px), #0f0f0f;
+}
+#items.yt-horizontal-list-renderer {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+yt-lockup-view-model:has(a.ytLockupViewModelContentImage) {
+	outline: 3px dashed #ff9800;
+	outline-offset: 6px;
+}
+
+/* —— Watch (main + sidebar) —— */
+#columns {
+	display: flex;
+	gap: 24px;
+	align-items: flex-start;
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 24px;
+	min-height: calc(100vh - 56px);
+}
+#primary {
+	flex: 1;
+	min-width: 0;
+	max-width: 960px;
+}
+#secondary {
+	width: 402px;
+	flex: none;
+}
+#player-container ytd-player {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	background: #272727;
+	border-radius: 12px;
+}
+#below {
+	margin-top: 12px;
+}
+#title h1 {
+	margin: 0 0 12px;
+	font-size: 20px;
+	font-weight: 600;
+}
+#top-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 12px;
+}
+ytd-video-owner-renderer {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+ytd-video-owner-renderer #avatar {
+	display: block;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: #3f3f3f;
+}
+ytd-video-owner-renderer #upload-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+ytd-video-owner-renderer #owner-sub-count {
+	color: #aaa;
+	font-size: 12px;
+}
+#attributed-channel-name {
+	font-weight: 600;
+}
+#avatar-stack {
+	display: block;
+}
+.fixture-avatar-cluster {
+	position: relative;
+	width: 40px;
+	height: 40px;
+}
+.fixture-avatar {
+	position: absolute;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: 2px solid #0f0f0f;
+	box-sizing: border-box;
+}
+.fixture-avatar--back {
+	top: 0;
+	left: 0;
+	background: #ffd54f;
+}
+.fixture-avatar--front {
+	right: 0;
+	bottom: 0;
+	background: #ffeb3b;
+}
+#description {
+	min-height: 48px;
+	padding: 12px;
+	background: #212121;
+	border-radius: 12px;
+}
+#related {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+#contents.ytd-item-section-renderer {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+#player-container,
+#primary-inner {
+	outline: 3px dashed #ff9800;
+	outline-offset: 6px;
+}
+#related yt-lockup-view-model:has(a.ytLockupViewModelContentImage) {
+	outline: 3px dashed #ff9800;
+	outline-offset: 6px;
+}

@@ -1,21 +1,14 @@
 import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
-import { aliasFromPath, pageChannelId, scrapeLockupCard } from '../../shared/scrapeUtils';
+import { authorFromDom, pageChannelId, videoInfoFromLink } from '../../shared/scrape.util';
 
-const AUTHOR_ROW = '.ytContentMetadataViewModelMetadataRow a, .ytContentMetadataViewModelMetadataRow';
-
+/** Channel cards often have name-only metadata; UC comes from page identity. */
 export function scrapeChannelCard(el: Element): ScrapedVideoData | null {
-	const pageId = pageChannelId();
-	const data = scrapeLockupCard(el, AUTHOR_ROW, pageId);
-	if (!data || data.authors.length || !pageId) return data;
+	const el_titleLink = el.querySelector('a.ytLockupMetadataViewModelTitle');
+	const videoInfo = videoInfoFromLink(el_titleLink);
+	if (!videoInfo) return null;
 
-	const name =
-		el.querySelector(AUTHOR_ROW)?.textContent?.trim() ||
-		document.querySelector('#channel-name, #page-header yt-formatted-string')?.textContent?.trim() ||
-		'';
-	if (!name) return data;
-
-	return {
-		...data,
-		authors: [{ id: pageId, name, alias: aliasFromPath(window.location.pathname) }]
-	};
+	const el_author = el.querySelector('.ytContentMetadataViewModelMetadataRow');
+	const authorInfo = authorFromDom(el_author, pageChannelId());
+	if (!authorInfo) return null;
+	return { videoId: videoInfo.id, videoTitle: videoInfo.title, authors: [authorInfo] };
 }

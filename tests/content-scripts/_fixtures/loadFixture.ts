@@ -49,7 +49,8 @@ function bodyHtmlFromFixture(raw: string): string {
 
 /**
  * Load `_fixtures/<surface>/<scenario>.html` into `document.body`.
- * Fixtures are DOM (+ optional in-HTML `ytInitialData` / `<style>`) only.
+ * Fixtures are DOM (+ optional in-HTML watch-main `ytInitialData`) only.
+ * Human preview: each HTML links `_fixtures/human-preview.css` (ignored by this loader).
  */
 export function loadFixture(
 	surface: Surface,

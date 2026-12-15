@@ -2,86 +2,59 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8" />
-	<title>Search · happy-path fixture (Animal Planet result)</title>
+	<title>Search · happy-path fixture</title>
+	<link rel="stylesheet" href="../human-preview.css" />
 </head>
 <body>
-<!-- Neutral Animal Planet happy-path fixture; DOM shape trimmed from real YouTube search.html (search → two-column → section-list). UC via /channel/ link in DOM. -->
+<!-- Search spine: ytd-app → search → section-list → video-renderer. UC via /channel/ author href. -->
 <ytd-app>
 	<div id="content" class="style-scope ytd-app">
 		<div id="masthead-container" class="style-scope ytd-app">
 			<div id="masthead" class="style-scope ytd-app"></div>
 		</div>
 		<ytd-page-manager id="page-manager" class="style-scope ytd-app">
-			<ytd-search class="style-scope ytd-page-manager" page-subtype="search" role="main" has-search-header="">
+			<ytd-search class="style-scope ytd-page-manager" page-subtype="search" role="main">
 				<div id="container" class="style-scope ytd-search">
-					<div id="header" class="style-scope ytd-search">
-						<ytd-search-header-renderer class="style-scope ytd-search" has-chip-bar="">
-							<div id="chip-bar" class="style-scope ytd-search-header-renderer"></div>
-						</ytd-search-header-renderer>
-					</div>
 					<ytd-two-column-search-results-renderer class="style-scope ytd-search">
 						<div id="primary" class="style-scope ytd-two-column-search-results-renderer">
 							<ytd-section-list-renderer class="style-scope ytd-two-column-search-results-renderer">
 								<div id="contents" class="style-scope ytd-section-list-renderer">
 									<ytd-item-section-renderer class="style-scope ytd-section-list-renderer">
 										<div id="contents" class="style-scope ytd-item-section-renderer">
-											<ytd-channel-renderer class="style-scope ytd-item-section-renderer"></ytd-channel-renderer>
-											<ytd-shelf-renderer class="style-scope ytd-item-section-renderer">
-												<div id="dismissible" class="style-scope ytd-shelf-renderer">
-													<div id="contents" class="style-scope ytd-shelf-renderer">
-														<ytd-vertical-list-renderer class="style-scope ytd-shelf-renderer">
-															<div id="items" class="style-scope ytd-vertical-list-renderer">
-																<ytd-video-renderer class="style-scope ytd-vertical-list-renderer">
-																	<div id="dismissible" class="style-scope ytd-video-renderer">
-																		<ytd-thumbnail class="style-scope ytd-video-renderer">
-																			<a id="thumbnail" class="yt-simple-endpoint style-scope ytd-thumbnail" href="https://www.youtube.com/watch?v=D_PHs-kbypo">
-																				<yt-image class="style-scope ytd-thumbnail"></yt-image>
-																				<div id="overlays" class="style-scope ytd-thumbnail">
-																					<ytd-thumbnail-overlay-time-status-renderer class="style-scope ytd-thumbnail">
-																						<div class="ytdThumbnailOverlayTimeStatusRendererThumbnailOverlayBadgeShape">
-																							<badge-shape class="ytBadgeShapeHost ytBadgeShapeThumbnailDefault ytBadgeShapeThumbnailBadge ytBadgeShapeModern ytBadgeShapeTypography">
-																								<div class="ytBadgeShapeText">12:08</div>
-																							</badge-shape>
-																						</div>
-																					</ytd-thumbnail-overlay-time-status-renderer>
-																				</div>
-																			</a>
-																		</ytd-thumbnail>
-																		<div class="text-wrapper style-scope ytd-video-renderer">
-																			<div id="meta" class="style-scope ytd-video-renderer">
-																				<div id="title-wrapper" class="style-scope ytd-video-renderer">
-																					<h3 class="title-and-badge style-scope ytd-video-renderer">
-																						<a id="video-title" class="yt-simple-endpoint style-scope ytd-video-renderer" title="Lion vs. Tiger | Animal Face-Off" href="https://www.youtube.com/watch?v=D_PHs-kbypo">
-																							<yt-formatted-string class="style-scope ytd-video-renderer">Lion vs. Tiger | Animal Face-Off</yt-formatted-string>
-																						</a>
-																					</h3>
-																				</div>
-																			</div>
-																			<div id="channel-info" class="style-scope ytd-video-renderer">
-																				<a id="channel-thumbnail" class="style-scope ytd-video-renderer" href="https://www.youtube.com/channel/UCkEBDbzLyH-LbB2FgMoSMaQ">
-																					<yt-img-shadow class="style-scope ytd-video-renderer"></yt-img-shadow>
-																				</a>
-																				<ytd-channel-name id="channel-name" class="long-byline style-scope ytd-video-renderer">
-																					<div id="container" class="style-scope ytd-channel-name">
-																						<div id="text-container" class="style-scope ytd-channel-name">
-																							<yt-formatted-string id="text" title="Animal Planet" class="style-scope ytd-channel-name">
-																								<a class="yt-simple-endpoint style-scope yt-formatted-string" href="https://www.youtube.com/channel/UCkEBDbzLyH-LbB2FgMoSMaQ">Animal Planet</a>
-																							</yt-formatted-string>
-																						</div>
-																					</div>
-																				</ytd-channel-name>
-																			</div>
-																			<yt-formatted-string id="description-text" class="style-scope ytd-video-renderer">Wildlife documentary highlights from Animal Planet.</yt-formatted-string>
-																		</div>
-																	</div>
-																</ytd-video-renderer>
-																<ytd-video-renderer class="style-scope ytd-vertical-list-renderer"></ytd-video-renderer>
-																<ytd-video-renderer class="style-scope ytd-vertical-list-renderer"></ytd-video-renderer>
+											<ytd-video-renderer class="style-scope ytd-item-section-renderer">
+												<div id="dismissible" class="style-scope ytd-video-renderer">
+													<ytd-thumbnail class="style-scope ytd-video-renderer">
+														<a id="thumbnail" class="yt-simple-endpoint style-scope ytd-thumbnail" href="https://www.youtube.com/watch?v=D_PHs-kbypo">
+															<yt-image class="style-scope ytd-thumbnail"></yt-image>
+														</a>
+													</ytd-thumbnail>
+													<div class="text-wrapper style-scope ytd-video-renderer">
+														<div id="meta" class="style-scope ytd-video-renderer">
+															<div id="title-wrapper" class="style-scope ytd-video-renderer">
+																<h3 class="title-and-badge style-scope ytd-video-renderer">
+																	<a id="video-title" class="yt-simple-endpoint style-scope ytd-video-renderer" title="Lion vs. Tiger | Animal Face-Off" href="https://www.youtube.com/watch?v=D_PHs-kbypo">
+																		<yt-formatted-string class="style-scope ytd-video-renderer">Lion vs. Tiger | Animal Face-Off</yt-formatted-string>
+																	</a>
+																</h3>
 															</div>
-														</ytd-vertical-list-renderer>
+														</div>
+														<div id="channel-info" class="style-scope ytd-video-renderer">
+															<ytd-channel-name id="channel-name" class="style-scope ytd-video-renderer">
+																<div id="container" class="style-scope ytd-channel-name">
+																	<div id="text-container" class="style-scope ytd-channel-name">
+																		<yt-formatted-string id="text" title="Animal Planet" class="style-scope ytd-channel-name">
+																			<a class="yt-simple-endpoint style-scope yt-formatted-string" href="https://www.youtube.com/channel/UCkEBDbzLyH-LbB2FgMoSMaQ">Animal Planet</a>
+																		</yt-formatted-string>
+																	</div>
+																</div>
+															</ytd-channel-name>
+														</div>
 													</div>
 												</div>
-											</ytd-shelf-renderer>
+											</ytd-video-renderer>
+											<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
+											<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
+											<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
 										</div>
 									</ytd-item-section-renderer>
 								</div>
@@ -93,71 +66,5 @@
 		</ytd-page-manager>
 	</div>
 </ytd-app>
-
-<style>
-	body { margin: 0; background: #0f0f0f; color: #f1f1f1; font: 14px/1.4 Roboto, Arial, sans-serif; }
-	a { color: inherit; text-decoration: none; }
-	[hidden] { display: none !important; }
-
-	#masthead-container { height: 56px; background: #212121; border-bottom: 1px solid #303030; }
-	#page-manager { min-height: calc(100vh - 56px); }
-	#container.ytd-search {
-		display: block;
-		max-width: 1096px;
-		margin: 0 auto;
-		padding: 12px 24px 48px;
-	}
-
-	#chip-bar {
-		height: 36px;
-		margin-bottom: 16px;
-		background: linear-gradient(90deg, #212121 0 88px, #2a2a2a 88px 176px, #212121 176px 240px, transparent 240px), #0f0f0f;
-		border-radius: 8px;
-	}
-
-	ytd-channel-renderer {
-		display: block;
-		height: 72px;
-		margin-bottom: 16px;
-		background: #212121;
-		border-radius: 12px;
-	}
-
-	#items.ytd-vertical-list-renderer { display: flex; flex-direction: column; gap: 16px; }
-	ytd-video-renderer:not(:has(#video-title)) {
-		display: block;
-		min-height: 140px;
-		background: #212121;
-		border-radius: 12px;
-	}
-
-	ytd-video-renderer #dismissible { display: flex; gap: 16px; align-items: flex-start; }
-	ytd-video-renderer ytd-thumbnail { flex: none; width: 360px; }
-	ytd-video-renderer ytd-thumbnail yt-image {
-		display: block;
-		aspect-ratio: 16 / 9;
-		background: #272727;
-		border-radius: 12px;
-	}
-	ytd-video-renderer .text-wrapper,
-	ytd-video-renderer #meta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-	ytd-video-renderer #channel-info { display: flex; gap: 8px; align-items: center; }
-	ytd-video-renderer #channel-thumbnail yt-img-shadow {
-		display: block;
-		width: 24px;
-		height: 24px;
-		border-radius: 50%;
-		background: #3f3f3f;
-	}
-	ytd-video-renderer #video-title { font-size: 18px; font-weight: 500; }
-	ytd-video-renderer ytd-channel-name a,
-	ytd-video-renderer #description-text { color: #aaa; font-size: 12px; }
-
-	ytd-video-renderer:has(#video-title) {
-		outline: 3px dashed #ff9800;
-		outline-offset: 6px;
-	}
-</style>
-
 </body>
 </html>

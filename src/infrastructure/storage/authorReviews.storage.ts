@@ -171,8 +171,9 @@ export class AuthorReviewsStorage {
 	}
 
 	/**
-	 * Collab-safe author delete: remove sole-owned videos; strip author from shared videos
-	 * and refresh remaining co-authors; then delete the AuthorReview.
+	 * Collab-safe author delete: remove sole-owned videos only; shared/multi-author
+	 * videos are left untouched (no unlink, no co-author recompute); then delete
+	 * the AuthorReview (design §1d).
 	 */
 	async deleteAuthor(authorId: string): Promise<DeleteAuthorResult> {
 		const db = await dbManager.getDB();
@@ -190,25 +191,14 @@ export class AuthorReviewsStorage {
 			videoStore.index('authorIds').getAll(authorId)
 		);
 		const removedVideoIds: string[] = [];
-		const coAuthorsToRefresh = new Set<string>();
 
 		for (const video of linkedVideos) {
 			const onlyThisAuthor = video.authorIds.length === 1 && video.authorIds[0] === authorId;
 			if (onlyThisAuthor) {
 				await this.requestToPromise(videoStore.delete(video.id));
 				removedVideoIds.push(video.id);
-			} else {
-				const nextAuthorIds = video.authorIds.filter((id) => id !== authorId);
-				const updated: VideoReview = { ...video, authorIds: nextAuthorIds };
-				await this.requestToPromise(videoStore.put(updated));
-				for (const coAuthorId of nextAuthorIds) {
-					coAuthorsToRefresh.add(coAuthorId);
-				}
 			}
-		}
-
-		for (const coAuthorId of coAuthorsToRefresh) {
-			await this.recomputeAuthorStats(videoStore, authorStore, coAuthorId);
+			// Shared/multi-author videos stay unchanged — co-author denorms untouched.
 		}
 
 		await this.requestToPromise(authorStore.delete(authorId));

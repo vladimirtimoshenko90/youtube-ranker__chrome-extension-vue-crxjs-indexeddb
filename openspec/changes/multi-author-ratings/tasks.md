@@ -118,7 +118,7 @@ Behavior detail (denorms, delete cascades, field names) lives in `design.md` / s
 
 **Suggested subject:** `YRC-12: storage: delete-author removes sole-owned videos only`
 
-- [ ] 11.1 Change `deleteAuthor` to delete sole-owned videos only and leave shared/multi-author videos untouched (no unlink / no co-author recompute); update overview confirm copy to match; verify shared rows and co-author denorms stay unchanged while sole-owned videos and the AuthorReview are removed
+- [x] 11.1 Change `deleteAuthor` to delete sole-owned videos only and leave shared/multi-author videos untouched (no unlink / no co-author recompute); update overview confirm copy to match; verify shared rows and co-author denorms stay unchanged while sole-owned videos and the AuthorReview are removed
 
 ---
 

@@ -1,12 +1,15 @@
 /**
  * Helpers for a parsed `ytInitialData` object (watch-main owner / home lockup authors).
  * Does not touch the page DOM — callers supply the object (or script text for parse).
+ *
+ * Intentionally exports nothing: inject surfaces use DOM `/@…` only. Do not re-export
+ * these helpers until a future change deliberately needs ytInitialData again.
  */
 import type { AuthorInput } from '@/infrastructure/storage';
-import { aliasFromPath, aliasFromText, isChannelId } from './scrape.util';
+import { aliasFromPath, aliasFromText } from './scrape.util';
 
 /** Parse `var ytInitialData = {…}` from a script tag’s text. */
-export function parseYtInitialDataScript(scriptText: string): unknown | null {
+function parseYtInitialDataScript(scriptText: string): unknown | null {
 	const marker = 'ytInitialData = ';
 	const start = scriptText.indexOf(marker);
 	if (start === -1) return null;
@@ -54,14 +57,14 @@ function browseEndpoint(
 	const direct = record.browseEndpoint as
 		| { browseId?: string; canonicalBaseUrl?: string }
 		| undefined;
-	if (direct?.browseId) return direct;
+	if (direct?.browseId || direct?.canonicalBaseUrl) return direct;
 
 	const nested = (record.onTap as { innertubeCommand?: unknown } | undefined)?.innertubeCommand;
 	if (nested) return browseEndpoint(nested);
 
 	for (const run of (record.commandRuns as unknown[] | undefined) ?? []) {
 		const found = browseEndpoint(run);
-		if (found?.browseId) return found;
+		if (found) return found;
 	}
 	if (record.navigationEndpoint) return browseEndpoint(record.navigationEndpoint);
 	if (record.innertubeCommand) return browseEndpoint(record.innertubeCommand);
@@ -84,27 +87,25 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 			const title = item?.listItemViewModel?.title;
 			const subtitle = item?.listItemViewModel?.subtitle;
 			const browse = browseEndpoint(title);
-			const id = browse?.browseId as string | undefined;
 			const name = (title?.content as string | undefined)?.trim();
-			if (!isChannelId(id) || !name || seen.has(id)) continue;
-			seen.add(id);
-			authors.push({
-				id,
-				name,
-				alias: aliasFromPath(browse?.canonicalBaseUrl) ?? aliasFromText(subtitle?.content)
-			});
+			const alias =
+				aliasFromPath(browse?.canonicalBaseUrl) ?? aliasFromText(subtitle?.content);
+			if (!alias || !name || seen.has(alias)) continue;
+			seen.add(alias);
+			authors.push({ alias, name });
 		}
 		if (authors.length) return authors;
 	}
 
 	const browse = browseEndpoint(data.navigationEndpoint) ?? browseEndpoint(data.title?.runs?.[0]);
 	const name = (data.title?.runs?.[0]?.text as string | undefined)?.trim() ?? '';
-	if (!isChannelId(browse?.browseId) || !name) return [];
-	return [{ id: browse.browseId, name, alias: aliasFromPath(browse.canonicalBaseUrl) }];
+	const alias = aliasFromPath(browse?.canonicalBaseUrl);
+	if (!alias || !name) return [];
+	return [{ alias, name }];
 }
 
 /** Owner / collab authors from a watch-shaped `ytInitialData` object for the current `v=`. */
-export function watchAuthorsFromYtInitialData(videoId: string, data: unknown): AuthorInput[] {
+function watchAuthorsFromYtInitialData(videoId: string, data: unknown): AuthorInput[] {
 	if (!data || typeof data !== 'object') return [];
 
 	const record = data as Record<string, any>;
@@ -142,7 +143,7 @@ function findLockupByContentId(node: unknown, videoId: string): Record<string, a
 	return null;
 }
 
-/** Authors from a home/search-style lockupViewModel (metadata browseId). */
+/** Authors from a home/search-style lockupViewModel (metadata canonicalBaseUrl). */
 function authorsFromLockup(lockup: Record<string, any>): AuthorInput[] {
 	const meta = lockup.metadata?.lockupMetadataViewModel;
 	if (!meta) return [];
@@ -153,14 +154,9 @@ function authorsFromLockup(lockup: Record<string, any>): AuthorInput[] {
 			const text = part?.text;
 			const browse = browseEndpoint(text);
 			const name = (text?.content as string | undefined)?.trim();
-			if (isChannelId(browse?.browseId) && name) {
-				return [
-					{
-						id: browse.browseId,
-						name,
-						alias: aliasFromPath(browse.canonicalBaseUrl)
-					}
-				];
+			const alias = aliasFromPath(browse?.canonicalBaseUrl);
+			if (alias && name) {
+				return [{ alias, name }];
 			}
 		}
 	}
@@ -168,9 +164,12 @@ function authorsFromLockup(lockup: Record<string, any>): AuthorInput[] {
 }
 
 /** Author(s) for a home card from browse-shaped `ytInitialData` lockup matching `videoId`. */
-export function homeAuthorsFromYtInitialData(videoId: string, data: unknown): AuthorInput[] {
+function homeAuthorsFromYtInitialData(videoId: string, data: unknown): AuthorInput[] {
 	if (!data || typeof data !== 'object') return [];
 	const lockup = findLockupByContentId(data, videoId);
 	if (!lockup) return [];
 	return authorsFromLockup(lockup);
 }
+
+/** Satisfy noUnusedLocals while keeping a zero public API. */
+void ([parseYtInitialDataScript, watchAuthorsFromYtInitialData, homeAuthorsFromYtInitialData] as const);

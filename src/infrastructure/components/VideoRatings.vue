@@ -24,8 +24,8 @@
 		emit('updateRating', data);
 	};
 
-	const openAuthorOverview = (authorId: string) => {
-		swClient.openAuthorOverview(authorId);
+	const openAuthorOverview = (alias: string) => {
+		swClient.openAuthorOverview(alias);
 	};
 </script>
 
@@ -51,11 +51,11 @@
 		<div class="author-ratings">
 			<div
 				v-for="author in authors.filter((a) => a.averageRating)"
-				:key="author.id"
+				:key="author.alias"
 				class="author-rating"
 			>
 				<Rating :model-value="author.averageRating" :star-size="15" readonly />
-				<button class="author-link" @click.stop.prevent="openAuthorOverview(author.id)">
+				<button class="author-link" @click.stop.prevent="openAuthorOverview(author.alias)">
 					{{ author.name }}
 				</button>
 			</div>

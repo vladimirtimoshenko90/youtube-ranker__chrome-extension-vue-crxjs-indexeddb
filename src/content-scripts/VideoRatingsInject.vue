@@ -30,7 +30,7 @@
 
 	async function loadAuthors() {
 		authors.value = (
-			await Promise.all(props.authors.map((author) => swClient.getAuthor(author.id)))
+			await Promise.all(props.authors.map((author) => swClient.getAuthor(author.alias)))
 		).filter((review) => review) as AuthorReview[];
 	}
 
@@ -57,11 +57,11 @@
 
 	useServiceWorkerEvent<AuthorReviewChangedPayload>(
 		SERVICE_WORKER_NOTIFICATION_TYPES.AUTHOR_REVIEW_CHANGED,
-		({ entity, authorId }) => {
-			if (!props.authors.some((a) => a.id === authorId)) return;
+		({ entity, authorAlias }) => {
+			if (!props.authors.some((a) => a.alias === authorAlias)) return;
 			authors.value = entity
-				? [...authors.value.filter((a) => a.id !== authorId), entity]
-				: authors.value.filter((a) => a.id !== authorId);
+				? [...authors.value.filter((a) => a.alias !== authorAlias), entity]
+				: authors.value.filter((a) => a.alias !== authorAlias);
 		}
 	);
 

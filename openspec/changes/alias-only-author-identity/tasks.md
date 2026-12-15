@@ -13,9 +13,9 @@ Each numbered section below is one **commit boundary** (land that section’s fe
 
 ## 3. Commit boundary: scrape + inject (alias-only DOM)
 
-- [ ] 3.1 Change shared scrape helpers so author success requires `/@…` alias + name (UC ignored for identity); leave `ytInitialData.util.ts` in tree unused by surfaces; verify via scrape tests
-- [ ] 3.2 Update per-surface scrapes to alias-only authors and remove `ytInitialData` author fallbacks; verify each surface scrape test passes
-- [ ] 3.3 Update inject UI to key/load authors by alias; verify inject tests mount `.rating-root` on happy paths
+- [x] 3.1 Change shared scrape helpers so author success requires `/@…` alias + name (UC ignored for identity); leave `ytInitialData.util.ts` in tree unused by surfaces; verify via scrape tests
+- [x] 3.2 Update per-surface scrapes to alias-only authors and remove `ytInitialData` author fallbacks; verify each surface scrape test passes
+- [x] 3.3 Update inject UI to key/load authors by alias; verify inject tests mount `.rating-root` on happy paths
 
 ## 4. Commit boundary: fixtures + tests
 

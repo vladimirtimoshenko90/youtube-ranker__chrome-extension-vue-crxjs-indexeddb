@@ -28,33 +28,23 @@ export function videoInfoFromLink(
 	return { id, title };
 }
 
-/** Channel page identity: meta, else `/channel/UC…` path. */
-export function pageChannelId(): string | null {
-	const fromMeta = document
-		.querySelector('meta[itemprop="channelId"]')
-		?.getAttribute('content')
-		?.trim();
-	if (isChannelId(fromMeta)) return fromMeta;
-
-	const fromPath = window.location.pathname.match(/^\/channel\/(UC[\w-]+)/)?.[1];
-	return isChannelId(fromPath) ? fromPath : null;
-}
-
-/** Name from element (or inner link); UC from `/channel/` href or explicit fallback id. */
-export function authorFromDom(
-	el: Element | null | undefined,
-	fallbackId?: string | null
-): AuthorInput | null {
+/**
+ * Author from explicit DOM: display name + `/@…` href.
+ * `/channel/UC…` links are ignored for identity.
+ */
+export function authorFromDom(el: Element | null | undefined): AuthorInput | null {
 	if (!el) return null;
 
 	const el_link =
-		el.tagName === 'A' ? el : el.querySelector('a[href*="/channel/"], a[href^="/@"]');
+		el.tagName === 'A' && aliasFromPath(el.getAttribute('href'))
+			? el
+			: el.querySelector('a[href*="/@"]');
+	const href = el_link?.getAttribute('href')?.trim() ?? '';
+	const alias = aliasFromPath(href);
+	if (!alias) return null;
+
 	const name = (el_link?.textContent ?? el.textContent)?.trim() ?? '';
 	if (!name) return null;
 
-	const href = el_link?.getAttribute('href')?.trim() ?? '';
-	const id = href.match(/\/channel\/(UC[\w-]+)/)?.[1] ?? fallbackId ?? null;
-	if (!isChannelId(id)) return null;
-
-	return { id, name, alias: aliasFromPath(href) };
+	return { alias, name };
 }

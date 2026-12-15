@@ -6,7 +6,7 @@
 	<link rel="stylesheet" href="../human-preview.css" />
 </head>
 <body>
-<!-- Collab: classic ytd-channel-name hidden; co-authors from ytInitialData listItems. -->
+<!-- Collab: classic ytd-channel-name hidden; co-authors as DOM /@… links under owner (no ytInitialData). -->
 <ytd-app>
 	<div id="content" class="style-scope ytd-app">
 		<div id="masthead-container" class="style-scope ytd-app">
@@ -43,7 +43,9 @@
 													</a>
 													<div id="upload-info" class="style-scope ytd-video-owner-renderer">
 														<yt-attributed-string id="attributed-channel-name" class="style-scope ytd-video-owner-renderer">
-															<span>National Geographic и Nat Geo Animals</span>
+															<a class="yt-simple-endpoint" href="https://www.youtube.com/@NationalGeographic">National Geographic</a>
+															<span> и </span>
+															<a class="yt-simple-endpoint" href="https://www.youtube.com/@NatGeoAnimals">Nat Geo Animals</a>
 														</yt-attributed-string>
 														<ytd-channel-name id="channel-name" class="style-scope ytd-video-owner-renderer" hidden=""></ytd-channel-name>
 													</div>
@@ -67,90 +69,5 @@
 		</ytd-page-manager>
 	</div>
 </ytd-app>
-<script>var ytInitialData = {
-	"currentVideoEndpoint": {
-		"watchEndpoint": {
-			"videoId": "--7Nufi5d9s"
-		}
-	},
-	"contents": {
-		"twoColumnWatchNextResults": {
-			"results": {
-				"results": {
-					"contents": [
-						{
-							"videoSecondaryInfoRenderer": {
-								"owner": {
-									"videoOwnerRenderer": {
-										"navigationEndpoint": {
-											"showDialogCommand": {
-												"panelLoadingStrategy": {
-													"inlineContent": {
-														"dialogViewModel": {
-															"customContent": {
-																"listViewModel": {
-																	"listItems": [
-																		{
-																			"listItemViewModel": {
-																				"title": {
-																					"content": "National Geographic",
-																					"commandRuns": [
-																						{
-																							"onTap": {
-																								"innertubeCommand": {
-																									"browseEndpoint": {
-																										"browseId": "UCpVm7bg6pXKo1Pr6k5kxG9A",
-																										"canonicalBaseUrl": "/@NationalGeographic"
-																									}
-																								}
-																							}
-																						}
-																					]
-																				},
-																				"subtitle": {
-																					"content": "@NationalGeographic"
-																				}
-																			}
-																		},
-																		{
-																			"listItemViewModel": {
-																				"title": {
-																					"content": "Nat Geo Animals",
-																					"commandRuns": [
-																						{
-																							"onTap": {
-																								"innertubeCommand": {
-																									"browseEndpoint": {
-																										"browseId": "UCDPk9MG2RexnOMGTD-YnSnA",
-																										"canonicalBaseUrl": "/@NatGeoAnimals"
-																									}
-																								}
-																							}
-																						}
-																					]
-																				},
-																				"subtitle": {
-																					"content": "@NatGeoAnimals"
-																				}
-																			}
-																		}
-																	]
-																}
-															}
-														}
-													}
-												}
-											}
-										}
-									}
-								}
-							}
-						}
-					]
-				}
-			}
-		}
-	}
-};</script>
 </body>
 </html>

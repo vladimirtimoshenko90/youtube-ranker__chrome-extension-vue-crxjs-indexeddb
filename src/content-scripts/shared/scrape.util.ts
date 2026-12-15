@@ -1,11 +1,5 @@
 import type { AuthorInput } from '@/infrastructure/storage';
 
-const CHANNEL_ID_RE = /^UC[\w-]+$/;
-
-export function isChannelId(id: string | null | undefined): id is string {
-	return !!id && CHANNEL_ID_RE.test(id);
-}
-
 export function aliasFromPath(path: string | null | undefined): string | null {
 	if (!path) return null;
 	const match = path.match(/\/@([^/?#]+)/);

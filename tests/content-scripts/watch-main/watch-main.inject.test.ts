@@ -21,19 +21,6 @@ describe('watch-main inject', () => {
 		expect(target!.querySelector('.rating-root')).not.toBeNull()
 	})
 
-	it('mounts after soft navigation', () => {
-		// arrange
-		loadFixture('watch-main', 'nav-after-home')
-		const target = document.querySelector('#player-container ytd-player')
-		expect(target).not.toBeNull()
-
-		// act
-		injectWatchMain()
-
-		// assert
-		expect(target!.querySelector('.rating-root')).not.toBeNull()
-	})
-
 	it('shows the rating widget when the watch page has multiple co-authors', () => {
 		// arrange
 		loadFixture('watch-main', 'multi-author')
@@ -47,5 +34,3 @@ describe('watch-main inject', () => {
 		expect(target!.querySelector('.rating-root')).not.toBeNull()
 	})
 })
-
-

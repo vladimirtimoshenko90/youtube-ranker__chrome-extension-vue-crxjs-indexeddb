@@ -19,9 +19,9 @@ Each numbered section below is one **commit boundary** (land that section’s fe
 
 ## 4. Commit boundary: fixtures + tests
 
-- [ ] 4.1 Rewrite all surface happy-path fixtures to DOM `/@…` authors; strip author identity from `ytInitialData` blobs; replace UC-only search/sidebar/channel shapes; update `assertHappyPathScrape` to assert aliases not `UC…`; verify happy-path scrape + inject tests pass
-- [ ] 4.2 Remove `nav-after-home` fixture and its soft-nav scrape/inject tests (UC-recovery case obsolete under alias-only); verify watch-main suite still green on happy-path (+ multi-author if kept)
-- [ ] 4.3 Rewrite `multi-author` fixture/tests to DOM `/@` co-authors (from real snapshot shape) or drop the case and note the gap; verify no remaining tests require `ytInitialData` or UC for author identity; `npm test` green
+- [x] 4.1 Rewrite all surface happy-path fixtures to DOM `/@…` authors; strip author identity from `ytInitialData` blobs; replace UC-only search/sidebar/channel shapes; update `assertHappyPathScrape` to assert aliases not `UC…`; verify happy-path scrape + inject tests pass
+- [x] 4.2 Remove `nav-after-home` fixture and its soft-nav scrape/inject tests (UC-recovery case obsolete under alias-only); verify watch-main suite still green on happy-path (+ multi-author if kept)
+- [x] 4.3 Rewrite `multi-author` fixture/tests to DOM `/@` co-authors (from real snapshot shape) or drop the case and note the gap; verify no remaining tests require `ytInitialData` or UC for author identity; `npm test` green
 
 ## 5. Commit boundary: overview by alias
 

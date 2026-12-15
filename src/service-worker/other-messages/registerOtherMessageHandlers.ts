@@ -27,7 +27,7 @@ function handleOtherMessage(
 		switch (action) {
 			case OTHER_MESSAGE_ACTIONS.OPEN_AUTHOR_OVERVIEW: {
 				const url = chrome.runtime.getURL(
-					`src/pages/author-overview/author-overview.html?authorId=${params.authorId}`
+					`src/pages/author-overview/author-overview.html?alias=${params.alias}`
 				);
 				await chrome.tabs.create({ url });
 				break;

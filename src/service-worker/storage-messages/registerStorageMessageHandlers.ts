@@ -18,14 +18,14 @@ export const STORAGE_MESSAGE_ACTIONS = {
 /**
  * Refresh author cache entry and broadcast the latest entity (or null if removed).
  */
-async function refreshCacheAndBroadcast(authorId: string): Promise<void> {
-	const author = await authorReviewsStorage.getAuthor(authorId);
+async function refreshCacheAndBroadcast(alias: string): Promise<void> {
+	const author = await authorReviewsStorage.getAuthor(alias);
 	if (author) {
-		authorReviewsCache.upsert(authorId, author);
+		authorReviewsCache.upsert(alias, author);
 	} else {
-		authorReviewsCache.remove(authorId);
+		authorReviewsCache.remove(alias);
 	}
-	await broadcastAuthorReview(author, authorId);
+	await broadcastAuthorReview(author, alias);
 }
 
 /**
@@ -55,8 +55,8 @@ function handleStorageMessage(
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.GET_AUTHOR: {
-				result = await authorReviewsCache.getOrAdd(params.authorId, () =>
-					authorReviewsStorage.getAuthor(params.authorId)
+				result = await authorReviewsCache.getOrAdd(params.alias, () =>
+					authorReviewsStorage.getAuthor(params.alias)
 				);
 				break;
 			}
@@ -64,7 +64,7 @@ function handleStorageMessage(
 			case STORAGE_MESSAGE_ACTIONS.GET_AUTHOR_BY_NAME: {
 				result = await authorReviewsStorage.getAuthorByName(params.authorName);
 				if (result) {
-					authorReviewsCache.upsert(result.id, result);
+					authorReviewsCache.upsert(result.alias, result);
 				}
 				break;
 			}
@@ -75,14 +75,14 @@ function handleStorageMessage(
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.GET_VIDEOS_BY_AUTHOR: {
-				result = await authorReviewsStorage.getVideosByAuthor(params.authorId);
+				result = await authorReviewsStorage.getVideosByAuthor(params.alias);
 				break;
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.DELETE_AUTHOR: {
-				const { removedVideoIds } = await authorReviewsStorage.deleteAuthor(params.authorId);
-				authorReviewsCache.remove(params.authorId);
-				await broadcastAuthorReview(null, params.authorId);
+				const { removedVideoIds } = await authorReviewsStorage.deleteAuthor(params.alias);
+				authorReviewsCache.remove(params.alias);
+				await broadcastAuthorReview(null, params.alias);
 
 				for (const videoId of removedVideoIds) {
 					await broadcastVideoReview(null, videoId);
@@ -97,20 +97,20 @@ function handleStorageMessage(
 				await broadcastVideoReview(video, params.video.id);
 
 				for (const author of params.authors) {
-					await refreshCacheAndBroadcast(author.id);
+					await refreshCacheAndBroadcast(author.alias);
 				}
 				break;
 			}
 
 			case STORAGE_MESSAGE_ACTIONS.DELETE_VIDEO_REVIEW: {
 				const existing = await authorReviewsStorage.getVideo(params.videoId);
-				const authorIds = existing?.authorIds ?? [];
+				const authorAliases = existing?.authorAliases ?? [];
 
 				await authorReviewsStorage.deleteVideoReview(params.videoId);
 				await broadcastVideoReview(null, params.videoId);
 
-				for (const authorId of authorIds) {
-					await refreshCacheAndBroadcast(authorId);
+				for (const alias of authorAliases) {
+					await refreshCacheAndBroadcast(alias);
 				}
 				break;
 			}

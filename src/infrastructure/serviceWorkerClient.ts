@@ -9,10 +9,10 @@ export const serviceWorkerClient = {
 		});
 	},
 
-	getAuthor(authorId: string): Promise<AuthorReview | null> {
+	getAuthor(alias: string): Promise<AuthorReview | null> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.GET_AUTHOR,
-			params: { authorId }
+			params: { alias }
 		});
 	},
 
@@ -30,17 +30,17 @@ export const serviceWorkerClient = {
 		});
 	},
 
-	getVideosByAuthor(authorId: string): Promise<VideoReview[]> {
+	getVideosByAuthor(alias: string): Promise<VideoReview[]> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.GET_VIDEOS_BY_AUTHOR,
-			params: { authorId }
+			params: { alias }
 		});
 	},
 
-	deleteAuthor(authorId: string): Promise<void> {
+	deleteAuthor(alias: string): Promise<void> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.DELETE_AUTHOR,
-			params: { authorId }
+			params: { alias }
 		});
 	},
 
@@ -58,10 +58,10 @@ export const serviceWorkerClient = {
 		});
 	},
 
-	openAuthorOverview(authorId: string): Promise<void> {
+	openAuthorOverview(alias: string): Promise<void> {
 		return chrome.runtime.sendMessage({
 			action: OTHER_MESSAGE_ACTIONS.OPEN_AUTHOR_OVERVIEW,
-			params: { authorId }
+			params: { alias }
 		});
 	}
 };

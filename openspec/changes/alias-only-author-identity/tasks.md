@@ -9,7 +9,7 @@ Each numbered section below is one **commit boundary** (land that section’s fe
 
 ## 2. Commit boundary: client + SW messages
 
-- [ ] 2.1 Retarget `serviceWorkerClient`, SW storage/other handlers, author cache, and broadcasts from `authorId` to alias; verify types compile and handlers still respond
+- [x] 2.1 Retarget `serviceWorkerClient`, SW storage/other handlers, author cache, and broadcasts from `authorId` to alias; verify types compile and handlers still respond
 
 ## 3. Commit boundary: scrape + inject (alias-only DOM)
 

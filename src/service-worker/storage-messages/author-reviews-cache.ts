@@ -2,7 +2,7 @@ import type { AuthorReview } from '../../infrastructure/storage';
 
 /**
  * In-memory cache for author reviews to reduce database queries.
- * Keys are AuthorReview.id (YouTube channel UC…).
+ * Keys are AuthorReview.alias (YouTube handle, no leading @).
  * Caches promises to prevent duplicate DB queries when multiple concurrent requests hit the same key.
  */
 class AuthorReviewsCache {
@@ -12,8 +12,8 @@ class AuthorReviewsCache {
 	 * Get author from cache
 	 * Returns cached promise if available, or resolved promise with null if not cached
 	 */
-	get(authorId: string): Promise<AuthorReview | null> {
-		return this._cache.get(authorId) ?? Promise.resolve(null);
+	get(alias: string): Promise<AuthorReview | null> {
+		return this._cache.get(alias) ?? Promise.resolve(null);
 	}
 
 	/**
@@ -21,18 +21,18 @@ class AuthorReviewsCache {
 	 * Caches the promise to ensure concurrent calls share the same DB query
 	 * Clears cache on rejection to allow retry on next call
 	 */
-	getOrAdd(authorId: string, getData: () => Promise<AuthorReview | null>): Promise<AuthorReview | null> {
-		const cached = this._cache.get(authorId);
+	getOrAdd(alias: string, getData: () => Promise<AuthorReview | null>): Promise<AuthorReview | null> {
+		const cached = this._cache.get(alias);
 		if (cached) {
 			return cached;
 		}
 
 		const promise = getData().catch((error) => {
 			// On error, remove from cache to allow retry
-			this._cache.delete(authorId);
+			this._cache.delete(alias);
 			throw error;
 		});
-		this._cache.set(authorId, promise);
+		this._cache.set(alias, promise);
 
 		return promise;
 	}
@@ -41,15 +41,15 @@ class AuthorReviewsCache {
 	 * Upsert author in cache
 	 * Stores a resolved value as a cached promise
 	 */
-	upsert(authorId: string, author: AuthorReview | null): void {
-		this._cache.set(authorId, Promise.resolve(author));
+	upsert(alias: string, author: AuthorReview | null): void {
+		this._cache.set(alias, Promise.resolve(author));
 	}
 
 	/**
 	 * Remove author from cache
 	 */
-	remove(authorId: string): void {
-		this._cache.delete(authorId);
+	remove(alias: string): void {
+		this._cache.delete(alias);
 	}
 }
 

@@ -7,7 +7,7 @@ export const SERVICE_WORKER_NOTIFICATION_TYPES = {
 
 export interface AuthorReviewChangedPayload {
 	entity: AuthorReview | null;
-	authorId: string;
+	authorAlias: string;
 }
 
 export interface VideoReviewChangedPayload {

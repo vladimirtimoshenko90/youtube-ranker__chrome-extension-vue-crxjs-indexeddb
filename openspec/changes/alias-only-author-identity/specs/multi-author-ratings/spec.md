@@ -1,0 +1,148 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Video rating belongs to all listed authors
+When the user saves a non-skipped rating for a video with one or more authors, the system MUST store that rating once on a VideoReview and associate every provided author alias with that VideoReview via `authorAliases`.
+
+#### Scenario: Single-author video rating
+- **WHEN** the user rates a video that has exactly one author alias and saves
+- **THEN** that VideoReview is stored with rating and that one alias in `authorAliases`
+
+#### Scenario: Multi-author video rating
+- **WHEN** the user rates a video that has multiple author aliases and saves
+- **THEN** that VideoReview is stored with rating and all of those aliases in `authorAliases`
+
+### Requirement: Protective author upsert on video save
+When a video rating or skip is saved with a list of authors, for each author the system MUST create the AuthorReview keyed by `alias` if it does not exist, and MUST update that AuthorReview’s stored `name` from the provided scrape data when the author already exists. Alias is the primary key and MUST NOT be treated as a mutable denormalized field on an existing row.
+
+#### Scenario: First rating creates missing authors
+- **WHEN** the user rates a video listing authors with aliases A and B and neither AuthorReview exists in storage
+- **THEN** AuthorReview records keyed by A and B are created with the provided name for each
+
+#### Scenario: Later rating refreshes mutable author fields
+- **WHEN** AuthorReview A already exists with an old name and the user saves a rating on a video that lists A with a new scraped name
+- **THEN** AuthorReview A’s stored name is updated to the scraped value
+
+### Requirement: Watch-main injects for multi-author videos
+On the watch main surface, when the page exposes multiple co-authors for the current video, the system MUST still show the editable video rating widget and use those co-author aliases when saving. Co-author aliases MUST come from explicit DOM `/@…` links (not channel ids or script `ytInitialData`).
+
+#### Scenario: Collab watch scrape yields all co-author aliases
+- **WHEN** watch-main scrape runs on a watch page whose owner UI exposes multiple co-authors with `/@…` links (including when the classic single-author channel-name control is hidden or absent)
+- **THEN** the scrape result includes each of those co-author aliases
+
+#### Scenario: Collab watch page shows editable widget
+- **WHEN** the user opens a watch URL whose owner UI exposes multiple co-authors with scrapable aliases
+- **THEN** the editable watch-main video rating widget is present
+- **AND** saving a rating associates the video with each scraped co-author alias in `authorAliases`
+
+### Requirement: Inject expects scrapable authors (current default)
+When scraping for rating inject, a detectable author alias from an explicit DOM `/@…` link is the normal success path. If none can be scraped, the widget MUST NOT mount. Author identity MUST NOT use channel ids (`UC…`), channel-page meta channel id, `/channel/UC…` paths, or script `ytInitialData`. Author-less inject MAY be allowed in a later change without inventing aliases.
+
+#### Scenario: Readonly card with scrapable author mounts
+- **WHEN** a home, search, watch-sidebar, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
+- **THEN** the readonly rating widget may mount for that card
+
+#### Scenario: Alias from /@ handle when DOM lacks channel href
+- **WHEN** a readonly card’s visible author chrome has a `/@…` handle and display name but no `/channel/UC…` href, `meta[itemprop=channelId]`, or `/channel/UC…` path
+- **THEN** scrape uses that alias so the widget can mount under the author-required rule
+
+#### Scenario: Watch-main ignores ytInitialData for author identity
+- **WHEN** watch-main DOM exposes author `/@…` aliases (and optionally script `ytInitialData` also lists channel ids)
+- **THEN** scrape uses the DOM aliases only and MUST NOT take author identity from `ytInitialData`
+
+#### Scenario: Home ignores ytInitialData for author identity
+- **WHEN** home card DOM has a `/@…` author link (and optionally script `ytInitialData` has a lockup `browseId` for that card’s video id)
+- **THEN** scrape uses the DOM alias and MUST NOT take author identity from `ytInitialData`
+
+#### Scenario: Channel tab under /channel/ path
+- **WHEN** the user is on a channel videos URL whose path is `/channel/UC…` (not only `/@…`) and a card scrape yields video id/title plus an author `/@…` alias from explicit DOM
+- **THEN** the readonly rating widget may mount for that card using that alias
+
+#### Scenario: No scrapable author skips inject for now
+- **WHEN** a card or watch scrape yields a video id/title but no author `/@…` alias
+- **THEN** the rating widget is not mounted for that item under the current rule
+
+### Requirement: Author average uses linked videos only
+An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric ratings of VideoReviews that list that author’s alias in `authorAliases`, and MUST update when any such VideoReview’s rating is saved, changed, or removed. Average refresh MUST run after the protective AuthorReview upsert for that save.
+
+#### Scenario: Shared video updates both averages
+- **WHEN** authors A and B both are listed on VideoReview V and the user saves rating 4.4 on V
+- **THEN** AuthorReview A’s and B’s stored `averageRating` both reflect V’s 4.4 among their linked non-skipped VideoReviews
+
+#### Scenario: Delete removes video from averages
+- **WHEN** the user deletes the rating for VideoReview V that listed authors A and B and both still have other linked videos
+- **THEN** V no longer contributes to A’s or B’s `averageRating`
+
+#### Scenario: Delete last video removes author
+- **WHEN** the user deletes VideoReview V and author A has no remaining linked VideoReviews afterward
+- **THEN** AuthorReview A is deleted immediately
+
+#### Scenario: Average refresh creates missing author then scores
+- **WHEN** the user rates a video listing author A and A has no AuthorReview yet
+- **THEN** AuthorReview A is created from the scrape payload and receives an `averageRating` that includes this video
+
+#### Scenario: No numeric ratings clears average
+- **WHEN** author A still has linked videos but only skipped ones (no remaining non-skipped numeric ratings)
+- **THEN** AuthorReview A’s `averageRating` is null (or absent), not zero
+
+#### Scenario: Dropped co-author refreshed on re-save
+- **WHEN** VideoReview V listed authors A and B, and the user later saves V listing only A
+- **THEN** V no longer lists B in `authorAliases`
+- **AND** AuthorReview B’s `averageRating` and `videoCount` no longer include V (or B is deleted if V was B’s last linked video)
+
+### Requirement: Display all co-author averages on rating UI
+When a VideoReview lists one or more author aliases, the rating widget MUST show each listed AuthorReview’s `averageRating` in addition to the video’s own rating display/controls as applicable for that surface.
+
+#### Scenario: Collab card shows every author average
+- **WHEN** a video with authors A and B is shown on an inject or watch surface and both authors have stored averages
+- **THEN** the UI displays A’s average and B’s average
+
+#### Scenario: Single-author card shows one average
+- **WHEN** a video with exactly one author is shown and that author has a stored average
+- **THEN** the UI displays that one author average
+
+### Requirement: Author videoCount stays in sync
+An AuthorReview’s `videoCount` MUST equal the number of linked VideoReviews (including skipped) for that author alias, MUST update on rate/skip/delete of those videos, and MUST be available on overview without querying each author’s videos.
+
+#### Scenario: Rate increments videoCount
+- **WHEN** the user rates a new video listing authors A and B
+- **THEN** both AuthorReviews’ `videoCount` values include that video
+
+#### Scenario: Delete decrements or removes author
+- **WHEN** the user deletes a VideoReview that listed author A and A still has other linked videos
+- **THEN** AuthorReview A’s `videoCount` no longer includes the deleted video
+
+#### Scenario: Dropped co-author videoCount refreshed on re-save
+- **WHEN** VideoReview V listed authors A and B, and the user later saves V listing only A, and B still has other linked videos
+- **THEN** AuthorReview B’s `videoCount` no longer includes V
+
+#### Scenario: Overview shows videoCount without per-author video fetch
+- **WHEN** the user opens overview listing authors who have linked videos
+- **THEN** each author row can display `videoCount` from the AuthorReview record alone
+
+### Requirement: Delete author is collab-safe
+When the user deletes an AuthorReview, the system MUST load that author’s linked VideoReviews and MUST fully delete only those that list that author alone in `authorAliases`. For shared/multi-author VideoReviews, the system MUST leave those videos unchanged (same `authorAliases`, rating, and co-author denorms) and MUST then delete the AuthorReview. The system MUST NOT delete a shared VideoReview solely because one of its co-authors was removed.
+
+#### Scenario: Sole-author videos removed with author
+- **WHEN** the user deletes AuthorReview A and video V lists only A
+- **THEN** VideoReview V is deleted and AuthorReview A is deleted
+
+#### Scenario: Shared collab video left unchanged
+- **WHEN** the user deletes AuthorReview A and video V lists authors A and B
+- **THEN** VideoReview V remains unchanged (still lists A and B in `authorAliases`)
+- **AND** AuthorReview B’s `averageRating` and `videoCount` are unchanged
+- **AND** AuthorReview A is deleted
+
+## ADDED Requirements
+
+### Requirement: Author directory is keyed by YouTube alias
+Each AuthorReview MUST use `alias` as its primary key. The stored value MUST be the real YouTube handle without a leading `@`. The system MUST NOT store YouTube channel ids (`UC…`) as AuthorReview keys or as VideoReview author links.
+
+#### Scenario: Alias primary key without at-sign
+- **WHEN** scrape yields handle path `/@animalplanet` and the user saves a rating for that author
+- **THEN** AuthorReview is stored with `alias` equal to `animalplanet` (no leading `@`)
+
+#### Scenario: Overview opens author by alias
+- **WHEN** the user opens an author overview for a stored author
+- **THEN** navigation identifies that author by `alias` (not by a channel id query param)

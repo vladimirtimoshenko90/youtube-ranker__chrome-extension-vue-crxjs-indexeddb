@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    ".cursor/rules/www-no-git-push.mdc",
+    ".cursor/rules/www-custom-artifacts.mdc",
+    ".cursor/rules/www-tests.mdc",
+    ".cursor/rules/www-frontend-style.mdc"
+  ],
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "deny"
+    }
+  ]
+}

@@ -48,10 +48,10 @@ See proposal.md — Why. Today scrape/`AuthorInput`/`AuthorReview` treat YouTube
 - **Choice:** Author overview query param becomes `alias` (replace `authorId`). SW “open overview” messages pass alias. Profile links continue to use `https://www.youtube.com/@{alias}`.
 - **Why:** Consistent with PK; avoids lying query names.
 
-### 7. Schema version / wipe (no data migration)
-- **Choice:** Bump IndexedDB `DB_CONFIG.version` and redefine stores for new keyPath/index names so a forgotten wipe fails closed rather than serving corrupt v1 objects. **No data migration** — no upgrade handler, no dual-read of the old UC schema, no UC→alias remap. Operator drops/wipes `rankerDb` manually; the new schema starts empty.
-- **Why:** keyPath change cannot be done in-place safely; we explicitly skip remapping because a manual wipe is enough.
-- **Alternative:** Same version + manual wipe only — riskier if someone upgrades without wiping.
+### 7. Same DB version / wipe (no data migration)
+- **Choice:** Keep `DB_CONFIG.version` unchanged; redefine store keyPath/index names in config only. **No data migration** — no upgrade handler, no dual-read of the old UC schema, no UC→alias remap. Operator drops/wipes `rankerDb` manually; IndexedDB recreates empty stores from the current config.
+- **Why:** Manual wipe is enough; a version bump adds no value when the DB is always recreated from scratch.
+- **Alternative:** Bump version so a forgotten wipe fails closed — rejected; operator wipe is the contract.
 
 ### 8. Multi-author collabs
 - **Choice:** Collect every distinct `/@…` from watch owner/co-author chrome in DOM; if none, skip inject (same author-required rule).
@@ -61,7 +61,7 @@ See proposal.md — Why. Today scrape/`AuthorInput`/`AuthorReview` treat YouTube
 
 - [Handle rename splits authors] → Accepted; merge later if systematic.
 - [Rare DOM without `/@`] → Skip inject; same class of failure as today but rarer per snapshots.
-- [Forgotten wipe after upgrade] → Version bump + empty/new stores; user loses old data either way (intended).
+- [Forgotten wipe after upgrade] → Old UC-shaped objects may linger under the same version; operator must wipe before use.
 - [Fixtures still UC-only] → Update search/sidebar/channel fixtures to `/@…` or tests fail — explicit task.
 - [Collab DOM without per-author `/@`] → May under-count co-authors vs old `ytInitialData` path; verify against multi-author fixtures/snapshots during apply.
 
@@ -69,8 +69,8 @@ See proposal.md — Why. Today scrape/`AuthorInput`/`AuthorReview` treat YouTube
 
 Assumptions (operator-owned; not agent tasks):
 
-1. Ship code with new schema (bumped DB version, no migration/upgrade handler).
-2. Operator deletes/wipes `rankerDb` (prefer wipe without reinstall per project ops).
+1. Ship code with new schema (same DB version, no migration/upgrade handler).
+2. Operator deletes/wipes `rankerDb` (prefer wipe without reinstall per project ops); stores recreate empty from config.
 3. Reload extension; rate afresh under alias keys.
 4. Rollback: revert change + wipe again if mixed schema debris; no forward/back data remap.
 

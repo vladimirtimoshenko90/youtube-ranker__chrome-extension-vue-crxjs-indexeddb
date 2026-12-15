@@ -9,5 +9,5 @@ export interface VideoReview {
 	skipped: boolean;
 	comment: string;
 	lastUpdated: number;
-	authorIds: string[];
+	authorAliases: string[];
 }

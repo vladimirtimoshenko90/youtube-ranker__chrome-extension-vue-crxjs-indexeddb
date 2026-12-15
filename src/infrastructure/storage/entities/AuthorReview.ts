@@ -3,9 +3,8 @@
  */
 
 export interface AuthorReview {
-	id: string; // Primary key (YouTube channel UC…)
+	alias: string; // Primary key (YouTube handle, no leading @)
 	name: string;
-	alias: string | null;
 	lastUpdated: number;
 	averageRating: number | null;
 	videoCount: number;

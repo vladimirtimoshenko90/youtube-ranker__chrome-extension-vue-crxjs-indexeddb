@@ -4,12 +4,11 @@ import { dbManager } from './db/dbManager';
 
 /** Scraped author payload passed into rate/skip upserts. */
 export interface AuthorInput {
-	id: string;
+	alias: string;
 	name: string;
-	alias?: string | null;
 }
 
-/** Video fields for rate/skip (authorIds applied from authors[]). */
+/** Video fields for rate/skip (authorAliases applied from authors[]). */
 export interface VideoReviewInput {
 	id: string;
 	title: string;
@@ -39,12 +38,12 @@ export class AuthorReviewsStorage {
 	}
 
 	/**
-	 * Get an author review by id
+	 * Get an author review by alias
 	 */
-	async getAuthor(id: string): Promise<AuthorReview | null> {
+	async getAuthor(alias: string): Promise<AuthorReview | null> {
 		const db = await dbManager.getDB();
 		const result = await this.requestToPromise<AuthorReview | undefined>(
-			db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).get(id)
+			db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).get(alias)
 		);
 		return result ?? null;
 	}
@@ -74,14 +73,14 @@ export class AuthorReviewsStorage {
 	/**
 	 * Get video reviews linked to an author, newest lastUpdated first
 	 */
-	async getVideosByAuthor(authorId: string): Promise<VideoReview[]> {
+	async getVideosByAuthor(alias: string): Promise<VideoReview[]> {
 		const db = await dbManager.getDB();
 		const videos = await this.requestToPromise<VideoReview[]>(
 			db
 				.transaction([this.videoStoreName], 'readonly')
 				.objectStore(this.videoStoreName)
-				.index('authorIds')
-				.getAll(authorId)
+				.index('authorAliases')
+				.getAll(alias)
 		);
 		return (videos || []).slice().sort((a, b) => b.lastUpdated - a.lastUpdated);
 	}
@@ -96,7 +95,7 @@ export class AuthorReviewsStorage {
 			throw new Error('upsertVideoReview requires at least one author');
 		}
 
-		const authorIds = authors.map((a) => a.id);
+		const authorAliases = authors.map((a) => a.alias);
 		const videoReview: VideoReview = {
 			id: video.id,
 			title: video.title,
@@ -104,7 +103,7 @@ export class AuthorReviewsStorage {
 			skipped: video.skipped,
 			comment: video.comment,
 			lastUpdated: Date.now(),
-			authorIds
+			authorAliases
 		};
 
 		const db = await dbManager.getDB();
@@ -114,24 +113,24 @@ export class AuthorReviewsStorage {
 		const authorStore = tx.objectStore(this.authorStoreName);
 
 		const existingVideo = await this.requestToPromise<VideoReview | undefined>(videoStore.get(video.id));
-		const previousAuthorIds = existingVideo ? [...existingVideo.authorIds] : [];
+		const previousAuthorAliases = existingVideo ? [...existingVideo.authorAliases] : [];
 
 		await this.requestToPromise(videoStore.put(videoReview));
 
 		for (const author of authors) {
 			await this.protectiveUpsertAuthor(authorStore, author);
-			await this.recomputeAuthorStats(videoStore, authorStore, author.id);
+			await this.recomputeAuthorStats(videoStore, authorStore, author.alias);
 		}
 
-		const droppedAuthorIds = previousAuthorIds.filter((id) => !authorIds.includes(id));
-		for (const droppedId of droppedAuthorIds) {
+		const droppedAuthorAliases = previousAuthorAliases.filter((a) => !authorAliases.includes(a));
+		for (const droppedAlias of droppedAuthorAliases) {
 			const remaining = await this.requestToPromise<VideoReview[]>(
-				videoStore.index('authorIds').getAll(droppedId)
+				videoStore.index('authorAliases').getAll(droppedAlias)
 			);
 			if (!remaining.length) {
-				await this.requestToPromise(authorStore.delete(droppedId));
+				await this.requestToPromise(authorStore.delete(droppedAlias));
 			} else {
-				await this.recomputeAuthorStats(videoStore, authorStore, droppedId);
+				await this.recomputeAuthorStats(videoStore, authorStore, droppedAlias);
 			}
 		}
 
@@ -153,17 +152,17 @@ export class AuthorReviewsStorage {
 			throw new Error(`Video not found: ${videoId}`);
 		}
 
-		const authorIds = [...existing.authorIds];
+		const authorAliases = [...existing.authorAliases];
 		await this.requestToPromise(videoStore.delete(videoId));
 
-		for (const authorId of authorIds) {
+		for (const alias of authorAliases) {
 			const remaining = await this.requestToPromise<VideoReview[]>(
-				videoStore.index('authorIds').getAll(authorId)
+				videoStore.index('authorAliases').getAll(alias)
 			);
 			if (!remaining.length) {
-				await this.requestToPromise(authorStore.delete(authorId));
+				await this.requestToPromise(authorStore.delete(alias));
 			} else {
-				await this.recomputeAuthorStats(videoStore, authorStore, authorId);
+				await this.recomputeAuthorStats(videoStore, authorStore, alias);
 			}
 		}
 
@@ -175,25 +174,25 @@ export class AuthorReviewsStorage {
 	 * videos are left untouched (no unlink, no co-author recompute); then delete
 	 * the AuthorReview (design §1d).
 	 */
-	async deleteAuthor(authorId: string): Promise<DeleteAuthorResult> {
+	async deleteAuthor(alias: string): Promise<DeleteAuthorResult> {
 		const db = await dbManager.getDB();
 		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
 		const done = this.transactionDone(tx);
 		const videoStore = tx.objectStore(this.videoStoreName);
 		const authorStore = tx.objectStore(this.authorStoreName);
 
-		const existingAuthor = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(authorId));
+		const existingAuthor = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(alias));
 		if (!existingAuthor) {
-			throw new Error(`Author not found: ${authorId}`);
+			throw new Error(`Author not found: ${alias}`);
 		}
 
 		const linkedVideos = await this.requestToPromise<VideoReview[]>(
-			videoStore.index('authorIds').getAll(authorId)
+			videoStore.index('authorAliases').getAll(alias)
 		);
 		const removedVideoIds: string[] = [];
 
 		for (const video of linkedVideos) {
-			const onlyThisAuthor = video.authorIds.length === 1 && video.authorIds[0] === authorId;
+			const onlyThisAuthor = video.authorAliases.length === 1 && video.authorAliases[0] === alias;
 			if (onlyThisAuthor) {
 				await this.requestToPromise(videoStore.delete(video.id));
 				removedVideoIds.push(video.id);
@@ -201,7 +200,7 @@ export class AuthorReviewsStorage {
 			// Shared/multi-author videos stay unchanged — co-author denorms untouched.
 		}
 
-		await this.requestToPromise(authorStore.delete(authorId));
+		await this.requestToPromise(authorStore.delete(alias));
 		await done;
 
 		return { removedVideoIds };
@@ -211,14 +210,12 @@ export class AuthorReviewsStorage {
 		authorStore: IDBObjectStore,
 		author: AuthorInput
 	): Promise<void> {
-		const existing = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(author.id));
-		const alias = author.alias ?? null;
+		const existing = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(author.alias));
 
 		if (!existing) {
 			const created: AuthorReview = {
-				id: author.id,
+				alias: author.alias,
 				name: author.name,
-				alias,
 				lastUpdated: Date.now(),
 				averageRating: null,
 				videoCount: 0
@@ -230,7 +227,6 @@ export class AuthorReviewsStorage {
 		const refreshed: AuthorReview = {
 			...existing,
 			name: author.name,
-			alias,
 			lastUpdated: Date.now()
 		};
 		await this.requestToPromise(authorStore.put(refreshed));
@@ -239,15 +235,15 @@ export class AuthorReviewsStorage {
 	private async recomputeAuthorStats(
 		videoStore: IDBObjectStore,
 		authorStore: IDBObjectStore,
-		authorId: string
+		alias: string
 	): Promise<void> {
-		const author = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(authorId));
+		const author = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(alias));
 		if (!author) {
 			return;
 		}
 
 		const videos = await this.requestToPromise<VideoReview[]>(
-			videoStore.index('authorIds').getAll(authorId)
+			videoStore.index('authorAliases').getAll(alias)
 		);
 		const videoCount = videos.length;
 		const numericRatings = videos

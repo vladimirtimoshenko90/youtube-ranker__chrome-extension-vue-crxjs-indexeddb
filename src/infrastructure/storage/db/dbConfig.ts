@@ -23,14 +23,15 @@ export interface DbConfig {
 }
 
 /**
- * IndexedDB configuration for youtube-ranker extension
+ * IndexedDB configuration for youtube-ranker extension.
+ * Version stays 1 — operator wipes `rankerDb` manually; stores recreate from this config.
  */
 export const DB_CONFIG: DbConfig = {
 	name: 'rankerDb',
 	version: 1,
 	stores: {
 		authorReviews: {
-			keyPath: 'id',
+			keyPath: 'alias',
 			indexes: [
 				{
 					name: 'name',
@@ -43,8 +44,8 @@ export const DB_CONFIG: DbConfig = {
 			keyPath: 'id',
 			indexes: [
 				{
-					name: 'authorIds',
-					keyPath: 'authorIds',
+					name: 'authorAliases',
+					keyPath: 'authorAliases',
 					options: { unique: false, multiEntry: true }
 				}
 			]

@@ -1,67 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="utf-8" />
-	<title>Home · happy-path fixture</title>
-	<link rel="stylesheet" href="../human-preview.css" />
-</head>
-<body>
-<!-- Live-shaped home: author identity is DOM /@handle only (no ytInitialData / UC). -->
-<ytd-app>
-	<div id="content" class="style-scope ytd-app">
-		<div id="masthead-container" class="style-scope ytd-app">
-			<div id="masthead" class="style-scope ytd-app"></div>
-		</div>
-		<ytd-page-manager id="page-manager" class="style-scope ytd-app">
-			<ytd-browse class="style-scope ytd-page-manager" page-subtype="home" role="main">
-				<ytd-two-column-browse-results-renderer class="style-scope ytd-browse" page-subtype="home">
-					<div id="primary" class="style-scope ytd-two-column-browse-results-renderer">
-						<ytd-rich-grid-renderer class="style-scope ytd-two-column-browse-results-renderer">
-							<div id="contents" class="style-scope ytd-rich-grid-renderer">
-								<ytd-rich-item-renderer class="style-scope ytd-rich-grid-renderer" lockup="true">
-									<div id="content" class="style-scope ytd-rich-item-renderer">
-										<yt-lockup-view-model class="ytd-rich-item-renderer lockup">
-											<div class="ytLockupViewModelHost ytLockupViewModelVertical">
-												<a href="https://www.youtube.com/watch?v=61_XCOEJlI0" class="ytLockupViewModelContentImage">
-													<yt-thumbnail-view-model>
-														<div class="ytThumbnailViewModelImage"></div>
-													</yt-thumbnail-view-model>
-												</a>
-												<div class="ytLockupViewModelMetadata">
-													<yt-lockup-metadata-view-model class="ytLockupMetadataViewModelVertical">
-														<div class="ytLockupMetadataViewModelAvatar">
-															<div class="ytSpecAvatarShapeAvatarSizeMedium"></div>
-														</div>
-														<div class="ytLockupMetadataViewModelTextContainer">
-															<h3 class="ytLockupMetadataViewModelHeadingReset" title="A Vicious Meerkat Battle With an Enemy Group! | Meerkat Manor | Animal Planet">
-																<a href="https://www.youtube.com/watch?v=61_XCOEJlI0" class="ytLockupMetadataViewModelTitle">A Vicious Meerkat Battle With an Enemy Group! | Meerkat Manor | Animal Planet</a>
-															</h3>
-															<div class="ytLockupMetadataViewModelMetadata">
-																<yt-content-metadata-view-model>
-																	<div class="ytContentMetadataViewModelMetadataRow">
-																		<a class="ytAttributedStringLink" href="https://www.youtube.com/@animalplanet">Animal Planet</a>
+	<head>
+		<meta charset="utf-8" />
+		<title>Home · happy-path fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!-- Live-shaped home: author identity is DOM /@handle only (no ytInitialData / UC). -->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-browse class="style-scope ytd-page-manager" page-subtype="home" role="main">
+						<ytd-two-column-browse-results-renderer class="style-scope ytd-browse" page-subtype="home">
+							<div id="primary" class="style-scope ytd-two-column-browse-results-renderer">
+								<ytd-rich-grid-renderer class="style-scope ytd-two-column-browse-results-renderer">
+									<div id="contents" class="style-scope ytd-rich-grid-renderer">
+										<ytd-rich-item-renderer
+											class="style-scope ytd-rich-grid-renderer"
+											lockup="true"
+										>
+											<div id="content" class="style-scope ytd-rich-item-renderer">
+												<yt-lockup-view-model class="ytd-rich-item-renderer lockup">
+													<div class="ytLockupViewModelHost ytLockupViewModelVertical">
+														<a
+															href="https://www.youtube.com/watch?v=61_XCOEJlI0"
+															class="ytLockupViewModelContentImage"
+														>
+															<yt-thumbnail-view-model>
+																<div class="ytThumbnailViewModelImage"></div>
+															</yt-thumbnail-view-model>
+														</a>
+														<div class="ytLockupViewModelMetadata">
+															<yt-lockup-metadata-view-model
+																class="ytLockupMetadataViewModelVertical"
+															>
+																<div class="ytLockupMetadataViewModelAvatar">
+																	<div
+																		class="ytSpecAvatarShapeAvatarSizeMedium"
+																	></div>
+																</div>
+																<div class="ytLockupMetadataViewModelTextContainer">
+																	<h3
+																		class="ytLockupMetadataViewModelHeadingReset"
+																		title="A Vicious Meerkat Battle With an Enemy Group! | Meerkat Manor | Animal Planet"
+																	>
+																		<a
+																			href="https://www.youtube.com/watch?v=61_XCOEJlI0"
+																			class="ytLockupMetadataViewModelTitle"
+																			>A Vicious Meerkat Battle With an Enemy
+																			Group! | Meerkat Manor | Animal Planet</a
+																		>
+																	</h3>
+																	<div class="ytLockupMetadataViewModelMetadata">
+																		<yt-content-metadata-view-model>
+																			<div
+																				class="ytContentMetadataViewModelMetadataRow"
+																			>
+																				<a
+																					class="ytAttributedStringLink"
+																					href="https://www.youtube.com/@animalplanet"
+																					>Animal Planet</a
+																				>
+																			</div>
+																		</yt-content-metadata-view-model>
 																	</div>
-																</yt-content-metadata-view-model>
-															</div>
+																</div>
+															</yt-lockup-metadata-view-model>
 														</div>
-													</yt-lockup-metadata-view-model>
-												</div>
+													</div>
+												</yt-lockup-view-model>
 											</div>
-										</yt-lockup-view-model>
+										</ytd-rich-item-renderer>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
 									</div>
-								</ytd-rich-item-renderer>
-								<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
-								<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
-								<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
-								<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
-								<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+								</ytd-rich-grid-renderer>
 							</div>
-						</ytd-rich-grid-renderer>
-					</div>
-				</ytd-two-column-browse-results-renderer>
-			</ytd-browse>
-		</ytd-page-manager>
-	</div>
-</ytd-app>
-</body>
+						</ytd-two-column-browse-results-renderer>
+					</ytd-browse>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
 </html>

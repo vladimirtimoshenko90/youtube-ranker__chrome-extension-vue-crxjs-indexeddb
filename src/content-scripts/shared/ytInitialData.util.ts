@@ -49,14 +49,10 @@ function parseYtInitialDataScript(scriptText: string): unknown | null {
 }
 
 /** Walk nested YouTube command trees for browseEndpoint (JSON only). */
-function browseEndpoint(
-	node: unknown
-): { browseId?: string; canonicalBaseUrl?: string } | null {
+function browseEndpoint(node: unknown): { browseId?: string; canonicalBaseUrl?: string } | null {
 	if (!node || typeof node !== 'object') return null;
 	const record = node as Record<string, unknown>;
-	const direct = record.browseEndpoint as
-		| { browseId?: string; canonicalBaseUrl?: string }
-		| undefined;
+	const direct = record.browseEndpoint as { browseId?: string; canonicalBaseUrl?: string } | undefined;
 	if (direct?.browseId || direct?.canonicalBaseUrl) return direct;
 
 	const nested = (record.onTap as { innertubeCommand?: unknown } | undefined)?.innertubeCommand;
@@ -77,8 +73,8 @@ function authorsFromOwnerRenderer(owner: unknown): ScrapedAuthorData[] {
 	const data = owner as Record<string, any>;
 
 	const listItems =
-		data.navigationEndpoint?.showDialogCommand?.panelLoadingStrategy?.inlineContent?.dialogViewModel
-			?.customContent?.listViewModel?.listItems;
+		data.navigationEndpoint?.showDialogCommand?.panelLoadingStrategy?.inlineContent?.dialogViewModel?.customContent
+			?.listViewModel?.listItems;
 
 	if (Array.isArray(listItems)) {
 		const authors: ScrapedAuthorData[] = [];
@@ -88,8 +84,7 @@ function authorsFromOwnerRenderer(owner: unknown): ScrapedAuthorData[] {
 			const subtitle = item?.listItemViewModel?.subtitle;
 			const browse = browseEndpoint(title);
 			const name = (title?.content as string | undefined)?.trim();
-			const alias =
-				aliasFromPath(browse?.canonicalBaseUrl) ?? aliasFromText(subtitle?.content);
+			const alias = aliasFromPath(browse?.canonicalBaseUrl) ?? aliasFromText(subtitle?.content);
 			if (!alias || !name || seen.has(alias)) continue;
 			seen.add(alias);
 			authors.push({ alias, name });
@@ -114,9 +109,7 @@ function watchAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedA
 
 	const contents = record.contents?.twoColumnWatchNextResults?.results?.results?.contents ?? [];
 	for (const item of contents) {
-		const authors = authorsFromOwnerRenderer(
-			item?.videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer
-		);
+		const authors = authorsFromOwnerRenderer(item?.videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer);
 		if (authors.length) return authors;
 	}
 	return [];

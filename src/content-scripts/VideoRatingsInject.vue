@@ -30,9 +30,9 @@
 	}
 
 	async function loadAuthors() {
-		authors.value = (
-			await Promise.all(props.authors.map((author) => swClient.getAuthor(author.alias)))
-		).filter((review) => review) as AuthorReview[];
+		authors.value = (await Promise.all(props.authors.map((author) => swClient.getAuthor(author.alias)))).filter(
+			(review) => review
+		) as AuthorReview[];
 	}
 
 	const handleUpdateRating = async (updatedRating: RatingData) => {

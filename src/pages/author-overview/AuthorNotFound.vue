@@ -7,8 +7,7 @@
 		<span class="not-found__emoji">📭</span>
 		<p class="not-found__title">No reviews found</p>
 		<p v-if="alias" class="not-found__subtitle">
-			There are no saved reviews for <b>{{ alias }}</b
-			>.
+			There are no saved reviews for <b>{{ alias }}</b>.
 		</p>
 	</div>
 </template>

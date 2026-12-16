@@ -1,73 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="utf-8" />
-	<title>Watch main · multi-author fixture</title>
-	<link rel="stylesheet" href="../human-preview.css" />
-</head>
-<body>
-<!-- Collab: classic ytd-channel-name hidden; co-authors as DOM /@… links under owner (no ytInitialData). -->
-<ytd-app>
-	<div id="content" class="style-scope ytd-app">
-		<div id="masthead-container" class="style-scope ytd-app">
-			<div id="masthead" class="style-scope ytd-app"></div>
-		</div>
-		<ytd-page-manager id="page-manager" class="style-scope ytd-app">
-			<ytd-watch-flexy class="style-scope ytd-page-manager">
-				<div id="columns" class="style-scope ytd-watch-flexy">
-					<div id="primary" class="style-scope ytd-watch-flexy">
-						<div id="primary-inner" class="style-scope ytd-watch-flexy">
-							<div id="player" class="style-scope ytd-watch-flexy">
-								<div id="player-container" class="style-scope ytd-watch-flexy">
-									<ytd-player id="ytd-player" class="style-scope ytd-watch-flexy"></ytd-player>
-								</div>
-							</div>
-							<div id="below" class="style-scope ytd-watch-flexy">
-								<ytd-watch-metadata class="style-scope ytd-watch-flexy">
-									<div id="above-the-fold" class="style-scope ytd-watch-metadata">
-										<div id="title" class="style-scope ytd-watch-metadata">
-											<h1 class="style-scope ytd-watch-metadata">
-												<yt-formatted-string class="style-scope ytd-watch-metadata" title="Ocean with David Attenborough | National Geographic">Ocean with David Attenborough | National Geographic</yt-formatted-string>
-											</h1>
-										</div>
-										<div id="top-row" class="style-scope ytd-watch-metadata">
-											<div id="owner" class="style-scope ytd-watch-metadata">
-												<ytd-video-owner-renderer class="style-scope ytd-watch-metadata">
-													<a class="yt-simple-endpoint style-scope ytd-video-owner-renderer" tabindex="-1">
-														<div id="avatar-stack" class="style-scope ytd-video-owner-renderer">
-															<div class="fixture-avatar-cluster">
-																<div class="fixture-avatar fixture-avatar--back" title="Nat Geo Animals"></div>
-																<div class="fixture-avatar fixture-avatar--front" title="National Geographic"></div>
-															</div>
-														</div>
-													</a>
-													<div id="upload-info" class="style-scope ytd-video-owner-renderer">
-														<yt-attributed-string id="attributed-channel-name" class="style-scope ytd-video-owner-renderer">
-															<a class="yt-simple-endpoint" href="https://www.youtube.com/@NationalGeographic">National Geographic</a>
-															<span> и </span>
-															<a class="yt-simple-endpoint" href="https://www.youtube.com/@NatGeoAnimals">Nat Geo Animals</a>
-														</yt-attributed-string>
-														<ytd-channel-name id="channel-name" class="style-scope ytd-video-owner-renderer" hidden=""></ytd-channel-name>
-													</div>
-												</ytd-video-owner-renderer>
-											</div>
+	<head>
+		<meta charset="utf-8" />
+		<title>Watch main · multi-author fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!-- Collab: classic ytd-channel-name hidden; co-authors as DOM /@… links under owner (no ytInitialData). -->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-watch-flexy class="style-scope ytd-page-manager">
+						<div id="columns" class="style-scope ytd-watch-flexy">
+							<div id="primary" class="style-scope ytd-watch-flexy">
+								<div id="primary-inner" class="style-scope ytd-watch-flexy">
+									<div id="player" class="style-scope ytd-watch-flexy">
+										<div id="player-container" class="style-scope ytd-watch-flexy">
+											<ytd-player
+												id="ytd-player"
+												class="style-scope ytd-watch-flexy"
+											></ytd-player>
 										</div>
 									</div>
-								</ytd-watch-metadata>
+									<div id="below" class="style-scope ytd-watch-flexy">
+										<ytd-watch-metadata class="style-scope ytd-watch-flexy">
+											<div id="above-the-fold" class="style-scope ytd-watch-metadata">
+												<div id="title" class="style-scope ytd-watch-metadata">
+													<h1 class="style-scope ytd-watch-metadata">
+														<yt-formatted-string
+															class="style-scope ytd-watch-metadata"
+															title="Ocean with David Attenborough | National Geographic"
+															>Ocean with David Attenborough | National
+															Geographic</yt-formatted-string
+														>
+													</h1>
+												</div>
+												<div id="top-row" class="style-scope ytd-watch-metadata">
+													<div id="owner" class="style-scope ytd-watch-metadata">
+														<ytd-video-owner-renderer
+															class="style-scope ytd-watch-metadata"
+														>
+															<a
+																class="yt-simple-endpoint style-scope ytd-video-owner-renderer"
+																tabindex="-1"
+															>
+																<div
+																	id="avatar-stack"
+																	class="style-scope ytd-video-owner-renderer"
+																>
+																	<div class="fixture-avatar-cluster">
+																		<div
+																			class="fixture-avatar fixture-avatar--back"
+																			title="Nat Geo Animals"
+																		></div>
+																		<div
+																			class="fixture-avatar fixture-avatar--front"
+																			title="National Geographic"
+																		></div>
+																	</div>
+																</div>
+															</a>
+															<div
+																id="upload-info"
+																class="style-scope ytd-video-owner-renderer"
+															>
+																<yt-attributed-string
+																	id="attributed-channel-name"
+																	class="style-scope ytd-video-owner-renderer"
+																>
+																	<a
+																		class="yt-simple-endpoint"
+																		href="https://www.youtube.com/@NationalGeographic"
+																		>National Geographic</a
+																	>
+																	<span> и </span>
+																	<a
+																		class="yt-simple-endpoint"
+																		href="https://www.youtube.com/@NatGeoAnimals"
+																		>Nat Geo Animals</a
+																	>
+																</yt-attributed-string>
+																<ytd-channel-name
+																	id="channel-name"
+																	class="style-scope ytd-video-owner-renderer"
+																	hidden=""
+																></ytd-channel-name>
+															</div>
+														</ytd-video-owner-renderer>
+													</div>
+												</div>
+											</div>
+										</ytd-watch-metadata>
+									</div>
+								</div>
+							</div>
+							<div id="secondary" class="style-scope ytd-watch-flexy">
+								<div id="related" class="style-scope ytd-watch-flexy">
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+								</div>
 							</div>
 						</div>
-					</div>
-					<div id="secondary" class="style-scope ytd-watch-flexy">
-						<div id="related" class="style-scope ytd-watch-flexy">
-							<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
-							<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
-							<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
-						</div>
-					</div>
-				</div>
-			</ytd-watch-flexy>
-		</ytd-page-manager>
-	</div>
-</ytd-app>
-</body>
+					</ytd-watch-flexy>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
 </html>

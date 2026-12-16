@@ -1,33 +1,31 @@
-import { describe, expect, it } from 'vitest'
-import { scrapeWatchMain } from '@/content-scripts/surfaces/watch-main/scrape.watchMain'
-import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape'
-import { loadFixture } from '../_fixtures/loadFixture'
+import { describe, expect, it } from 'vitest';
+import { scrapeWatchMain } from '@/content-scripts/surfaces/watch-main/scrape.watchMain';
+import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape';
+import { loadFixture } from '../_fixtures/loadFixture';
 
 describe('watch-main scrape', () => {
 	it('scrapes happy-path fixture', () => {
 		// arrange
-		loadFixture('watch-main')
+		loadFixture('watch-main');
 
 		// act
-		const result = scrapeWatchMain()
+		const result = scrapeWatchMain();
 
 		// assert
-		assertHappyPathScrape(result)
-	})
+		assertHappyPathScrape(result);
+	});
 
 	it('returns multiple co-authors on a collab watch page', () => {
 		// arrange
-		loadFixture('watch-main', 'multi-author')
+		loadFixture('watch-main', 'multi-author');
 
 		// act
-		const result = scrapeWatchMain()
+		const result = scrapeWatchMain();
 
 		// assert
-		expect(result).not.toBeNull()
-		const aliases = [...new Set(result!.authors.map((a) => a.alias))]
-		expect(aliases.length).toBeGreaterThanOrEqual(2)
-		expect(aliases).toEqual(
-			expect.arrayContaining(['NationalGeographic', 'NatGeoAnimals'])
-		)
-	})
-})
+		expect(result).not.toBeNull();
+		const aliases = [...new Set(result!.authors.map((a) => a.alias))];
+		expect(aliases.length).toBeGreaterThanOrEqual(2);
+		expect(aliases).toEqual(expect.arrayContaining(['NationalGeographic', 'NatGeoAnimals']));
+	});
+});

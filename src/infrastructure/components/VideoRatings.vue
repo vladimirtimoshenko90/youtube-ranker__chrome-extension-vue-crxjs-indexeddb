@@ -49,11 +49,7 @@
 		<p v-if="video?.comment" class="comment">{{ video.comment }}</p>
 
 		<div class="author-ratings">
-			<div
-				v-for="author in authors.filter((a) => a.averageRating)"
-				:key="author.alias"
-				class="author-rating"
-			>
+			<div v-for="author in authors.filter((a) => a.averageRating)" :key="author.alias" class="author-rating">
 				<Rating :model-value="author.averageRating" :star-size="15" readonly />
 				<button class="author-link" @click.stop.prevent="openAuthorOverview(author.alias)">
 					{{ author.name }}

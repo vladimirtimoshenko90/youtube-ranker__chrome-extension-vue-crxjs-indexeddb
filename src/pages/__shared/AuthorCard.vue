@@ -31,8 +31,7 @@
 	}
 
 	watch(
-		() =>
-			[expanded.value, props.alwaysExpanded, props.author.alias, props.author.videoCount] as const,
+		() => [expanded.value, props.alwaysExpanded, props.author.alias, props.author.videoCount] as const,
 		([isExpanded, always]) => {
 			if (always || isExpanded) {
 				void loadVideos();

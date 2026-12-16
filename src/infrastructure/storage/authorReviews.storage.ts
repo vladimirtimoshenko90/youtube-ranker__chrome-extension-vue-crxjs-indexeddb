@@ -5,7 +5,9 @@ import { dbManager } from './db/dbManager';
 /** Write/result shapes for rate, skip, and deleteAuthor. */
 export type AuthorReviewInput = Pick<AuthorReview, 'alias' | 'name'>;
 export type VideoReviewInput = Pick<VideoReview, 'id' | 'title' | 'rating' | 'skipped' | 'comment'>;
-export interface DeleteAuthorResult { removedVideoIds: string[]; }
+export interface DeleteAuthorResult {
+	removedVideoIds: string[];
+}
 
 /**
  * Provides storage operations for AuthorReview + VideoReview records in IndexedDB
@@ -19,7 +21,9 @@ export class AuthorReviewsStorage {
 	 */
 	async getAllAuthors(): Promise<AuthorReview[]> {
 		const db = await dbManager.getDB();
-		return this.requestToPromise(db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).getAll());
+		return this.requestToPromise(
+			db.transaction([this.authorStoreName], 'readonly').objectStore(this.authorStoreName).getAll()
+		);
 	}
 
 	/**
@@ -191,10 +195,7 @@ export class AuthorReviewsStorage {
 		return { removedVideoIds };
 	}
 
-	private async protectiveUpsertAuthor(
-		authorStore: IDBObjectStore,
-		author: AuthorReviewInput
-	): Promise<void> {
+	private async protectiveUpsertAuthor(authorStore: IDBObjectStore, author: AuthorReviewInput): Promise<void> {
 		const existing = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(author.alias));
 
 		if (!existing) {
@@ -227,17 +228,11 @@ export class AuthorReviewsStorage {
 			return;
 		}
 
-		const videos = await this.requestToPromise<VideoReview[]>(
-			videoStore.index('authorAliases').getAll(alias)
-		);
+		const videos = await this.requestToPromise<VideoReview[]>(videoStore.index('authorAliases').getAll(alias));
 		const videoCount = videos.length;
-		const numericRatings = videos
-			.filter((v) => !v.skipped && v.rating != null)
-			.map((v) => v.rating as number);
+		const numericRatings = videos.filter((v) => !v.skipped && v.rating != null).map((v) => v.rating as number);
 		const averageRating =
-			numericRatings.length === 0
-				? null
-				: numericRatings.reduce((sum, r) => sum + r, 0) / numericRatings.length;
+			numericRatings.length === 0 ? null : numericRatings.reduce((sum, r) => sum + r, 0) / numericRatings.length;
 
 		const updated: AuthorReview = {
 			...author,

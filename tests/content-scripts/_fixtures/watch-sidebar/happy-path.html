@@ -1,70 +1,110 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="utf-8" />
-	<title>Watch sidebar · happy-path fixture</title>
-	<link rel="stylesheet" href="../human-preview.css" />
-</head>
-<body>
-<!-- Sidebar inject only: primary is preview stubs; real lockup lives under #related. -->
-<ytd-app>
-	<div id="content" class="style-scope ytd-app">
-		<div id="masthead-container" class="style-scope ytd-app">
-			<div id="masthead" class="style-scope ytd-app"></div>
-		</div>
-		<ytd-page-manager id="page-manager" class="style-scope ytd-app">
-			<ytd-watch-flexy class="style-scope ytd-page-manager">
-				<div id="columns" class="style-scope ytd-watch-flexy">
-					<div id="primary" class="style-scope ytd-watch-flexy">
-						<div class="fixture-stub fixture-stub--player" aria-hidden="true"></div>
-						<div class="fixture-stub fixture-stub--below" aria-hidden="true"></div>
-					</div>
-					<div id="secondary" class="style-scope ytd-watch-flexy">
-						<div id="secondary-inner" class="style-scope ytd-watch-flexy">
-							<div id="related" class="style-scope ytd-watch-flexy">
-								<ytd-watch-next-secondary-results-renderer class="style-scope ytd-watch-flexy">
-									<div id="items" class="style-scope ytd-watch-next-secondary-results-renderer">
-										<ytd-item-section-renderer class="style-scope ytd-watch-next-secondary-results-renderer">
-											<div id="contents" class="style-scope ytd-item-section-renderer">
-												<yt-lockup-view-model class="ytd-item-section-renderer lockup">
-													<div class="ytLockupViewModelHost ytLockupViewModelHorizontal">
-														<a href="https://www.youtube.com/watch?v=sopDqpfO_wk" class="ytLockupViewModelContentImage">
-															<yt-thumbnail-view-model class="ytThumbnailViewModelMedium">
-																<div class="ytThumbnailViewModelImage"></div>
-															</yt-thumbnail-view-model>
-														</a>
-														<div class="ytLockupViewModelMetadata">
-															<yt-lockup-metadata-view-model class="ytLockupMetadataViewModelHorizontal">
-																<div class="ytLockupMetadataViewModelTextContainer">
-																	<h3 class="ytLockupMetadataViewModelHeadingReset" title="Extreme Wildlife and Fascinating Nature on Animal Planet">
-																		<a href="https://www.youtube.com/watch?v=sopDqpfO_wk" class="ytLockupMetadataViewModelTitle">Extreme Wildlife and Fascinating Nature on Animal Planet</a>
-																	</h3>
-																	<div class="ytLockupMetadataViewModelMetadata">
-																		<yt-content-metadata-view-model>
-																			<div class="ytContentMetadataViewModelMetadataRow">
-																				<a href="https://www.youtube.com/@animalplanet">Animal Planet</a>
+	<head>
+		<meta charset="utf-8" />
+		<title>Watch sidebar · happy-path fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!-- Sidebar inject only: primary is preview stubs; real lockup lives under #related. -->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-watch-flexy class="style-scope ytd-page-manager">
+						<div id="columns" class="style-scope ytd-watch-flexy">
+							<div id="primary" class="style-scope ytd-watch-flexy">
+								<div class="fixture-stub fixture-stub--player" aria-hidden="true"></div>
+								<div class="fixture-stub fixture-stub--below" aria-hidden="true"></div>
+							</div>
+							<div id="secondary" class="style-scope ytd-watch-flexy">
+								<div id="secondary-inner" class="style-scope ytd-watch-flexy">
+									<div id="related" class="style-scope ytd-watch-flexy">
+										<ytd-watch-next-secondary-results-renderer class="style-scope ytd-watch-flexy">
+											<div
+												id="items"
+												class="style-scope ytd-watch-next-secondary-results-renderer"
+											>
+												<ytd-item-section-renderer
+													class="style-scope ytd-watch-next-secondary-results-renderer"
+												>
+													<div id="contents" class="style-scope ytd-item-section-renderer">
+														<yt-lockup-view-model class="ytd-item-section-renderer lockup">
+															<div
+																class="ytLockupViewModelHost ytLockupViewModelHorizontal"
+															>
+																<a
+																	href="https://www.youtube.com/watch?v=sopDqpfO_wk"
+																	class="ytLockupViewModelContentImage"
+																>
+																	<yt-thumbnail-view-model
+																		class="ytThumbnailViewModelMedium"
+																	>
+																		<div class="ytThumbnailViewModelImage"></div>
+																	</yt-thumbnail-view-model>
+																</a>
+																<div class="ytLockupViewModelMetadata">
+																	<yt-lockup-metadata-view-model
+																		class="ytLockupMetadataViewModelHorizontal"
+																	>
+																		<div
+																			class="ytLockupMetadataViewModelTextContainer"
+																		>
+																			<h3
+																				class="ytLockupMetadataViewModelHeadingReset"
+																				title="Extreme Wildlife and Fascinating Nature on Animal Planet"
+																			>
+																				<a
+																					href="https://www.youtube.com/watch?v=sopDqpfO_wk"
+																					class="ytLockupMetadataViewModelTitle"
+																					>Extreme Wildlife and Fascinating
+																					Nature on Animal Planet</a
+																				>
+																			</h3>
+																			<div
+																				class="ytLockupMetadataViewModelMetadata"
+																			>
+																				<yt-content-metadata-view-model>
+																					<div
+																						class="ytContentMetadataViewModelMetadataRow"
+																					>
+																						<a
+																							href="https://www.youtube.com/@animalplanet"
+																							>Animal Planet</a
+																						>
+																					</div>
+																				</yt-content-metadata-view-model>
 																			</div>
-																		</yt-content-metadata-view-model>
-																	</div>
+																		</div>
+																	</yt-lockup-metadata-view-model>
 																</div>
-															</yt-lockup-metadata-view-model>
-														</div>
+															</div>
+														</yt-lockup-view-model>
+														<div
+															class="fixture-stub fixture-stub--related"
+															aria-hidden="true"
+														></div>
+														<div
+															class="fixture-stub fixture-stub--related"
+															aria-hidden="true"
+														></div>
+														<div
+															class="fixture-stub fixture-stub--related"
+															aria-hidden="true"
+														></div>
 													</div>
-												</yt-lockup-view-model>
-												<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
-												<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
-												<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+												</ytd-item-section-renderer>
 											</div>
-										</ytd-item-section-renderer>
+										</ytd-watch-next-secondary-results-renderer>
 									</div>
-								</ytd-watch-next-secondary-results-renderer>
+								</div>
 							</div>
 						</div>
-					</div>
-				</div>
-			</ytd-watch-flexy>
-		</ytd-page-manager>
-	</div>
-</ytd-app>
-</body>
+					</ytd-watch-flexy>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
 </html>

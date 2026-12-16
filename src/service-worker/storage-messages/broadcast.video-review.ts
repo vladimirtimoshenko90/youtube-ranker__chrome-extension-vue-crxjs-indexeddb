@@ -8,10 +8,7 @@ import type { VideoReview } from '@/infrastructure/storage';
 /**
  * Broadcasts video review changes to content scripts on YouTube tabs.
  */
-export async function broadcastVideoReview(
-	videoReview: VideoReview | null,
-	videoId: string
-): Promise<void> {
+export async function broadcastVideoReview(videoReview: VideoReview | null, videoId: string): Promise<void> {
 	const tabs = await chrome.tabs.query({
 		url: ['*://youtube.com/*', '*://www.youtube.com/*']
 	});

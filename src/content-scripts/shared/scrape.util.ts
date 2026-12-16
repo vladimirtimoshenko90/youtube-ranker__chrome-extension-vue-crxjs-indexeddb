@@ -13,9 +13,7 @@ export function aliasFromText(text: string | null | undefined): string | null {
 }
 
 /** `{ id, title }` from a watch link (`a` with `?v=` and link text). */
-export function videoInfoFromLink(
-	el_link: Element | null | undefined
-): { id: string; title: string } | null {
+export function videoInfoFromLink(el_link: Element | null | undefined): { id: string; title: string } | null {
 	const id = el_link?.getAttribute('href')?.match(/[?&]v=([\w-]+)/)?.[1] ?? null;
 	const title = el_link?.textContent?.trim();
 	if (!id || !title) return null;
@@ -30,9 +28,7 @@ export function authorFromDom(el: Element | null | undefined): ScrapedAuthorData
 	if (!el) return null;
 
 	const el_link =
-		el.tagName === 'A' && aliasFromPath(el.getAttribute('href'))
-			? el
-			: el.querySelector('a[href*="/@"]');
+		el.tagName === 'A' && aliasFromPath(el.getAttribute('href')) ? el : el.querySelector('a[href*="/@"]');
 	const href = el_link?.getAttribute('href')?.trim() ?? '';
 	const alias = aliasFromPath(href);
 	if (!alias) return null;

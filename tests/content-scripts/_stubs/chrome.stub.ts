@@ -6,50 +6,46 @@
  */
 
 type RuntimeMessage = {
-	action?: string
-	params?: Record<string, unknown>
-}
+	action?: string;
+	params?: Record<string, unknown>;
+};
 
-type MessageListener = (
-	message: unknown,
-	sender: unknown,
-	sendResponse: (response?: unknown) => void
-) => void
+type MessageListener = (message: unknown, sender: unknown, sendResponse: (response?: unknown) => void) => void;
 
 export function installChromeStub(): void {
-	const listeners = new Set<MessageListener>()
+	const listeners = new Set<MessageListener>();
 
 	const sendMessage = async (message: RuntimeMessage): Promise<unknown> => {
 		switch (message.action) {
 			case 'getVideo':
 			case 'getAuthor':
 			case 'getAuthorByName':
-				return null
+				return null;
 			case 'listAuthors':
 			case 'getVideosByAuthor':
-				return []
+				return [];
 			case 'deleteAuthor':
 			case 'rateVideo':
 			case 'deleteVideoReview':
 			case 'openAuthorOverview':
-				return undefined
+				return undefined;
 			default:
-				return undefined
+				return undefined;
 		}
-	}
+	};
 
-	;(globalThis as typeof globalThis & { chrome: typeof chrome }).chrome = {
+	(globalThis as typeof globalThis & { chrome: typeof chrome }).chrome = {
 		runtime: {
 			sendMessage,
 			onMessage: {
 				addListener: (listener: MessageListener) => {
-					listeners.add(listener)
+					listeners.add(listener);
 				},
 				removeListener: (listener: MessageListener) => {
-					listeners.delete(listener)
+					listeners.delete(listener);
 				}
 			},
 			getURL: (path: string) => `chrome-extension://test-id/${path}`
 		}
-	} as typeof chrome
+	} as typeof chrome;
 }

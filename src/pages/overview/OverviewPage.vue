@@ -9,9 +9,7 @@
 	const authors = ref<AuthorReview[]>([]);
 	const loading = ref(true);
 
-	const sortedAuthors = computed(() =>
-		[...authors.value].sort((a, b) => b.lastUpdated - a.lastUpdated)
-	);
+	const sortedAuthors = computed(() => [...authors.value].sort((a, b) => b.lastUpdated - a.lastUpdated));
 
 	onMounted(async () => {
 		authors.value = await swClient.listAuthors();

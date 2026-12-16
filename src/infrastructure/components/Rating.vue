@@ -22,9 +22,7 @@
 	const rating = computed({
 		get: () => props.modelValue ?? 0,
 		set: (value: number) => {
-			const valueNext = props.readonly
-				? value
-				: Math.min(5, Math.max(0.1, Math.round(value * 10) / 10));
+			const valueNext = props.readonly ? value : Math.min(5, Math.max(0.1, Math.round(value * 10) / 10));
 			emit('update:modelValue', valueNext);
 		}
 	});

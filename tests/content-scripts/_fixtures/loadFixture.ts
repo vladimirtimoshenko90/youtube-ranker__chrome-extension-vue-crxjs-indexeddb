@@ -1,16 +1,16 @@
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export type Surface = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel'
+export type Surface = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
 
 /** Default scenario stem shared across surfaces (`<stem>.html`). */
-export const DEFAULT_SCENARIO = 'happy-path'
+export const DEFAULT_SCENARIO = 'happy-path';
 
-const FIXTURES_DIR = dirname(fileURLToPath(import.meta.url))
+const FIXTURES_DIR = dirname(fileURLToPath(import.meta.url));
 
 /** Neutral watch id used by watch-main / watch-sidebar location defaults. */
-const DEFAULT_WATCH_VIDEO_ID = '--7Nufi5d9s'
+const DEFAULT_WATCH_VIDEO_ID = '--7Nufi5d9s';
 
 /**
  * Location defaults live in the loader — fixture trees do not store URL files.
@@ -22,7 +22,7 @@ export const SURFACE_URLS: Record<Surface, string> = {
 	'watch-main': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	'watch-sidebar': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	channel: 'https://www.youtube.com/@animalplanet'
-}
+};
 
 /** Distinctive marker each happy-path fixture must expose after load. */
 export const SURFACE_MARKERS: Record<Surface, string> = {
@@ -31,20 +31,20 @@ export const SURFACE_MARKERS: Record<Surface, string> = {
 	'watch-main': '#primary-inner #title h1',
 	'watch-sidebar': 'yt-lockup-view-model yt-thumbnail-view-model',
 	channel: 'yt-lockup-view-model a.ytLockupViewModelContentImage'
-}
+};
 
 export function fixturePath(surface: Surface, scenario = DEFAULT_SCENARIO): string {
-	return join(FIXTURES_DIR, surface, `${scenario}.html`)
+	return join(FIXTURES_DIR, surface, `${scenario}.html`);
 }
 
 export type LoadFixtureOptions = {
-	url?: string
-}
+	url?: string;
+};
 
 /** Fixtures may be full HTML documents for browser preview; tests only need `<body>` contents. */
 function bodyHtmlFromFixture(raw: string): string {
-	const match = raw.match(/<body[^>]*>([\s\S]*)<\/body>/i)
-	return match ? match[1] : raw
+	const match = raw.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+	return match ? match[1] : raw;
 }
 
 /**
@@ -52,11 +52,7 @@ function bodyHtmlFromFixture(raw: string): string {
  * Fixtures are DOM only (author identity via `/@…` links; no ytInitialData author blobs).
  * Human preview: each HTML links `_fixtures/human-preview.css` (ignored by this loader).
  */
-export function loadFixture(
-	surface: Surface,
-	scenario = DEFAULT_SCENARIO,
-	options: LoadFixtureOptions = {}
-): void {
-	window.location.href = options.url ?? SURFACE_URLS[surface]
-	document.body.innerHTML = bodyHtmlFromFixture(readFileSync(fixturePath(surface, scenario), 'utf8'))
+export function loadFixture(surface: Surface, scenario = DEFAULT_SCENARIO, options: LoadFixtureOptions = {}): void {
+	window.location.href = options.url ?? SURFACE_URLS[surface];
+	document.body.innerHTML = bodyHtmlFromFixture(readFileSync(fixturePath(surface, scenario), 'utf8'));
 }

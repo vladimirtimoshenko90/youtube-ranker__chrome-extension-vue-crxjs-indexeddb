@@ -32,12 +32,7 @@
 
 		<AuthorNotFound v-else-if="!author" :alias="alias" />
 
-		<AuthorCard
-			v-else
-			:author="author"
-			:always-expanded="true"
-			@author-updated="onAuthorUpdated"
-		/>
+		<AuthorCard v-else :author="author" :always-expanded="true" @author-updated="onAuthorUpdated" />
 	</div>
 </template>
 

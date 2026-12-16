@@ -9,8 +9,7 @@ import { urlUtils } from '@/infrastructure/utils/urlUtils';
  */
 function scrapeAuthors(el_primaryInner: Element): ScrapedAuthorData[] {
 	const el_owner =
-		el_primaryInner.querySelector('ytd-video-owner-renderer') ??
-		el_primaryInner.querySelector('#owner');
+		el_primaryInner.querySelector('ytd-video-owner-renderer') ?? el_primaryInner.querySelector('#owner');
 	if (!el_owner) return [];
 
 	const el_channelName = el_owner.querySelector('ytd-channel-name');

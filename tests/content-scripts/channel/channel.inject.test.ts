@@ -1,20 +1,20 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { injectChannelVideos } from '@/content-scripts/surfaces/channel/inject.channel'
-import { loadFixture } from '../_fixtures/loadFixture'
-import { installChromeStub } from '../_stubs/chrome.stub'
+import { beforeEach, describe, expect, it } from 'vitest';
+import { injectChannelVideos } from '@/content-scripts/surfaces/channel/inject.channel';
+import { loadFixture } from '../_fixtures/loadFixture';
+import { installChromeStub } from '../_stubs/chrome.stub';
 
 describe('channel inject', () => {
 	beforeEach(() => {
-		installChromeStub()
-	})
+		installChromeStub();
+	});
 
 	it('mounts .rating-root under channel inject target', () => {
-		loadFixture('channel')
-		const target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage')
-		expect(target).not.toBeNull()
+		loadFixture('channel');
+		const target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
+		expect(target).not.toBeNull();
 
-		injectChannelVideos()
+		injectChannelVideos();
 
-		expect(target!.querySelector('.rating-root')).not.toBeNull()
-	})
-})
+		expect(target!.querySelector('.rating-root')).not.toBeNull();
+	});
+});

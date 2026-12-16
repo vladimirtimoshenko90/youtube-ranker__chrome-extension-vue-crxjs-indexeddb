@@ -2,25 +2,10 @@ import type { AuthorReview } from './entities/AuthorReview';
 import type { VideoReview } from './entities/VideoReview';
 import { dbManager } from './db/dbManager';
 
-/** Author alias + name for rate/skip protective upserts. */
-export interface AuthorReviewInput {
-	alias: string;
-	name: string;
-}
-
-/** Video fields for rate/skip (authorAliases applied from authors[]). */
-export interface VideoReviewInput {
-	id: string;
-	title: string;
-	rating: number | null;
-	skipped: boolean;
-	comment: string;
-}
-
-/** Side effects from deleteAuthor that callers may need to broadcast. */
-export interface DeleteAuthorResult {
-	removedVideoIds: string[];
-}
+/** Write/result shapes for rate, skip, and deleteAuthor. */
+export type AuthorReviewInput = Pick<AuthorReview, 'alias' | 'name'>;
+export type VideoReviewInput = Pick<VideoReview, 'id' | 'title' | 'rating' | 'skipped' | 'comment'>;
+export interface DeleteAuthorResult { removedVideoIds: string[]; }
 
 /**
  * Provides storage operations for AuthorReview + VideoReview records in IndexedDB

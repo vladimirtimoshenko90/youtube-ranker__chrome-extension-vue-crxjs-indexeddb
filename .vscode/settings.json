@@ -12,12 +12,7 @@
     "openspec": true
   },
 
-  "prettier.printWidth": 120,
-  "prettier.jsxSingleQuote": true,
-  "prettier.tabWidth": 4,
-  "prettier.trailingComma": "none",
-  "prettier.singleQuote": true,
-  "prettier.vueIndentScriptAndStyle": true,
+  "prettier.prettierPath": "./node_modules/prettier",
 
   "[jsonc]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
@@ -30,6 +25,9 @@
     "editor.insertSpaces": true
   },
   "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[vue]": {

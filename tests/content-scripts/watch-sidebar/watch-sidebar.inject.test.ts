@@ -8,13 +8,20 @@ describe('watch-sidebar inject', () => {
 		installChromeStub();
 	});
 
-	it('mounts .rating-root under watch-sidebar inject target', () => {
+	it('mounts video-only rating UI under watch-sidebar inject target', () => {
+		// arrange
 		loadFixture('watch-sidebar');
-		const target = document.querySelector('yt-lockup-view-model yt-thumbnail-view-model');
-		expect(target).not.toBeNull();
+		const el_target = document.querySelector('yt-lockup-view-model yt-thumbnail-view-model');
+		expect(el_target).not.toBeNull();
 
+		// act
 		injectWatchSidebar();
 
-		expect(target!.querySelector('.rating-root')).not.toBeNull();
+		// assert
+		const el_root = el_target!.querySelector('.rating-root');
+		expect(el_root).not.toBeNull();
+		expect(el_root!.querySelector('.video-metrics')).not.toBeNull();
+		expect(el_root!.querySelector('.rate-prompt')).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).toBeNull();
 	});
 });

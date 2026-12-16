@@ -63,10 +63,10 @@ On the watch main surface, when the page exposes multiple co-authors for the cur
 - **AND** saving a rating associates the video with each scraped co-author alias in `authorAliases`
 
 ### Requirement: Inject expects scrapable authors (current default)
-When scraping for rating inject, a detectable author alias from an explicit DOM `/@…` link is the normal success path. If none can be scraped, the widget MUST NOT mount. Author identity MUST NOT use channel ids (`UC…`), channel-page meta channel id, `/channel/UC…` paths, or script `ytInitialData`. Author-less inject MAY be allowed in a later change without inventing aliases.
+On home, search, watch-main, and channel, a DOM `/@…` author alias is required to mount the rating widget; otherwise it MUST NOT mount. Author identity MUST NOT use UC… ids, channel-page meta, `/channel/UC…`, or `ytInitialData`. Watch-sidebar author-less mount is specified separately. Storage MUST still reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
-- **WHEN** a home, search, watch-sidebar, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
+- **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
 - **THEN** the readonly rating widget may mount for that card
 
 #### Scenario: Alias from /@ handle when DOM lacks channel href
@@ -86,8 +86,24 @@ When scraping for rating inject, a detectable author alias from an explicit DOM 
 - **THEN** the readonly rating widget may mount for that card using that alias
 
 #### Scenario: No scrapable author skips inject for now
-- **WHEN** a card or watch scrape yields a video id/title but no author `/@…` alias
+- **WHEN** a home, search, watch-main, or channel scrape yields a video id/title but no author `/@…` alias
 - **THEN** the rating widget is not mounted for that item under the current rule
+
+#### Scenario: Author-less save remains rejected
+- **WHEN** a rate or skip save is attempted with an empty authors list
+- **THEN** storage rejects the save
+
+### Requirement: Watch-sidebar injects without authors
+Watch-sidebar scrape MUST return video id and title with an empty authors list and MUST NOT extract author identity. When that scrape succeeds, the readonly watch-sidebar rating widget MUST mount. Watch-sidebar remains display-only; author-less saves stay forbidden.
+
+#### Scenario: Sidebar scrape ignores author chrome
+- **WHEN** watch-sidebar scrape runs on a related lockup that has video id/title and a channel display name without a `/@…` author link
+- **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
+
+#### Scenario: Sidebar mounts readonly video widget with empty authors
+- **WHEN** the watch-sidebar handler runs after a successful scrape with an empty authors list
+- **THEN** the readonly rating widget mounts for that card
+- **AND** author-average rating rows are not shown for that mount
 
 ### Requirement: Author average uses linked videos only
 An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric ratings of VideoReviews that list that author’s alias in `authorAliases`, and MUST update when any such VideoReview’s rating is saved, changed, or removed. Average refresh MUST run after the protective AuthorReview upsert for that save.
@@ -118,7 +134,7 @@ An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric rati
 - **AND** AuthorReview B’s `averageRating` and `videoCount` no longer include V (or B is deleted if V was B’s last linked video)
 
 ### Requirement: Display all co-author averages on rating UI
-When a VideoReview lists one or more author aliases, the rating widget MUST show each listed AuthorReview’s `averageRating` in addition to the video’s own rating display/controls as applicable for that surface.
+When the rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. When given no authors, it MUST show video rating UI and MUST NOT render author-average rows.
 
 #### Scenario: Collab card shows every author average
 - **WHEN** a video with authors A and B is shown on an inject or watch surface and both authors have stored averages
@@ -127,6 +143,11 @@ When a VideoReview lists one or more author aliases, the rating widget MUST show
 #### Scenario: Single-author card shows one average
 - **WHEN** a video with exactly one author is shown and that author has a stored average
 - **THEN** the UI displays that one author average
+
+#### Scenario: Empty authors omit author-average UI
+- **WHEN** the rating widget is mounted with an empty authors list
+- **THEN** video rating UI is shown
+- **AND** no author-average rating row is rendered
 
 ### Requirement: Overview shows author averageRating
 The overview author list MUST show each AuthorReview’s stored `averageRating` when present.

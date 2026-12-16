@@ -1,4 +1,4 @@
-import type { AuthorInput, AuthorReview, VideoReview, VideoReviewInput } from './storage';
+import type { AuthorReviewInput, AuthorReview, VideoReview, VideoReviewInput } from './storage';
 import { OTHER_MESSAGE_ACTIONS } from '@/service-worker/other-messages/registerOtherMessageHandlers';
 import { STORAGE_MESSAGE_ACTIONS } from '@/service-worker/storage-messages/registerStorageMessageHandlers';
 
@@ -44,7 +44,7 @@ export const serviceWorkerClient = {
 		});
 	},
 
-	rateVideo(video: VideoReviewInput, authors: AuthorInput[]): Promise<void> {
+	rateVideo(video: VideoReviewInput, authors: AuthorReviewInput[]): Promise<void> {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.RATE_VIDEO,
 			params: { video, authors }

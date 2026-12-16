@@ -5,7 +5,7 @@
  * Intentionally exports nothing: inject surfaces use DOM `/@…` only. Do not re-export
  * these helpers until a future change deliberately needs ytInitialData again.
  */
-import type { AuthorInput } from '@/infrastructure/storage';
+import type { ScrapedAuthorData } from './ScrapedVideoData';
 import { aliasFromPath, aliasFromText } from './scrape.util';
 
 /** Parse `var ytInitialData = {…}` from a script tag’s text. */
@@ -72,7 +72,7 @@ function browseEndpoint(
 }
 
 /** Authors from a videoOwnerRenderer-shaped object (collab dialog list or single owner). */
-function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
+function authorsFromOwnerRenderer(owner: unknown): ScrapedAuthorData[] {
 	if (!owner || typeof owner !== 'object') return [];
 	const data = owner as Record<string, any>;
 
@@ -81,7 +81,7 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 			?.customContent?.listViewModel?.listItems;
 
 	if (Array.isArray(listItems)) {
-		const authors: AuthorInput[] = [];
+		const authors: ScrapedAuthorData[] = [];
 		const seen = new Set<string>();
 		for (const item of listItems) {
 			const title = item?.listItemViewModel?.title;
@@ -105,7 +105,7 @@ function authorsFromOwnerRenderer(owner: unknown): AuthorInput[] {
 }
 
 /** Owner / collab authors from a watch-shaped `ytInitialData` object for the current `v=`. */
-function watchAuthorsFromYtInitialData(videoId: string, data: unknown): AuthorInput[] {
+function watchAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAuthorData[] {
 	if (!data || typeof data !== 'object') return [];
 
 	const record = data as Record<string, any>;
@@ -144,7 +144,7 @@ function findLockupByContentId(node: unknown, videoId: string): Record<string, a
 }
 
 /** Authors from a home/search-style lockupViewModel (metadata canonicalBaseUrl). */
-function authorsFromLockup(lockup: Record<string, any>): AuthorInput[] {
+function authorsFromLockup(lockup: Record<string, any>): ScrapedAuthorData[] {
 	const meta = lockup.metadata?.lockupMetadataViewModel;
 	if (!meta) return [];
 
@@ -164,7 +164,7 @@ function authorsFromLockup(lockup: Record<string, any>): AuthorInput[] {
 }
 
 /** Author(s) for a home card from browse-shaped `ytInitialData` lockup matching `videoId`. */
-function homeAuthorsFromYtInitialData(videoId: string, data: unknown): AuthorInput[] {
+function homeAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAuthorData[] {
 	if (!data || typeof data !== 'object') return [];
 	const lockup = findLockupByContentId(data, videoId);
 	if (!lockup) return [];

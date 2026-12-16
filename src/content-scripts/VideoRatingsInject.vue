@@ -3,12 +3,13 @@
 	import VideoRatings from '@/infrastructure/components/VideoRatings.vue';
 	import { useServiceWorkerEvent } from '@/infrastructure/useServiceWorkerEvent';
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
-	import type { AuthorInput, AuthorReview, VideoReview } from '@/infrastructure/storage';
+	import type { AuthorReview, VideoReview } from '@/infrastructure/storage';
 	import {
 		SERVICE_WORKER_NOTIFICATION_TYPES,
 		type AuthorReviewChangedPayload,
 		type VideoReviewChangedPayload
 	} from '@/infrastructure/sw-notifications';
+	import type { ScrapedAuthorData } from './shared/ScrapedVideoData';
 	import { ref, onMounted } from 'vue';
 
 	export type RatingsInjectContext = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
@@ -18,7 +19,7 @@
 		readOnly: boolean;
 		videoId: string;
 		videoTitle: string;
-		authors: AuthorInput[];
+		authors: ScrapedAuthorData[];
 	}>();
 
 	const video = ref<VideoReview | null>(null);
@@ -37,7 +38,7 @@
 	const handleUpdateRating = async (updatedRating: RatingData) => {
 		await swClient.rateVideo(
 			{ ...updatedRating, id: props.videoId, title: props.videoTitle },
-			props.authors
+			props.authors.map(({ alias, name }) => ({ alias, name }))
 		);
 		void loadVideo();
 		void loadAuthors();

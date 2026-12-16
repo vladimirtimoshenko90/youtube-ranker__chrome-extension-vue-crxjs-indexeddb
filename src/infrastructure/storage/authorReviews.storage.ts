@@ -2,8 +2,8 @@ import type { AuthorReview } from './entities/AuthorReview';
 import type { VideoReview } from './entities/VideoReview';
 import { dbManager } from './db/dbManager';
 
-/** Scraped author payload passed into rate/skip upserts. */
-export interface AuthorInput {
+/** Author alias + name for rate/skip protective upserts. */
+export interface AuthorReviewInput {
 	alias: string;
 	name: string;
 }
@@ -90,7 +90,7 @@ export class AuthorReviewsStorage {
 	 * then recompute each author's averageRating and videoCount.
 	 * Authors no longer listed on the video are refreshed, or deleted when orphaned.
 	 */
-	async upsertVideoReview(video: VideoReviewInput, authors: AuthorInput[]): Promise<void> {
+	async upsertVideoReview(video: VideoReviewInput, authors: AuthorReviewInput[]): Promise<void> {
 		if (!authors.length) {
 			throw new Error('upsertVideoReview requires at least one author');
 		}
@@ -208,7 +208,7 @@ export class AuthorReviewsStorage {
 
 	private async protectiveUpsertAuthor(
 		authorStore: IDBObjectStore,
-		author: AuthorInput
+		author: AuthorReviewInput
 	): Promise<void> {
 		const existing = await this.requestToPromise<AuthorReview | undefined>(authorStore.get(author.alias));
 

@@ -1,4 +1,4 @@
-import type { AuthorInput } from '@/infrastructure/storage';
+import type { ScrapedAuthorData } from './ScrapedVideoData';
 
 export function aliasFromPath(path: string | null | undefined): string | null {
 	if (!path) return null;
@@ -26,7 +26,7 @@ export function videoInfoFromLink(
  * Author from explicit DOM: display name + `/@…` href.
  * `/channel/UC…` links are ignored for identity.
  */
-export function authorFromDom(el: Element | null | undefined): AuthorInput | null {
+export function authorFromDom(el: Element | null | undefined): ScrapedAuthorData | null {
 	if (!el) return null;
 
 	const el_link =

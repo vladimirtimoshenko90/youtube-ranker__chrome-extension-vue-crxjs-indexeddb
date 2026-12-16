@@ -1,14 +1,13 @@
 import { authorFromDom } from '../../shared/scrape.util';
 
-import type { AuthorInput } from '@/infrastructure/storage';
-import type { ScrapedVideoData } from '../../shared/ScrapedVideoData';
+import type { ScrapedAuthorData, ScrapedVideoData } from '../../shared/ScrapedVideoData';
 import { urlUtils } from '@/infrastructure/utils/urlUtils';
 
 /**
  * Authors from watch owner chrome only: visible channel-name `/@…`, else every
  * distinct `/@…` under the owner renderer (collab). No ytInitialData / UC.
  */
-function scrapeAuthors(el_primaryInner: Element): AuthorInput[] {
+function scrapeAuthors(el_primaryInner: Element): ScrapedAuthorData[] {
 	const el_owner =
 		el_primaryInner.querySelector('ytd-video-owner-renderer') ??
 		el_primaryInner.querySelector('#owner');
@@ -21,7 +20,7 @@ function scrapeAuthors(el_primaryInner: Element): AuthorInput[] {
 	}
 
 	const seen = new Set<string>();
-	const authors: AuthorInput[] = [];
+	const authors: ScrapedAuthorData[] = [];
 	for (const el_link of el_owner.querySelectorAll('a[href*="/@"]')) {
 		const authorInfo = authorFromDom(el_link);
 		if (!authorInfo || seen.has(authorInfo.alias)) continue;

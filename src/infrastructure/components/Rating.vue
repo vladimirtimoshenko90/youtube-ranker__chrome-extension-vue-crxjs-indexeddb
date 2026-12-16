@@ -24,7 +24,7 @@
 		set: (value: number) => {
 			const valueNext = props.readonly
 				? value
-				: Math.min(5, Math.max(1, Math.round(value * 10) / 10));
+				: Math.min(5, Math.max(0.1, Math.round(value * 10) / 10));
 			emit('update:modelValue', valueNext);
 		}
 	});

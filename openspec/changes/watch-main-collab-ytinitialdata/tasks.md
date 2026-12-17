@@ -23,10 +23,10 @@ After Commit 1, multi-author watch-main tests are expected **red** until Commit 
 
 ## 3. Inject + suite green
 
-- [ ] 3.1 Embed minimal watch-shaped `ytInitialData` in the multi-author fixture (`currentVideoEndpoint` + owner dialog `listItems` for `NationalGeographic` and `NatGeoAnimals`); verify `scrapeWatchMain()` after `loadFixture('watch-main', 'multi-author')` returns ≥2 distinct aliases including those two
-- [ ] 3.2 Keep / adjust watch-main multi-author scrape test for ≥2 aliases from the honest fixture (no invented owner `/@` links); verify scrape test passes
-- [ ] 3.3 Keep / adjust watch-main multi-author inject test so `.rating-root` mounts under `#player-container ytd-player` after scrape succeeds; verify inject test passes
-- [ ] 3.4 Run full `npm test` and verify the suite is green (happy-path, multi-author, other surfaces unchanged)
+- [x] 3.1 Embed minimal watch-shaped `ytInitialData` in the multi-author fixture (`currentVideoEndpoint` + owner dialog `listItems` for `NationalGeographic` and `NatGeoAnimals`); verify `scrapeWatchMain()` after `loadFixture('watch-main', 'multi-author')` returns ≥2 distinct aliases including those two
+- [x] 3.2 Keep / adjust watch-main multi-author scrape test for ≥2 aliases from the honest fixture (no invented owner `/@` links); verify scrape test passes
+- [x] 3.3 Keep / adjust watch-main multi-author inject test so `.rating-root` mounts under `#player-container ytd-player` after scrape succeeds; verify inject test passes
+- [x] 3.4 Run full `npm test` and verify the suite is green (happy-path, multi-author, other surfaces unchanged)
 
 ## Workflow follow-up
 

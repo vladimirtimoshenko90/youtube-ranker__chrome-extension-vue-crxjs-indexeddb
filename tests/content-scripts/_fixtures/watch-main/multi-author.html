@@ -9,9 +9,13 @@
 		<!--
 			Live collab owner chrome: classic ytd-channel-name hidden/empty; combined
 			label is a non-href role="button" (no owner a[href*="/@"]). Co-author aliases
-			may be supplied via watch-shaped ytInitialData (added in a later commit);
-			happy-path stays DOM-only.
+			come from watch-shaped ytInitialData below (videoId must match loader v=).
+			Happy-path stays DOM-only.
 		-->
+		<!-- prettier-ignore -->
+		<script>
+			var ytInitialData = {"currentVideoEndpoint":{"watchEndpoint":{"videoId":"--7Nufi5d9s"}},"contents":{"twoColumnWatchNextResults":{"results":{"results":{"contents":[{"videoSecondaryInfoRenderer":{"owner":{"videoOwnerRenderer":{"navigationEndpoint":{"showDialogCommand":{"panelLoadingStrategy":{"inlineContent":{"dialogViewModel":{"customContent":{"listViewModel":{"listItems":[{"listItemViewModel":{"title":{"content":"National Geographic","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCpVm7bg6pXKo1Pr6k5kxG9A","canonicalBaseUrl":"/channel/UCpVm7bg6pXKo1Pr6k5kxG9A"}}}}]},"subtitle":{"content":"@NationalGeographic"}}},{"listItemViewModel":{"title":{"content":"Nat Geo Animals","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCdYmjBZTIRTNbmN84POd1bA","canonicalBaseUrl":"/channel/UCdYmjBZTIRTNbmN84POd1bA"}}}}]},"subtitle":{"content":"@NatGeoAnimals"}}}]}}}}}}}}}}}]}}}}};
+		</script>
 		<ytd-app>
 			<div id="content" class="style-scope ytd-app">
 				<div id="masthead-container" class="style-scope ytd-app">

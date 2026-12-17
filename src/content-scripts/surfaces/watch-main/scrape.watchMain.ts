@@ -38,20 +38,10 @@ function scrapeAuthors(el_primaryInner: Element, videoId: string): ScrapedAuthor
 	}
 
 	const el_channelName = el_owner.querySelector('ytd-channel-name');
-	if (el_channelName) {
-		const authorInfo = authorFromDom(el_channelName.querySelector('a') ?? el_channelName);
-		if (authorInfo) return [authorInfo];
-	}
+	if (!el_channelName) return [];
 
-	const seen = new Set<string>();
-	const authors: ScrapedAuthorData[] = [];
-	for (const el_link of el_owner.querySelectorAll('a[href*="/@"]')) {
-		const authorInfo = authorFromDom(el_link);
-		if (!authorInfo || seen.has(authorInfo.alias)) continue;
-		seen.add(authorInfo.alias);
-		authors.push(authorInfo);
-	}
-	return authors;
+	const authorInfo = authorFromDom(el_channelName.querySelector('a') ?? el_channelName);
+	return authorInfo ? [authorInfo] : [];
 }
 
 /** Watch-page scrape. Caller must already know the URL is `/watch`. */

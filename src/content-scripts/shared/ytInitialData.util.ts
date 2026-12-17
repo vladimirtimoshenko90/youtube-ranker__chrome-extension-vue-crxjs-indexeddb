@@ -2,14 +2,14 @@
  * Helpers for a parsed `ytInitialData` object (watch-main owner / home lockup authors).
  * Does not touch the page DOM — callers supply the object (or script text for parse).
  *
- * Intentionally exports nothing: inject surfaces use DOM `/@…` only. Do not re-export
- * these helpers until a future change deliberately needs ytInitialData again.
+ * Watch-main may use `parseYtInitialDataScript` + `watchAuthorsFromYtInitialData` for
+ * collab-shaped owner chrome. Do not re-export `homeAuthorsFromYtInitialData` for inject surfaces.
  */
 import type { ScrapedAuthorData } from './ScrapedVideoData';
 import { aliasFromPath, aliasFromText } from './scrape.util';
 
 /** Parse `var ytInitialData = {…}` from a script tag’s text. */
-function parseYtInitialDataScript(scriptText: string): unknown | null {
+export function parseYtInitialDataScript(scriptText: string): unknown | null {
 	const marker = 'ytInitialData = ';
 	const start = scriptText.indexOf(marker);
 	if (start === -1) return null;
@@ -99,8 +99,13 @@ function authorsFromOwnerRenderer(owner: unknown): ScrapedAuthorData[] {
 	return [{ alias, name }];
 }
 
+function ownerRendererFromContentsItem(item: unknown): unknown {
+	if (!item || typeof item !== 'object') return null;
+	return (item as Record<string, any>).videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer ?? null;
+}
+
 /** Owner / collab authors from a watch-shaped `ytInitialData` object for the current `v=`. */
-function watchAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAuthorData[] {
+export function watchAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAuthorData[] {
 	if (!data || typeof data !== 'object') return [];
 
 	const record = data as Record<string, any>;
@@ -108,11 +113,12 @@ function watchAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedA
 	if (dataVideoId && dataVideoId !== videoId) return [];
 
 	const contents = record.contents?.twoColumnWatchNextResults?.results?.results?.contents ?? [];
+	let best: ScrapedAuthorData[] = [];
 	for (const item of contents) {
-		const authors = authorsFromOwnerRenderer(item?.videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer);
-		if (authors.length) return authors;
+		const authors = authorsFromOwnerRenderer(ownerRendererFromContentsItem(item));
+		if (authors.length > best.length) best = authors;
 	}
-	return [];
+	return best;
 }
 
 /** Find lockupViewModel with matching contentId. */
@@ -164,5 +170,5 @@ function homeAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAu
 	return authorsFromLockup(lockup);
 }
 
-/** Satisfy noUnusedLocals while keeping a zero public API. */
-void ([parseYtInitialDataScript, watchAuthorsFromYtInitialData, homeAuthorsFromYtInitialData] as const);
+/** Keep private; do not export for inject surfaces. */
+void homeAuthorsFromYtInitialData;

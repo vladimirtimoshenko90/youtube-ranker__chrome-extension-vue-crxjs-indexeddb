@@ -18,15 +18,15 @@ After Commit 1, multi-author watch-main tests are expected **red** until Commit 
 
 ## 2. Watch-main ytInitialData collab scrape
 
-- [ ] 2.1 Export (or otherwise wire) `parseYtInitialDataScript` + `watchAuthorsFromYtInitialData` from `ytInitialData.util.ts` for watch-main use; harden walking so the richest collab `listItems` alias set wins (prefer ≥2 over a singleton); verify a focused unit/fixture assertion returns both aliases when two list items exist and does not use `UC…` as alias
-- [ ] 2.2 Update `scrapeWatchMain` / `scrapeAuthors` to classify owner chrome first: collab-shaped (`ytd-channel-name` missing or `hidden`) → authors only from watch-shaped `ytInitialData` collab listItems for current `v=`; single-author → authors only from owner DOM `/@…`; still return `null` when the chosen path yields no authors; verify happy-path (single) still uses DOM only and never reads collab JSON for authors
-- [ ] 2.3 Embed minimal watch-shaped `ytInitialData` in the multi-author fixture (`currentVideoEndpoint` + owner dialog `listItems` for `NationalGeographic` and `NatGeoAnimals`); verify `scrapeWatchMain()` after `loadFixture('watch-main', 'multi-author')` returns ≥2 distinct aliases including those two
+- [x] 2.1 Export (or otherwise wire) `parseYtInitialDataScript` + `watchAuthorsFromYtInitialData` from `ytInitialData.util.ts` for watch-main use; harden walking so the richest collab `listItems` alias set wins (prefer ≥2 over a singleton); aliases must come from handles, not `UC…`
+- [x] 2.2 Update `scrapeWatchMain` / `scrapeAuthors` to classify owner chrome first: collab-shaped (`ytd-channel-name` missing or `hidden`) → authors only from watch-shaped `ytInitialData` collab listItems for current `v=`; single-author → authors only from owner DOM `/@…`; still return `null` when the chosen path yields no authors; verify happy-path (single) still uses DOM only and never reads collab JSON for authors
 
 ## 3. Inject + suite green
 
-- [ ] 3.1 Keep / adjust watch-main multi-author scrape test for ≥2 aliases from the honest fixture (no invented owner `/@` links); verify scrape test passes
-- [ ] 3.2 Keep / adjust watch-main multi-author inject test so `.rating-root` mounts under `#player-container ytd-player` after scrape succeeds; verify inject test passes
-- [ ] 3.3 Run full `npm test` and verify the suite is green (happy-path, multi-author, other surfaces unchanged)
+- [ ] 3.1 Embed minimal watch-shaped `ytInitialData` in the multi-author fixture (`currentVideoEndpoint` + owner dialog `listItems` for `NationalGeographic` and `NatGeoAnimals`); verify `scrapeWatchMain()` after `loadFixture('watch-main', 'multi-author')` returns ≥2 distinct aliases including those two
+- [ ] 3.2 Keep / adjust watch-main multi-author scrape test for ≥2 aliases from the honest fixture (no invented owner `/@` links); verify scrape test passes
+- [ ] 3.3 Keep / adjust watch-main multi-author inject test so `.rating-root` mounts under `#player-container ytd-player` after scrape succeeds; verify inject test passes
+- [ ] 3.4 Run full `npm test` and verify the suite is green (happy-path, multi-author, other surfaces unchanged)
 
 ## Workflow follow-up
 

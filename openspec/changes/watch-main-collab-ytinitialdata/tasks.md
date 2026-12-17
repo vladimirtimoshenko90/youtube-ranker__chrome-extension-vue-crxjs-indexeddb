@@ -12,9 +12,9 @@ After Commit 1, multi-author watch-main tests are expected **red** until Commit 
 
 ## 1. Honest collab fixture (expect red)
 
-- [ ] 1.1 Rewrite `tests/content-scripts/_fixtures/watch-main/multi-author.html` so owner chrome matches live collab: hidden/empty `ytd-channel-name`, attributed owner label as non-href `role="button"`, no `a[href*="/@"]` under owner/renderer, title + `#player-container ytd-player` kept; verify `document.querySelector('#owner a[href*="/@"], ytd-video-owner-renderer a[href*="/@"]')` is null after `loadFixture('watch-main', 'multi-author')`
-- [ ] 1.2 Update fixture header comment and `loadFixture.ts` docs so multi-author is allowed to carry watch-shaped `ytInitialData` for authors (happy-path stays DOM-only); verify comments no longer claim all fixtures are DOM-only for authors
-- [ ] 1.3 Run watch-main scrape + inject suites and confirm the multi-author cases **fail** (scrape null / no `.rating-root`) while happy-path still passes
+- [x] 1.1 Rewrite `tests/content-scripts/_fixtures/watch-main/multi-author.html` so owner chrome matches live collab: hidden/empty `ytd-channel-name`, attributed owner label as non-href `role="button"`, no `a[href*="/@"]` under owner/renderer, title + `#player-container ytd-player` kept; verify `document.querySelector('#owner a[href*="/@"], ytd-video-owner-renderer a[href*="/@"]')` is null after `loadFixture('watch-main', 'multi-author')`
+- [x] 1.2 Update fixture header comment and `loadFixture.ts` docs so multi-author is allowed to carry watch-shaped `ytInitialData` for authors (happy-path stays DOM-only); verify comments no longer claim all fixtures are DOM-only for authors
+- [x] 1.3 Run watch-main scrape + inject suites and confirm the multi-author cases **fail** (scrape null / no `.rating-root`) while happy-path still passes
 
 ## 2. Watch-main ytInitialData collab scrape
 

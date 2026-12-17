@@ -6,7 +6,12 @@
 		<link rel="stylesheet" href="../human-preview.css" />
 	</head>
 	<body>
-		<!-- Collab: classic ytd-channel-name hidden; co-authors as DOM /@… links under owner (no ytInitialData). -->
+		<!--
+			Live collab owner chrome: classic ytd-channel-name hidden/empty; combined
+			label is a non-href role="button" (no owner a[href*="/@"]). Co-author aliases
+			may be supplied via watch-shaped ytInitialData (added in a later commit);
+			happy-path stays DOM-only.
+		-->
 		<ytd-app>
 			<div id="content" class="style-scope ytd-app">
 				<div id="masthead-container" class="style-scope ytd-app">
@@ -71,16 +76,11 @@
 																	id="attributed-channel-name"
 																	class="style-scope ytd-video-owner-renderer"
 																>
-																	<a
-																		class="yt-simple-endpoint"
-																		href="https://www.youtube.com/@NationalGeographic"
-																		>National Geographic</a
-																	>
-																	<span> и </span>
-																	<a
-																		class="yt-simple-endpoint"
-																		href="https://www.youtube.com/@NatGeoAnimals"
-																		>Nat Geo Animals</a
+																	<span
+																		role="button"
+																		class="yt-core-attributed-string__link"
+																		tabindex="0"
+																		>National Geographic и Nat Geo Animals</span
 																	>
 																</yt-attributed-string>
 																<ytd-channel-name

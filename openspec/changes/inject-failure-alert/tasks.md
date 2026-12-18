@@ -12,7 +12,7 @@ Each `##` section is one sequential git commit: a semantically related slice. Ke
 
 ## 2. Inject-failure alert UI
 
-- [ ] 2.1 Add the compact bright-red top-right alert UI with hover tooltips mapped from typed reasons, plus `injectFailureAlert` / remove-unmount helpers using a marker class distinct from `.rating-root`; verify the module typechecks
+- [x] 2.1 Add the compact bright-red top-right alert UI with hover tooltips mapped from typed reasons, plus `injectFailureAlert` / remove-unmount helpers using a marker class distinct from `.rating-root`; verify the module typechecks
 
 ## 3. Wire surface inject handlers
 

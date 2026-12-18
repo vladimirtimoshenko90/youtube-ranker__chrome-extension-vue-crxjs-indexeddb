@@ -68,8 +68,20 @@ On the watch main surface, when the page is collab-shaped (classic `ytd-channel-
 - **THEN** the editable watch-main video rating widget is present
 - **AND** saving a rating associates the video with each scraped co-author alias in `authorAliases`
 
+### Requirement: Channel injects for multi-author videos
+On the channel surface, when a card is collab-shaped (multi-author chrome such as an avatar stack and no per-author DOM `/@…` author link), channel scrape MUST take co-author aliases from script `ytInitialData` lockup collab dialog list items for that card’s video id when present. Collab channel scrape MUST NOT take co-author aliases from inventing handles from display names or from UC… ids. Aliases MUST NOT be YouTube channel ids (`UC…`).
+
+#### Scenario: Collab channel scrape yields co-author aliases from ytInitialData
+- **WHEN** channel scrape runs on a collab-shaped channel card with no DOM `/@…` author link and script `ytInitialData` lists co-authors with handle aliases in that video’s lockup collab dialog
+- **THEN** the scrape result includes each of those co-author aliases (at least two distinct aliases)
+- **AND** those aliases are not channel ids (`UC…`)
+
+#### Scenario: Collab channel card mounts readonly widget with scraped co-authors
+- **WHEN** the channel handler runs after a successful collab scrape that returned at least one co-author alias
+- **THEN** the readonly channel rating widget mounts for that card
+
 ### Requirement: Inject expects scrapable authors (current default)
-On home, search, watch-main, and channel, at least one author alias is required to mount the rating widget; otherwise it MUST NOT mount. Home, search, and channel MUST take author identity only from explicit DOM `/@…` links and MUST NOT use UC… ids, channel-page meta, `/channel/UC…`, or `ytInitialData`. Watch-main MUST classify owner chrome as single- or multi-author, then take authors from owner DOM `/@…` only when single-author, or from watch-shaped `ytInitialData` collab dialog aliases only when multi-author. Watch-sidebar author-less mount is specified separately. Storage MUST still reject zero-author saves.
+Home, search, and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Home and search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Channel MUST classify single vs multi, then use DOM `/@…` (single) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
 - **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
@@ -87,12 +99,16 @@ On home, search, watch-main, and channel, at least one author alias is required 
 - **WHEN** home card DOM has a `/@…` author link (and optionally script `ytInitialData` has a lockup `browseId` for that card’s video id)
 - **THEN** scrape uses the DOM alias and MUST NOT take author identity from `ytInitialData`
 
+#### Scenario: Channel single-author ignores ytInitialData for author identity
+- **WHEN** channel card chrome is single-author shaped and exposes a DOM `/@…` author link (and optionally script `ytInitialData` also lists co-authors for that video id)
+- **THEN** scrape uses the DOM alias only and MUST NOT take author identity from `ytInitialData`
+
 #### Scenario: Channel tab under /channel/ path
 - **WHEN** the user is on a channel videos URL whose path is `/channel/UC…` (not only `/@…`) and a card scrape yields video id/title plus an author `/@…` alias from explicit DOM
 - **THEN** the readonly rating widget may mount for that card using that alias
 
 #### Scenario: No scrapable author skips inject for now
-- **WHEN** a home, search, or channel scrape yields a video id/title but no author `/@…` alias
+- **WHEN** a home or search scrape yields a video id/title but no author `/@…` alias
 - **THEN** the rating widget is not mounted for that item under the current rule
 
 #### Scenario: Watch-main skips inject when neither DOM nor ytInitialData yields authors
@@ -114,6 +130,19 @@ Watch-sidebar scrape MUST return video id and title with an empty authors list a
 - **WHEN** the watch-sidebar handler runs after a successful scrape with an empty authors list
 - **THEN** the readonly rating widget mounts for that card
 - **AND** author-average rating rows are not shown for that mount
+
+### Requirement: Channel mounts without authors when unresolved
+When channel scrape has a video id and non-empty title but neither the single-author DOM path nor the multi-author `ytInitialData` path yields aliases, scrape MUST succeed with an empty authors list. The channel handler MUST mount the readonly rating widget for that card and MUST NOT mount an inject-failure alert for missing authors. Channel remains display-only; author-less saves stay forbidden.
+
+#### Scenario: Channel scrape returns empty authors when JSON and DOM miss
+- **WHEN** channel scrape runs on a card with video id/title, collab-shaped or otherwise lacking a DOM `/@…` author link, and script `ytInitialData` has no usable collab dialog aliases for that video id
+- **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
+
+#### Scenario: Channel mounts readonly video widget with empty authors
+- **WHEN** the channel handler runs after a successful scrape with an empty authors list
+- **THEN** the readonly rating widget mounts for that card
+- **AND** author-average rating rows are not shown for that mount
+- **AND** no inject-failure alert is mounted for missing authors on that card
 
 ### Requirement: Author average uses linked videos only
 An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric ratings of VideoReviews that list that author’s alias in `authorAliases`, and MUST update when any such VideoReview’s rating is saved, changed, or removed. Average refresh MUST run after the protective AuthorReview upsert for that save.

@@ -1,3 +1,4 @@
+import { injectFailureAlert } from '../../injectFailureAlert';
 import { injectRatings } from '../../injectRatings';
 import { isScrapeFailure } from '../../shared/ScrapedVideoData';
 import { scrapeWatchSidebarCard } from './scrape.watchSidebar';
@@ -10,7 +11,10 @@ export function injectWatchSidebar() {
 		if (!el_injectInto) return;
 
 		const scrape = scrapeWatchSidebarCard(el_video);
-		if (isScrapeFailure(scrape)) return;
+		if (isScrapeFailure(scrape)) {
+			injectFailureAlert(el_injectInto, scrape.reason);
+			return;
+		}
 
 		injectRatings(el_injectInto, 'watch-sidebar', true, scrape);
 	});

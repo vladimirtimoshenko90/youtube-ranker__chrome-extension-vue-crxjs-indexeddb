@@ -16,4 +16,4 @@ Each `##` section is one sequential git commit: a semantically related slice. Ke
 
 ## 3. Wire surface inject handlers
 
-- [ ] 3.1 Update all five surface inject handlers: skip only on ratings `.rating-root`; on scrape failure mount/refresh the alert; on later/current success remove the alert then `injectRatings` (alert → ratings upgrade); verify `npm test` still passes without adding or rewriting tests for this feature
+- [x] 3.1 Update all five surface inject handlers: skip only on ratings `.rating-root`; on scrape failure mount/refresh the alert; on later/current success remove the alert then `injectRatings` (alert → ratings upgrade); verify `npm test` still passes without adding or rewriting tests for this feature

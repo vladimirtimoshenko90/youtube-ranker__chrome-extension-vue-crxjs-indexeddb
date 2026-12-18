@@ -1,3 +1,4 @@
+import { injectFailureAlert } from '../../injectFailureAlert';
 import { injectRatings } from '../../injectRatings';
 import { isScrapeFailure } from '../../shared/ScrapedVideoData';
 import { scrapeChannelCard } from './scrape.channel';
@@ -10,7 +11,10 @@ export function injectChannelVideos() {
 		if (!el_injectInto) return;
 
 		const scrape = scrapeChannelCard(el_video);
-		if (isScrapeFailure(scrape)) return;
+		if (isScrapeFailure(scrape)) {
+			injectFailureAlert(el_injectInto, scrape.reason);
+			return;
+		}
 
 		injectRatings(el_injectInto, 'channel', true, scrape);
 	});

@@ -1,4 +1,5 @@
 import VideoRatingsInject, { RatingsInjectContext } from './VideoRatingsInject.vue';
+import { removeInjectFailureAlert } from './injectFailureAlert';
 
 import type { ScrapedVideoData } from './shared/ScrapedVideoData';
 import { createApp } from 'vue';
@@ -9,6 +10,8 @@ export function injectRatings(
 	readOnly: boolean,
 	videoData: ScrapedVideoData
 ): void {
+	removeInjectFailureAlert(el_injectInto);
+
 	const el_root = document.createElement('div');
 	el_injectInto.appendChild(el_root);
 

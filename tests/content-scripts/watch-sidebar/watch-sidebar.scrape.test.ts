@@ -14,9 +14,10 @@ describe('watch-sidebar scrape', () => {
 		const result = scrapeWatchSidebarCard(el_card!);
 
 		// assert
-		expect(result).not.toBeNull();
-		expect(result!.videoId).toBeTruthy();
-		expect(result!.videoTitle.trim().length).toBeGreaterThan(0);
-		expect(result!.authors).toEqual([]);
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBeTruthy();
+		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([]);
 	});
 });

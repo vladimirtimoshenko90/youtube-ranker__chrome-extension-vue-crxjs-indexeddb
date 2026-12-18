@@ -23,8 +23,9 @@ describe('watch-main scrape', () => {
 		const result = scrapeWatchMain();
 
 		// assert
-		expect(result).not.toBeNull();
-		const aliases = [...new Set(result!.authors.map((a) => a.alias))];
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		const aliases = [...new Set(result.authors.map((a) => a.alias))];
 		expect(aliases.length).toBeGreaterThanOrEqual(2);
 		expect(aliases).toEqual(expect.arrayContaining(['NationalGeographic', 'NatGeoAnimals']));
 	});

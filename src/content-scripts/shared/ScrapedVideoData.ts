@@ -10,3 +10,18 @@ export type ScrapedVideoData = {
 	videoTitle: string;
 	authors: ScrapedAuthorData[];
 };
+
+/** First missing required field a surface scrape could not satisfy. */
+export type ScrapeFailureReason = 'missing-video-id' | 'missing-video-title' | 'missing-author';
+
+/** Typed first-failure from a surface scrape. */
+export type ScrapeFailure = {
+	reason: ScrapeFailureReason;
+};
+
+export function isScrapeFailure<T extends object>(result: T | ScrapeFailure): result is ScrapeFailure {
+	return 'reason' in result;
+}
+
+/** Success data or typed first-failure from a surface scrape. */
+export type ScrapeResult = ScrapedVideoData | ScrapeFailure;

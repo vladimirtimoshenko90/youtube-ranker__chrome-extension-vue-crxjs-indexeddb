@@ -6,9 +6,9 @@ Each `##` section is one sequential git commit: a semantically related slice. Ke
 
 ## 1. Scrape failure model + typed scrapes
 
-- [ ] 1.1 Add typed failure reasons (`missing-video-id` | `missing-video-title` | `missing-author`) and a success|failure scrape result type; teach shared video-link scraping to distinguish missing id vs missing title
-- [ ] 1.2 Convert all five surface scrapes (home, search, channel, watch-sidebar, watch-main) to that result shape with first-failure reasons (watch-sidebar never emits `missing-author`); unwrap in inject handlers as failure → silent return for now so behavior stays unchanged
-- [ ] 1.3 Only if the new scrape signature breaks existing happy-path scrape helpers/tests, adjust them mechanically to read the success branch (no new cases, no inject-test edits unless they fail to compile); verify `npm test` passes
+- [x] 1.1 Add typed failure reasons (`missing-video-id` | `missing-video-title` | `missing-author`) and a success|failure scrape result type; teach shared video-link scraping to distinguish missing id vs missing title
+- [x] 1.2 Convert all five surface scrapes (home, search, channel, watch-sidebar, watch-main) to that result shape with first-failure reasons (watch-sidebar never emits `missing-author`); unwrap in inject handlers as failure → silent return for now so behavior stays unchanged
+- [x] 1.3 Only if the new scrape signature breaks existing happy-path scrape helpers/tests, adjust them mechanically to read the success branch (no new cases, no inject-test edits unless they fail to compile); verify `npm test` passes
 
 ## 2. Inject-failure alert UI
 

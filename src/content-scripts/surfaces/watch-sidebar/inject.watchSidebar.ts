@@ -1,4 +1,5 @@
 import { injectRatings } from '../../injectRatings';
+import { isScrapeFailure } from '../../shared/ScrapedVideoData';
 import { scrapeWatchSidebarCard } from './scrape.watchSidebar';
 
 export function injectWatchSidebar() {
@@ -8,9 +9,9 @@ export function injectWatchSidebar() {
 		const el_injectInto = el_video.querySelector('yt-thumbnail-view-model');
 		if (!el_injectInto) return;
 
-		const videoData = scrapeWatchSidebarCard(el_video);
-		if (!videoData) return;
+		const scrape = scrapeWatchSidebarCard(el_video);
+		if (isScrapeFailure(scrape)) return;
 
-		injectRatings(el_injectInto, 'watch-sidebar', true, videoData);
+		injectRatings(el_injectInto, 'watch-sidebar', true, scrape);
 	});
 }

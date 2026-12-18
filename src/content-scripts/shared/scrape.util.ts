@@ -1,4 +1,4 @@
-import type { ScrapedAuthorData } from './ScrapedVideoData';
+import type { ScrapeFailureReason, ScrapedAuthorData } from './ScrapedVideoData';
 
 export function aliasFromPath(path: string | null | undefined): string | null {
 	if (!path) return null;
@@ -12,11 +12,14 @@ export function aliasFromText(text: string | null | undefined): string | null {
 	return match ? match[1] : null;
 }
 
+export type VideoInfoFromLinkResult = { id: string; title: string } | { reason: ScrapeFailureReason };
+
 /** `{ id, title }` from a watch link (`a` with `?v=` and link text). */
-export function videoInfoFromLink(el_link: Element | null | undefined): { id: string; title: string } | null {
+export function videoInfoFromLink(el_link: Element | null | undefined): VideoInfoFromLinkResult {
 	const id = el_link?.getAttribute('href')?.match(/[?&]v=([\w-]+)/)?.[1] ?? null;
+	if (!id) return { reason: 'missing-video-id' };
 	const title = el_link?.textContent?.trim();
-	if (!id || !title) return null;
+	if (!title) return { reason: 'missing-video-title' };
 	return { id, title };
 }
 

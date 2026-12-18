@@ -1,7 +1,7 @@
 import { authorFromDom } from '../../shared/scrape.util';
 import { parseYtInitialDataScript, watchAuthorsFromYtInitialData } from '../../shared/ytInitialData.util';
 
-import type { ScrapedAuthorData, ScrapedVideoData } from '../../shared/ScrapedVideoData';
+import type { ScrapedAuthorData, ScrapeResult } from '../../shared/ScrapedVideoData';
 import { urlUtils } from '@/infrastructure/utils/urlUtils';
 
 /** Collab chrome: classic `ytd-channel-name` missing or hidden. */
@@ -45,18 +45,18 @@ function scrapeAuthors(el_primaryInner: Element, videoId: string): ScrapedAuthor
 }
 
 /** Watch-page scrape. Caller must already know the URL is `/watch`. */
-export function scrapeWatchMain(): ScrapedVideoData | null {
-	const el_primaryInner = document.querySelector('#primary-inner');
-	if (!el_primaryInner) return null;
-
+export function scrapeWatchMain(): ScrapeResult {
 	const videoId = urlUtils.queryParam('v')?.trim();
-	if (!videoId) return null;
+	if (!videoId) return { reason: 'missing-video-id' };
+
+	const el_primaryInner = document.querySelector('#primary-inner');
+	if (!el_primaryInner) return { reason: 'missing-video-title' };
 
 	const videoTitle = el_primaryInner.querySelector('#title h1')?.textContent?.trim();
-	if (!videoTitle) return null;
+	if (!videoTitle) return { reason: 'missing-video-title' };
 
 	const authors = scrapeAuthors(el_primaryInner, videoId);
-	if (!authors.length) return null;
+	if (!authors.length) return { reason: 'missing-author' };
 
 	return { videoId, videoTitle, authors };
 }

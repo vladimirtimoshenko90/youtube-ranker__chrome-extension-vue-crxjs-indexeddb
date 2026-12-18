@@ -1,4 +1,5 @@
 import { injectRatings } from '../../injectRatings';
+import { isScrapeFailure } from '../../shared/ScrapedVideoData';
 import { scrapeChannelCard } from './scrape.channel';
 
 export function injectChannelVideos() {
@@ -8,9 +9,9 @@ export function injectChannelVideos() {
 		const el_injectInto = el_video.querySelector('.ytLockupViewModelContentImage');
 		if (!el_injectInto) return;
 
-		const videoData = scrapeChannelCard(el_video);
-		if (!videoData) return;
+		const scrape = scrapeChannelCard(el_video);
+		if (isScrapeFailure(scrape)) return;
 
-		injectRatings(el_injectInto, 'channel', true, videoData);
+		injectRatings(el_injectInto, 'channel', true, scrape);
 	});
 }

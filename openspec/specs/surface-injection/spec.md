@@ -7,11 +7,19 @@ Covers scraping video metadata from page surfaces and injecting rating UI, with 
 ## Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-For every injection surface, scrape MUST read only explicit page sources: rendered DOM (text, hrefs, attributes). Author identity MUST come from DOM `/@…` links. Scrape MUST NOT use script `ytInitialData` to supply author identity, and MUST NOT use Polymer element `.data` / `__data` or equivalent hidden element payload walks.
+For every injection surface, scrape MUST read only explicit page sources: rendered DOM (text, hrefs, attributes), and on watch-main only the classify-then-route author sources below. Author identity on home, search, and channel MUST come from DOM `/@…` links only. Watch-main MUST classify owner chrome as single-author (classic `ytd-channel-name` present and not hidden) or multi-author (classic `ytd-channel-name` missing or hidden), then take authors from owner DOM `/@…` only when single-author, or from watch-shaped script `ytInitialData` owner collab dialog list items only when multi-author (handle aliases, not `UC…` ids). Search, watch-sidebar, and channel MUST NOT use script `ytInitialData` to supply author identity. Scrape MUST NOT use Polymer element `.data` / `__data` or equivalent hidden element payload walks.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
-- **WHEN** watch-main scrape runs for the current `v=` and the owner chrome has no `/@…` author href, but script `ytInitialData` is watch-shaped for that video and lists author channel ids
-- **THEN** the scrape result MUST NOT take author identity from `ytInitialData` (authors remain empty for that miss)
+- **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases
+- **THEN** the scrape result MUST NOT invent author aliases from those channel ids (authors remain empty for that miss)
+
+#### Scenario: Watch-main fills authors from ytInitialData after DOM miss
+- **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped for that video and lists co-author handle aliases in the owner collab dialog
+- **THEN** the scrape result includes those co-author aliases from `ytInitialData`
+
+#### Scenario: Watch-main leaves authors empty when DOM and ytInitialData both miss
+- **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is absent, not watch-shaped for that video, or has no collab dialog aliases
+- **THEN** the scrape result has an empty authors list (no inventing aliases)
 
 #### Scenario: Home does not fill authors from ytInitialData after DOM miss
 - **WHEN** home scrape runs for a card with no `/@…` author link in the card DOM, but script `ytInitialData` contains a lockup for that video’s `contentId` with a `browseId`
@@ -26,8 +34,7 @@ For every injection surface, scrape MUST read only explicit page sources: render
 - **THEN** scrape does not treat that payload as an author source
 
 ### Requirement: Happy-path scrape per injection surface
-For each existing scrape/inject surface (home, search, watch-main, watch-sidebar, channel), given that surface’s shortcut happy-path fixture, scrape MUST return a video id and a non-empty title. Home, search, watch-main, and channel MUST also return at least one author alias from an explicit DOM `/@…` link (no UC… / ytInitialData / Polymer `.data` for identity). Watch-sidebar author rules are in the watch-sidebar happy-path author-less requirement.
-
+For each existing scrape/inject surface (home, search, watch-main, watch-sidebar, channel), given that surface’s shortcut happy-path fixture, scrape MUST return a video id and a non-empty title. Home, search, watch-main, and channel MUST also return at least one author alias. Home, search, and channel aliases MUST come from an explicit DOM `/@…` link. Watch-main happy-path (single-author chrome) MUST use DOM `/@…`; the separate multi-author collab fixture MUST supply aliases via watch-shaped `ytInitialData` after collab classification. Watch-sidebar author rules are in the watch-sidebar happy-path author-less requirement.
 #### Scenario: Home happy-path fixture scrapes successfully
 - **WHEN** home scrape runs against the home happy-path fixture on the home path
 - **THEN** the result includes a video id, a non-empty title, and at least one author whose alias matches the fixture’s `/@…` handle (without requiring a channel id)
@@ -58,6 +65,21 @@ The watch-sidebar happy-path fixture MUST mirror live related lockups: video tit
 #### Scenario: Sidebar happy-path scrape returns empty authors
 - **WHEN** watch-sidebar scrape runs against that fixture on a watch path
 - **THEN** the result includes a video id, a non-empty title, and an empty authors list
+
+### Requirement: Watch-main multi-author fixture mirrors live collab chrome
+The watch-main multi-author fixture MUST mirror live collab owner chrome: classic `ytd-channel-name` hidden or absent, attributed owner label without per-author `/@…` `<a href>` links under the owner renderer, player inject target present, and watch-shaped script `ytInitialData` providing the co-author handle aliases used by scrape. The fixture MUST NOT invent owner DOM `/@…` co-author anchors that live YouTube does not render.
+
+#### Scenario: Multi-author fixture has no owner /@ author links
+- **WHEN** the watch-main multi-author fixture is loaded
+- **THEN** `ytd-video-owner-renderer` / `#owner` has no `a[href*="/@"]` author link
+
+#### Scenario: Multi-author fixture scrapes co-authors via ytInitialData
+- **WHEN** watch-main scrape runs against the multi-author fixture with a matching watch `v=`
+- **THEN** the result includes a video id, a non-empty title, and at least two distinct co-author aliases from the fixture’s watch-shaped `ytInitialData`
+
+#### Scenario: Multi-author fixture inject mounts editable widget
+- **WHEN** the watch-main handler runs on the multi-author fixture after a successful scrape
+- **THEN** a `.rating-root` is present under the watch-main inject target
 
 ### Requirement: Happy-path inject per injection surface
 For each existing scrape/inject surface, when scrape succeeds on that surface’s happy-path fixture, the surface handler MUST mount rating UI so a `.rating-root` is present under that surface’s inject target. On watch-sidebar, that mount MUST show video-rating UI and MUST NOT show author-average rating rows.

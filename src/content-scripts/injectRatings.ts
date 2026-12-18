@@ -13,7 +13,7 @@ export function injectRatings(
 	el_injectInto.appendChild(el_root);
 
 	const app = createApp(VideoRatingsInject, {
-		...videoData,
+		data: videoData,
 		context,
 		readOnly
 	});

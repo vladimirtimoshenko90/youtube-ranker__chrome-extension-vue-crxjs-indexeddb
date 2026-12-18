@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { injectChannelVideos } from '@/content-scripts/surfaces/channel/inject.channel';
+import { INJECT_FAILURE_ALERT_CLASS } from '@/content-scripts/injectFailureAlert';
 import { loadFixture } from '../_fixtures/loadFixture';
 import { installChromeStub } from '../_stubs/chrome.stub';
 
@@ -9,12 +10,46 @@ describe('channel inject', () => {
 	});
 
 	it('mounts .rating-root under channel inject target', () => {
+		// arrange
 		loadFixture('channel');
-		const target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
-		expect(target).not.toBeNull();
+		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
+		expect(el_target).not.toBeNull();
 
+		// act
 		injectChannelVideos();
 
-		expect(target!.querySelector('.rating-root')).not.toBeNull();
+		// assert
+		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+	});
+
+	it('shows the rating widget when the channel card has multiple co-authors', () => {
+		// arrange
+		loadFixture('channel', 'multi-author');
+		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectChannelVideos();
+
+		// assert
+		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
+	});
+
+	it('mounts video-only rating UI when multi-author ytInitialData has no aliases', () => {
+		// arrange
+		loadFixture('channel', 'multi-author-missing-ytinitialdata');
+		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectChannelVideos();
+
+		// assert
+		const el_root = el_target!.querySelector('.rating-root');
+		expect(el_root).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).toBeNull();
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
+		expect(el_target!.querySelector(`[data-reason="missing-author"]`)).toBeNull();
 	});
 });

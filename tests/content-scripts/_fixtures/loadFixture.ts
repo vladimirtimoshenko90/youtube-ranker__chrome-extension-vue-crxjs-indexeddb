@@ -50,7 +50,9 @@ function bodyHtmlFromFixture(raw: string): string {
 /**
  * Load `_fixtures/<surface>/<scenario>.html` into `document.body`.
  * Happy-path (and most) fixtures are DOM-only for authors (`/@…` links).
- * Watch-main `multi-author` may also carry watch-shaped `ytInitialData` for collab aliases.
+ * Watch-main `multi-author` and channel `multi-author` /
+ * `multi-author-missing-ytinitialdata` may also carry script `ytInitialData` when the
+ * surface needs JSON (happy-path stays DOM-only).
  * Human preview: each HTML links `_fixtures/human-preview.css` (ignored by this loader).
  */
 export function loadFixture(surface: Surface, scenario = DEFAULT_SCENARIO, options: LoadFixtureOptions = {}): void {

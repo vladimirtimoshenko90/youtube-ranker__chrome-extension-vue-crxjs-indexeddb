@@ -32,7 +32,7 @@ Change surface scrapes (and shared helpers as needed) so incomplete results carr
 
 ### 2. Shared `injectFailureAlert(el_injectInto, reason)` beside `injectRatings`
 
-Mount a small Vue (or lightweight DOM) root under inject-into, same pattern as `injectRatings` / `VideoRatingsInject.vue`. Visual: compact bright red mark, top-right; tooltip maps reason → short label. Prefer extending the existing inject helper pattern over a parallel framework.
+Mount a small Vue (or lightweight DOM) root under inject-into, same pattern as `injectRatings` / `VideoRatingsInject.vue`. Visual: compact bright red chip, top-right; warning-triangle mark plus short on-screen reason label. Prefer extending the existing inject helper pattern over a parallel framework.
 
 - **Why:** One mount path for all surfaces; keeps handlers thin.
 - **Alternatives:** Inline DOM per handler (duplication); reuse `.rating-root` with a failure prop (overloads ratings component and complicates “skip if `.rating-root`”).
@@ -78,4 +78,4 @@ No storage migration. Ship with content-script refresh only (do not reinstall un
 
 ## Open Questions
 
-None that block specs or tasks; exact glyph/CSS for the mark is an implementer detail within “bright red, top-right, tooltip on hover.”
+None that block specs or tasks; exact glyph/CSS for the mark is an implementer detail within “bright red chip, warning triangle, short on-screen reason, top-right.”

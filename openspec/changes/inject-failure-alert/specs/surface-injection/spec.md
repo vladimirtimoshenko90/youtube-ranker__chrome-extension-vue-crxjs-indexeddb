@@ -21,16 +21,16 @@ When a surface handler has identified its inject-into element and scrape cannot 
 - **THEN** a `.rating-root` is present under that surface’s inject target
 - **AND** no inject-failure alert is present under that inject target
 
-### Requirement: Inject-failure alert exposes typed reason on hover
-The inject-failure alert MUST show a compact high-contrast visual mark without permanent on-screen reason text. On hover, it MUST show a tooltip whose text comes from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar MUST NOT use `missing-author` because that surface’s successful scrape is author-less.
+### Requirement: Inject-failure alert shows typed reason
+The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar MUST NOT use `missing-author` because that surface’s successful scrape is author-less.
 
-#### Scenario: Tooltip shows missing-author on an author-required surface
+#### Scenario: Label shows missing-author on an author-required surface
 - **WHEN** home, search, channel, or watch-main scrape fails because authors are required and none were scraped, and the inject-failure alert is mounted
-- **THEN** hovering the alert shows a tooltip whose meaning is missing author
+- **THEN** the alert shows on-screen text whose meaning is missing author
 
-#### Scenario: Tooltip shows missing-video-id when id is absent
+#### Scenario: Label shows missing-video-id when id is absent
 - **WHEN** scrape fails because a usable video id is absent and the inject-failure alert is mounted
-- **THEN** hovering the alert shows a tooltip whose meaning is missing video id
+- **THEN** the alert shows on-screen text whose meaning is missing video id
 
 #### Scenario: Watch-sidebar incomplete scrape does not report missing-author
 - **WHEN** watch-sidebar scrape fails for a related lockup with inject-into present

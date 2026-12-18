@@ -18,10 +18,10 @@ After Commit 1, the new channel multi-author / multi-author-missing-ytinitialdat
 
 ## 2. Green — implement until those tests pass
 
-- [ ] 2.1 Add or extend `ytInitialData.util` helpers to resolve lockup-by-`contentId` collab dialog `listItems` authors (reuse dialog alias rules: `aliasFromPath(canonicalBaseUrl) ?? aliasFromText(subtitle)`; never `UC…`); keep watch-main owner helpers working
-- [ ] 2.2 Update `scrapeChannelCard` to classify card chrome (multi when `yt-avatar-stack-view-model` present): single → DOM `/@…` only; multi → `ytInitialData` lockup dialog authors only; when id/title exist and authors are still empty, return `{ videoId, videoTitle, authors: [] }` instead of `missing-author`; verify multi-author and multi-author-missing-ytinitialdata scrape tests pass and happy-path still returns a DOM `/@` alias
-- [ ] 2.3 Adjust `injectChannelVideos` only if needed so successful scrapes with empty authors mount `.rating-root` (no `injectFailureAlert` for missing authors); verify multi-author and multi-author-missing-ytinitialdata inject tests pass
-- [ ] 2.4 Run full `npm test` and verify the suite is green (new channel cases + happy-path + other surfaces)
+- [x] 2.1 Add or extend `ytInitialData.util` helpers to resolve lockup-by-`contentId` collab dialog `listItems` authors (reuse dialog alias rules: `aliasFromPath(canonicalBaseUrl) ?? aliasFromText(subtitle)`; never `UC…`); keep watch-main owner helpers working
+- [x] 2.2 Update `scrapeChannelCard` to classify card chrome (multi when `yt-avatar-stack-view-model` present): single → DOM `/@…` only; multi → `ytInitialData` lockup dialog authors only; when id/title exist and authors are still empty, return `{ videoId, videoTitle, authors: [] }` instead of `missing-author`; verify multi-author and multi-author-missing-ytinitialdata scrape tests pass and happy-path still returns a DOM `/@` alias
+- [x] 2.3 Adjust `injectChannelVideos` only if needed so successful scrapes with empty authors mount `.rating-root` (no `injectFailureAlert` for missing authors); verify multi-author and multi-author-missing-ytinitialdata inject tests pass
+- [x] 2.4 Run full `npm test` and verify the suite is green (new channel cases + happy-path + other surfaces)
 
 ## Workflow follow-up
 

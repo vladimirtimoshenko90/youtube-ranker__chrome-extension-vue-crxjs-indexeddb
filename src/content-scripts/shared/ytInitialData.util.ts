@@ -1,9 +1,11 @@
 /**
- * Helpers for a parsed `ytInitialData` object (watch-main owner / home lockup authors).
+ * Helpers for a parsed `ytInitialData` object (watch-main owner / lockup collab authors).
  * Does not touch the page DOM — callers supply the object (or script text for parse).
  *
  * Watch-main may use `parseYtInitialDataScript` + `watchAuthorsFromYtInitialData` for
- * collab-shaped owner chrome. Do not re-export `homeAuthorsFromYtInitialData` for inject surfaces.
+ * collab-shaped owner chrome. Channel multi-author may use
+ * `lockupCollabAuthorsFromYtInitialData` for lockup dialog listItems.
+ * Do not re-export `homeAuthorsFromYtInitialData` for inject surfaces.
  */
 import type { ScrapedAuthorData } from './ScrapedVideoData';
 import { aliasFromPath, aliasFromText } from './scrape.util';
@@ -67,28 +69,58 @@ function browseEndpoint(node: unknown): { browseId?: string; canonicalBaseUrl?: 
 	return null;
 }
 
+/** `showDialogCommand` → dialog `listItems` under `node` (owner nav or lockup metadata). */
+function dialogListItemsFrom(node: unknown, depth = 0): unknown[] | null {
+	if (!node || typeof node !== 'object' || depth > 40) return null;
+	if (Array.isArray(node)) {
+		for (const item of node) {
+			const found = dialogListItemsFrom(item, depth + 1);
+			if (found) return found;
+		}
+		return null;
+	}
+	const record = node as Record<string, any>;
+	const listItems =
+		record.showDialogCommand?.panelLoadingStrategy?.inlineContent?.dialogViewModel?.customContent?.listViewModel
+			?.listItems;
+	if (Array.isArray(listItems)) return listItems;
+
+	for (const value of Object.values(record)) {
+		const found = dialogListItemsFrom(value, depth + 1);
+		if (found) return found;
+	}
+	return null;
+}
+
+/**
+ * Authors from collab dialog `listItems`.
+ * Alias: `aliasFromPath(canonicalBaseUrl) ?? aliasFromText(subtitle)` — never `UC…`.
+ */
+function authorsFromDialogListItems(listItems: unknown[]): ScrapedAuthorData[] {
+	const authors: ScrapedAuthorData[] = [];
+	const seen = new Set<string>();
+	for (const item of listItems) {
+		const row = item as Record<string, any> | null | undefined;
+		const title = row?.listItemViewModel?.title;
+		const subtitle = row?.listItemViewModel?.subtitle;
+		const browse = browseEndpoint(title);
+		const name = (title?.content as string | undefined)?.trim();
+		const alias = aliasFromPath(browse?.canonicalBaseUrl) ?? aliasFromText(subtitle?.content);
+		if (!alias || !name || seen.has(alias)) continue;
+		seen.add(alias);
+		authors.push({ alias, name });
+	}
+	return authors;
+}
+
 /** Authors from a videoOwnerRenderer-shaped object (collab dialog list or single owner). */
 function authorsFromOwnerRenderer(owner: unknown): ScrapedAuthorData[] {
 	if (!owner || typeof owner !== 'object') return [];
 	const data = owner as Record<string, any>;
 
-	const listItems =
-		data.navigationEndpoint?.showDialogCommand?.panelLoadingStrategy?.inlineContent?.dialogViewModel?.customContent
-			?.listViewModel?.listItems;
-
-	if (Array.isArray(listItems)) {
-		const authors: ScrapedAuthorData[] = [];
-		const seen = new Set<string>();
-		for (const item of listItems) {
-			const title = item?.listItemViewModel?.title;
-			const subtitle = item?.listItemViewModel?.subtitle;
-			const browse = browseEndpoint(title);
-			const name = (title?.content as string | undefined)?.trim();
-			const alias = aliasFromPath(browse?.canonicalBaseUrl) ?? aliasFromText(subtitle?.content);
-			if (!alias || !name || seen.has(alias)) continue;
-			seen.add(alias);
-			authors.push({ alias, name });
-		}
+	const listItems = dialogListItemsFrom(data);
+	if (listItems?.length) {
+		const authors = authorsFromDialogListItems(listItems);
 		if (authors.length) return authors;
 	}
 
@@ -160,6 +192,19 @@ function authorsFromLockup(lockup: Record<string, any>): ScrapedAuthorData[] {
 		}
 	}
 	return [];
+}
+
+/**
+ * Collab dialog authors from a lockup matching `videoId` (`contentId`).
+ * Prefers dialog `listItems` under that lockup; does not use metadata `canonicalBaseUrl` alone.
+ */
+export function lockupCollabAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAuthorData[] {
+	if (!data || typeof data !== 'object') return [];
+	const lockup = findLockupByContentId(data, videoId);
+	if (!lockup) return [];
+	const listItems = dialogListItemsFrom(lockup);
+	if (!listItems?.length) return [];
+	return authorsFromDialogListItems(listItems);
 }
 
 /** Author(s) for a home card from browse-shaped `ytInitialData` lockup matching `videoId`. */

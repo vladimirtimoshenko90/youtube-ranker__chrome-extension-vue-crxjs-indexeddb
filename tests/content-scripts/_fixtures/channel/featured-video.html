@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Channel · featured-video fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<!--
+		Channel Home spine mirroring the live snapshot (channel__featured-video.html):
+		masthead → channel header + tabs → two-column browse → section list with two
+		item-sections: the featured video, then the card shelf.
+
+		Featured video (under test): ytd-channel-video-player-renderer →
+		#player-container > ytd-player#player (player internals stubbed) and
+		#content → #metadata-container → yt-formatted-string#title carrying the
+		relative /watch?v= anchor (yt-simple-endpoint), then ytd-video-meta-block
+		with a hidden byline container (live trailer chrome renders no channel name
+		and no /@… anchor here, so the fixture stays author-less) and a viewer-count
+		metadata line, then ytd-expander#description. Values (id, title, card) come
+		from the snapshot; the description text is neutralized.
+
+		Card shelf: one representative yt-lockup-view-model from the snapshot plus
+		gray placeholder blocks for the rest of the row.
+
+		The body class scopes preview CSS: only the featured block is under test
+		here — card lockups are out of scope (covered elsewhere), so their outline
+		is suppressed and the one spec-required card is preview-styled as a plain
+		gray stub (its metadata text stays in the DOM for the tests).
+	-->
+	<body class="fixture-preview-featured">
+		<ytd-app>
+			<div id="content">
+				<div id="masthead-container">
+					<div id="masthead"></div>
+				</div>
+				<ytd-page-manager id="page-manager">
+					<ytd-browse page-subtype="channels" role="main">
+						<ytd-tabbed-page-header>
+							<div id="page-header">
+								<div class="ytPageHeaderViewModelHeadline">
+									<div class="ytSpecAvatarShapeAvatarSizeGiant"></div>
+									<div class="ytPageHeaderViewModelHeadlineInfo">
+										<h1 class="dynamicTextViewModelH1">National Geographic</h1>
+										<div class="ytPageHeaderViewModelHeadlineMetadata">@NatGeo</div>
+									</div>
+								</div>
+							</div>
+							<div id="tabs-inner-container">
+								<div id="tabs" role="tablist"></div>
+							</div>
+						</ytd-tabbed-page-header>
+						<ytd-two-column-browse-results-renderer page-subtype="channels">
+							<div id="primary">
+								<ytd-section-list-renderer page-subtype="channels">
+									<div id="contents">
+										<ytd-item-section-renderer>
+											<div id="contents">
+												<ytd-channel-video-player-renderer rounded="">
+													<div id="player-container">
+														<ytd-player id="player"></ytd-player>
+													</div>
+													<div id="content">
+														<div id="metadata-container">
+															<yt-formatted-string
+																id="title"
+																aria-level="3"
+																ellipsis-truncate=""
+																link-inherit-color=""
+																role="heading"
+																has-link-only_=""
+															>
+																<a
+																	class="yt-simple-endpoint style-scope yt-formatted-string"
+																	spellcheck="false"
+																	href="https://www.youtube.com/watch?v=5Z5z9s-A7Vk"
+																	dir="auto"
+																	>🔴 LIVE: 24 HOURS of Trafficked with Mariana van
+																	Zeller LIVESTREAM | National Geographic</a
+																>
+															</yt-formatted-string>
+															<ytd-video-meta-block class="title byline-separated">
+																<div id="metadata">
+																	<div id="byline-container" hidden="">
+																		<div
+																			id="attributed-channel-name"
+																			hidden=""
+																		></div>
+																		<ytd-channel-name id="channel-name">
+																			<div id="container">
+																				<div id="text-container">
+																					<yt-formatted-string
+																						id="text"
+																						is-empty=""
+																					></yt-formatted-string>
+																				</div>
+																			</div>
+																		</ytd-channel-name>
+																	</div>
+																	<div id="metadata-line">
+																		<span class="inline-metadata-item"
+																			>44 viewers</span
+																		>
+																	</div>
+																</div>
+															</ytd-video-meta-block>
+														</div>
+														<ytd-expander id="description" collapsed="">
+															<div id="content">
+																<yt-formatted-string
+																	class="content"
+																	slot="content"
+																	split-lines=""
+																>
+																	<span dir="auto"
+																		>Mariana van Zeller and the National Geographic
+																		team go undercover to investigate criminal
+																		enterprises around the world. Tune in to the
+																		livestream to learn more.</span
+																	>
+																</yt-formatted-string>
+															</div>
+														</ytd-expander>
+													</div>
+												</ytd-channel-video-player-renderer>
+											</div>
+										</ytd-item-section-renderer>
+										<ytd-item-section-renderer>
+											<div id="contents">
+												<ytd-shelf-renderer thumbnail-style="">
+													<div id="dismissible">
+														<div class="grid-subheader">
+															<div id="title-container">
+																<h2>
+																	<div id="title-text">
+																		<a
+																			class="yt-simple-endpoint"
+																			href="https://www.youtube.com/playlist?list=PLTaQNDrKSQcM"
+																		>
+																			<span id="title"
+																				>Start Here | The Best Of National
+																				Geographic</span
+																			>
+																		</a>
+																	</div>
+																</h2>
+															</div>
+														</div>
+														<div id="contents">
+															<div id="items" class="yt-horizontal-list-renderer">
+																<yt-lockup-view-model
+																	class="yt-horizontal-list-renderer lockup"
+																>
+																	<div
+																		class="ytLockupViewModelHost ytLockupViewModelVertical"
+																	>
+																		<a
+																			href="https://www.youtube.com/watch?v=UpqRWlL5Hfc"
+																			class="ytLockupViewModelContentImage"
+																		>
+																			<yt-thumbnail-view-model>
+																				<div
+																					class="ytThumbnailViewModelImage"
+																				></div>
+																			</yt-thumbnail-view-model>
+																		</a>
+																		<div class="ytLockupViewModelMetadata">
+																			<yt-lockup-metadata-view-model
+																				class="ytLockupMetadataViewModelVertical"
+																			>
+																				<div
+																					class="ytLockupMetadataViewModelTextContainer"
+																				>
+																					<h3
+																						class="ytLockupMetadataViewModelHeadingReset"
+																					>
+																						<a
+																							href="https://www.youtube.com/watch?v=UpqRWlL5Hfc"
+																							class="ytLockupMetadataViewModelTitle"
+																							>We Filmed One Bee's Entire
+																							Life From Start to Finish</a
+																						>
+																					</h3>
+																					<div
+																						class="ytLockupMetadataViewModelMetadata"
+																					>
+																						<yt-content-metadata-view-model>
+																							<div
+																								class="ytContentMetadataViewModelMetadataRow"
+																							>
+																								<a
+																									href="https://www.youtube.com/@NatGeo"
+																									>National
+																									Geographic</a
+																								>
+																							</div>
+																						</yt-content-metadata-view-model>
+																					</div>
+																				</div>
+																			</yt-lockup-metadata-view-model>
+																		</div>
+																	</div>
+																</yt-lockup-view-model>
+																<!-- Page-structure placeholders for the rest of the video row. -->
+																<div
+																	class="fixture-stub fixture-stub--card"
+																	aria-hidden="true"
+																></div>
+																<div
+																	class="fixture-stub fixture-stub--card"
+																	aria-hidden="true"
+																></div>
+																<div
+																	class="fixture-stub fixture-stub--card"
+																	aria-hidden="true"
+																></div>
+															</div>
+														</div>
+													</div>
+												</ytd-shelf-renderer>
+											</div>
+										</ytd-item-section-renderer>
+									</div>
+								</ytd-section-list-renderer>
+							</div>
+						</ytd-two-column-browse-results-renderer>
+					</ytd-browse>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

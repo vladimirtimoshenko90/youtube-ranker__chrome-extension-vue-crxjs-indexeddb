@@ -51,6 +51,11 @@ a {
 	aspect-ratio: 16 / 9;
 	border-radius: 12px;
 }
+/* Light-gray placeholder card blocks — page-structure fillers only. */
+.fixture-stub--card {
+	background: #4d4d4d;
+	aspect-ratio: 16 / 9;
+}
 .fixture-stub--below {
 	height: 96px;
 	margin-top: 12px;
@@ -223,6 +228,68 @@ ytd-browse[page-subtype='channels'] {
 yt-lockup-view-model:has(a.ytLockupViewModelContentImage) {
 	outline: 3px dashed #ff9800;
 	outline-offset: 6px;
+}
+
+/* —— Channel featured video —— */
+/* The featured renderer is the block under test — the orange dashed border wraps
+   the whole block (player + metadata), like other inject-target outlines. */
+ytd-channel-video-player-renderer {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+	margin-bottom: 24px;
+	padding: 12px;
+	border: 3px dashed #ff9800;
+	border-radius: 12px;
+}
+ytd-channel-video-player-renderer #player-container {
+	flex: none;
+	width: 45%;
+	/* Player internals stubbed — ytd-player gets the shared watch-player look. */
+	outline: none;
+}
+ytd-channel-video-player-renderer #content {
+	flex: 1;
+	min-width: 0;
+}
+ytd-channel-video-player-renderer #metadata-container {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+ytd-channel-video-player-renderer #metadata-container a {
+	font-size: 18px;
+	font-weight: 500;
+}
+ytd-channel-video-player-renderer #metadata-line {
+	color: #aaa;
+	font-size: 12px;
+}
+ytd-channel-video-player-renderer ytd-expander {
+	margin-top: 8px;
+	color: #aaa;
+	font-size: 13px;
+}
+/* Shelf heading mirrors the live DOM but reads as a stub in preview. */
+body.fixture-preview-featured .grid-subheader h2 {
+	height: 16px;
+	width: 40%;
+	color: transparent;
+	background: #4d4d4d;
+	border-radius: 999px;
+}
+/* Card lockups are covered elsewhere — only the featured video is under test in
+   this fixture, so suppress the shared card outline here (body-class scope). */
+body.fixture-preview-featured ytd-browse yt-lockup-view-model {
+	outline: none;
+}
+/* The one spec-required card reads as a plain stub: gray thumbnail like its
+   neighbors, metadata text hidden in preview only — tests still use that DOM. */
+body.fixture-preview-featured .ytThumbnailViewModelImage {
+	background: #4d4d4d;
+}
+body.fixture-preview-featured .ytLockupViewModelMetadata {
+	display: none;
 }
 
 /* —— Watch (main + sidebar) —— */

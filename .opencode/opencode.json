@@ -3,6 +3,7 @@
   "instructions": [
     ".cursor/rules/www-no-git-push.mdc",
     ".cursor/rules/www-custom-artifacts.mdc",
+    ".cursor/rules/www-prettier-after-edit.mdc",
     ".cursor/rules/www-tests.mdc",
     ".cursor/rules/www-frontend-style.mdc"
   ],

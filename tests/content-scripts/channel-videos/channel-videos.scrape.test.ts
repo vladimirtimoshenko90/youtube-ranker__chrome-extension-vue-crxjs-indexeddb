@@ -59,6 +59,10 @@ describe('channel-videos scrape', () => {
 		const el_card = document.querySelector('yt-lockup-view-model');
 		expect(el_card).not.toBeNull();
 		expect(el_card!.querySelector('a[href*="/@"]')).toBeNull();
+		const el_firstRow = el_card!.querySelector('.ytContentMetadataViewModelMetadataRow');
+		expect(el_firstRow).not.toBeNull();
+		expect(el_firstRow!.querySelector('a[href*="/@"]')).toBeNull();
+		expect(el_firstRow!.textContent).toMatch(/views/i);
 		const headerName = document.querySelector('#page-header h1.dynamicTextViewModelH1')?.textContent?.trim();
 		const headerMetadata = document
 			.querySelector('#page-header .ytPageHeaderViewModelContentMetadata')
@@ -73,6 +77,7 @@ describe('channel-videos scrape', () => {
 		expect(result.videoId).toBe('cOs8soS_m-I');
 		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
 		expect(result.authors).toEqual([{ alias: 'animalplanet', name: headerName }]);
+		expect(result.authors[0]?.alias).not.toMatch(/views/i);
 		expect(headerMetadata).toMatch(/@animalplanet\d/);
 	});
 

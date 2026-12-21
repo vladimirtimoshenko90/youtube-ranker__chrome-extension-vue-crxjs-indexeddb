@@ -33,9 +33,9 @@ Apply in order (**TDD**: red → green). Each `##` section is a commit boundary.
 
 ## 5. Green — card byline, else header
 
-- [ ] 5.1 Update single-author card scrape in `scrape.channelVideos.ts` so a byline exists only when the card has a `/@…` author link; a views/age first metadata row is a miss, then header fallback; this is the card `/@` invariant lock even if header fallback already returns the handle after 4.1; verify mismatch still returns the card `/@` author and collab still skips this card/header path
-- [ ] 5.2 Add or keep a scrape test that a views/age first row with no card `/@` link is not used as the author, and that the no-card-author fixture still returns the header handle; keep the existing no-card-author scrape test if it already covers that miss; verify that coverage is present in `channel-videos.scrape.test.ts`
-- [ ] 5.3 Run full `npm test` and verify the suite is green, including channel-videos scrape/inject tests for header fallback, card-first, and views/age miss, and all pre-existing surfaces
+- [x] 5.1 Update single-author card scrape in `scrape.channelVideos.ts` so a byline exists only when the card has a `/@…` author link; a views/age first metadata row is a miss, then header fallback; this is the card `/@` invariant lock even if header fallback already returns the handle after 4.1; verify mismatch still returns the card `/@` author and collab still skips this card/header path
+- [x] 5.2 Add or keep a scrape test that a views/age first row with no card `/@` link is not used as the author, and that the no-card-author fixture still returns the header handle; keep the existing no-card-author scrape test if it already covers that miss; verify that coverage is present in `channel-videos.scrape.test.ts`
+- [x] 5.3 Run full `npm test` and verify the suite is green, including channel-videos scrape/inject tests for header fallback, card-first, and views/age miss, and all pre-existing surfaces
 
 ## Workflow follow-up
 

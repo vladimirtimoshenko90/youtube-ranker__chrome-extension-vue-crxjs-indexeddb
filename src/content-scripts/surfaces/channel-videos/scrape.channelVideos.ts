@@ -47,6 +47,15 @@ function scrapeAuthorsFromYtInitialData(videoId: string): ScrapedAuthorData[] {
 }
 
 /**
+ * Card byline is a card `/@…` author link.
+ * A views/age first metadata row is a miss; header fallback runs after that miss.
+ */
+function authorFromCardByline(el: Element): ScrapedAuthorData | null {
+	const el_byline = el.querySelector('a[href*="/@"]');
+	return authorFromDom(el_byline);
+}
+
+/**
  * Authors from card chrome classification:
  * collab → lockup ytInitialData dialog listItems only;
  * single → card DOM `/@…`, then channel header name + `@handle`. No UC… as identity.
@@ -56,8 +65,7 @@ function scrapeAuthors(el: Element, videoId: string): ScrapedAuthorData[] {
 		return scrapeAuthorsFromYtInitialData(videoId);
 	}
 
-	const el_author = el.querySelector('.ytContentMetadataViewModelMetadataRow');
-	const authorInfo = authorFromDom(el_author);
+	const authorInfo = authorFromCardByline(el);
 	if (authorInfo) return [authorInfo];
 
 	const headerAuthor = authorFromChannelHeader();

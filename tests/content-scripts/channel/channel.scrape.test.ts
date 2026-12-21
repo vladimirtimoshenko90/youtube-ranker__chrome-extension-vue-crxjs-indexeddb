@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { scrapeChannelCard } from '@/content-scripts/surfaces/channel/scrape.channel';
-// Namespace import + cast below: `scrapeChannelFeatured` lands in the scrape
-// commit. The namespace access keeps the missing export a per-test runtime
-// failure (instead of breaking module load for existing tests), and the cast
-// keeps the editor clean until the real export exists.
-import * as scrapeChannelModule from '@/content-scripts/surfaces/channel/scrape.channel';
-import type { ScrapeResult } from '@/content-scripts/shared/ScrapedVideoData';
+import { scrapeChannelCard, scrapeChannelFeatured } from '@/content-scripts/surfaces/channel/scrape.channel';
 import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape';
 import { loadFixture } from '../_fixtures/loadFixture';
-
-const scrapeChannel = scrapeChannelModule as typeof scrapeChannelModule & {
-	scrapeChannelFeatured?: (el_featured: Element) => ScrapeResult;
-};
 
 describe('channel scrape', () => {
 	it('scrapes happy-path fixture', () => {
@@ -73,7 +63,7 @@ describe('channel featured scrape', () => {
 		expect(el_featured!.querySelector('a[href*="/watch?v="]')).not.toBeNull();
 
 		// act
-		const result = scrapeChannel.scrapeChannelFeatured!(el_featured!);
+		const result = scrapeChannelFeatured(el_featured!);
 
 		// assert
 		expect('reason' in result).toBe(false);

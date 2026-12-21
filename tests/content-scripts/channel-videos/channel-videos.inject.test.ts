@@ -56,6 +56,7 @@ describe('channel-videos inject', () => {
 
 	it('shows the author rating row when the card byline is missing', async () => {
 		// arrange
+		installChromeStub({ storedAverageAliases: ['animalplanet'] });
 		loadFixture('channel-videos', 'no-card-author');
 		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
 		expect(el_target).not.toBeNull();

@@ -60,7 +60,7 @@ describe('channel-videos scrape', () => {
 		expect(el_card).not.toBeNull();
 		expect(el_card!.querySelector('a[href*="/@"]')).toBeNull();
 		const headerName = document.querySelector('#page-header h1.dynamicTextViewModelH1')?.textContent?.trim();
-		const headerHandle = document
+		const headerMetadata = document
 			.querySelector('#page-header .ytPageHeaderViewModelContentMetadata')
 			?.textContent?.trim();
 
@@ -73,7 +73,7 @@ describe('channel-videos scrape', () => {
 		expect(result.videoId).toBe('cOs8soS_m-I');
 		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
 		expect(result.authors).toEqual([{ alias: 'animalplanet', name: headerName }]);
-		expect(headerHandle).toBe('@animalplanet');
+		expect(headerMetadata).toMatch(/@animalplanet\d/);
 	});
 
 	it('prefers the card byline when it differs from the header', () => {

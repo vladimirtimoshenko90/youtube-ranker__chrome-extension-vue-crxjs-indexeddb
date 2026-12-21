@@ -8,8 +8,10 @@
 	<body>
 		<!--
 			Live byline-less channel lockup: views/age metadata, no card a[href*="/@"].
-			Header identity is live chrome — display name in h1.dynamicTextViewModelH1,
-			@handle text in .ytPageHeaderViewModelContentMetadata (neutral Animal Planet).
+			Header identity is live compact chrome — display name in h1.dynamicTextViewModelH1,
+			@handle plus empty delimiter and subscriber/video counts in
+			.ytPageHeaderViewModelContentMetadata (neutral Animal Planet).
+			Keep the header ContentMetadata compact so textContent joins the handle to a count digit.
 		-->
 		<ytd-app>
 			<div id="content" class="style-scope ytd-app">
@@ -25,15 +27,8 @@
 										<div class="ytSpecAvatarShapeAvatarSizeGiant"></div>
 										<div class="ytPageHeaderViewModelHeadlineInfo">
 											<h1 class="dynamicTextViewModelH1">Animal Planet</h1>
-											<yt-content-metadata-view-model
-												class="ytPageHeaderViewModelContentMetadata"
-											>
-												<div class="ytContentMetadataViewModelMetadataRow">
-													<span class="ytContentMetadataViewModelMetadataText"
-														>@animalplanet</span
-													>
-												</div>
-											</yt-content-metadata-view-model>
+											<!-- prettier-ignore -->
+											<yt-content-metadata-view-model class="ytPageHeaderViewModelContentMetadata"><div class="ytContentMetadataViewModelMetadataRow"><span class="ytContentMetadataViewModelMetadataText">@animalplanet</span><span aria-hidden="true" class="ytContentMetadataViewModelDelimiter"></span><span class="ytContentMetadataViewModelMetadataText">1.2M subscribers</span><span class="ytContentMetadataViewModelMetadataText">48 videos</span></div></yt-content-metadata-view-model>
 										</div>
 									</div>
 								</yt-page-header-view-model>

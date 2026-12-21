@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export type Surface = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
+export type Surface = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel-videos' | 'channel-featured';
 
 /** Default scenario stem shared across surfaces (`<stem>.html`). */
 export const DEFAULT_SCENARIO = 'happy-path';
@@ -21,7 +21,8 @@ export const SURFACE_URLS: Record<Surface, string> = {
 	search: 'https://www.youtube.com/results?search_query=animal+planet',
 	'watch-main': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	'watch-sidebar': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
-	channel: 'https://www.youtube.com/@animalplanet'
+	'channel-videos': 'https://www.youtube.com/@animalplanet',
+	'channel-featured': 'https://www.youtube.com/@animalplanet'
 };
 
 /** Distinctive marker each happy-path fixture must expose after load. */
@@ -30,7 +31,8 @@ export const SURFACE_MARKERS: Record<Surface, string> = {
 	search: 'ytd-video-renderer a#video-title',
 	'watch-main': '#primary-inner #title h1',
 	'watch-sidebar': 'yt-lockup-view-model yt-thumbnail-view-model',
-	channel: 'yt-lockup-view-model a.ytLockupViewModelContentImage'
+	'channel-videos': 'yt-lockup-view-model a.ytLockupViewModelContentImage',
+	'channel-featured': 'ytd-channel-video-player-renderer #metadata-container'
 };
 
 export function fixturePath(surface: Surface, scenario = DEFAULT_SCENARIO): string {
@@ -50,7 +52,7 @@ function bodyHtmlFromFixture(raw: string): string {
 /**
  * Load `_fixtures/<surface>/<scenario>.html` into `document.body`.
  * Happy-path (and most) fixtures are DOM-only for authors (`/@…` links).
- * Watch-main `multi-author` and channel `multi-author` /
+ * Watch-main `multi-author` and channel-videos `multi-author` /
  * `multi-author-missing-ytinitialdata` may also carry script `ytInitialData` when the
  * surface needs JSON (happy-path stays DOM-only).
  * Human preview: each HTML links `_fixtures/human-preview.css` (ignored by this loader).

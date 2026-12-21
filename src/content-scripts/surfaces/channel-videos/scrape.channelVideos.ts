@@ -48,17 +48,3 @@ export function scrapeChannelCard(el: Element): ScrapeResult {
 	const authors = scrapeAuthors(el, videoInfo.id);
 	return { videoId: videoInfo.id, videoTitle: videoInfo.title, authors };
 }
-
-/**
- * Channel featured video: id + title from the title's `/watch?v=` link in the
- * featured metadata area (DOM only). Scoped to `#metadata-container` so player
- * overlay title links are not mistaken for the metadata title. Authors are
- * always empty — author scenarios are out of scope for this change.
- */
-export function scrapeChannelFeatured(el_featured: Element): ScrapeResult {
-	const el_titleLink = el_featured.querySelector('#metadata-container a[href*="/watch?v="]');
-	const videoInfo = videoInfoFromLink(el_titleLink);
-	if (isScrapeFailure(videoInfo)) return videoInfo;
-
-	return { videoId: videoInfo.id, videoTitle: videoInfo.title, authors: [] };
-}

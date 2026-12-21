@@ -1,4 +1,5 @@
-import { injectChannelVideos } from './surfaces/channel/inject.channel';
+import { injectChannelVideos } from './surfaces/channel-videos/inject.channelVideos';
+import { injectChannelFeatured } from './surfaces/channel-featured/inject.channelFeatured';
 import { injectHomeVideos } from './surfaces/home/inject.home';
 import { injectSearchVideos } from './surfaces/search/inject.search';
 import { injectWatchMain } from './surfaces/watch-main/inject.watchMain';
@@ -11,5 +12,8 @@ setInterval(() => {
 	if (path.startsWith('/results')) injectSearchVideos();
 	if (path === '/watch') injectWatchMain();
 	if (path.startsWith('/watch')) injectWatchSidebar();
-	if (path.startsWith('/@') || /^\/channel\/UC[\w-]+/.test(path)) injectChannelVideos();
+	if (path.startsWith('/@') || /^\/channel\/UC[\w-]+/.test(path)) {
+		injectChannelFeatured();
+		injectChannelVideos();
+	}
 }, 1000);

@@ -52,4 +52,66 @@ describe('channel-videos scrape', () => {
 		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
 		expect(result.authors).toEqual([]);
 	});
+
+	it('uses the channel header author when the card has no byline', () => {
+		// arrange
+		loadFixture('channel-videos', 'no-card-author');
+		const el_card = document.querySelector('yt-lockup-view-model');
+		expect(el_card).not.toBeNull();
+		expect(el_card!.querySelector('a[href*="/@"]')).toBeNull();
+		const headerName = document.querySelector('#page-header h1.dynamicTextViewModelH1')?.textContent?.trim();
+		const headerHandle = document
+			.querySelector('#page-header .ytPageHeaderViewModelContentMetadata')
+			?.textContent?.trim();
+
+		// act
+		const result = scrapeChannelCard(el_card!);
+
+		// assert
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBe('cOs8soS_m-I');
+		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([{ alias: 'animalplanet', name: headerName }]);
+		expect(headerHandle).toBe('@animalplanet');
+	});
+
+	it('prefers the card byline when it differs from the header', () => {
+		// arrange
+		loadFixture('channel-videos', 'card-author-differs-from-header');
+		const el_card = document.querySelector('yt-lockup-view-model');
+		expect(el_card).not.toBeNull();
+		const el_cardAuthor = el_card!.querySelector('a[href*="/@"]');
+		expect(el_cardAuthor).not.toBeNull();
+
+		// act
+		const result = scrapeChannelCard(el_card!);
+
+		// assert
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBe('cOs8soS_m-I');
+		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([{ alias: 'wildlifehub', name: 'Wildlife Hub' }]);
+		expect(result.authors[0]?.alias).not.toBe('animalplanet');
+		expect(result.authors[0]?.name).not.toBe('Animal Planet');
+	});
+
+	it('returns empty authors when the card byline and header both miss', () => {
+		// arrange
+		loadFixture('channel-videos', 'no-card-author-missing-header');
+		const el_card = document.querySelector('yt-lockup-view-model');
+		expect(el_card).not.toBeNull();
+		expect(el_card!.querySelector('a[href*="/@"]')).toBeNull();
+
+		// act
+		const result = scrapeChannelCard(el_card!);
+
+		// assert
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBe('cOs8soS_m-I');
+		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([]);
+	});
 });

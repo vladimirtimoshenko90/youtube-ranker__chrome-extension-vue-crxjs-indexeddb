@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { injectChannelVideos } from '@/content-scripts/surfaces/channel-videos/inject.channelVideos';
 import { INJECT_FAILURE_ALERT_CLASS } from '@/content-scripts/injectFailureAlert';
 import { loadFixture } from '../_fixtures/loadFixture';
+import { flushAsyncRender } from '../_helpers/flushAsyncRender';
 import { installChromeStub } from '../_stubs/chrome.stub';
 
 describe('channel-videos inject', () => {
@@ -51,5 +52,39 @@ describe('channel-videos inject', () => {
 		expect(el_root!.querySelector('.author-rating')).toBeNull();
 		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
 		expect(el_target!.querySelector(`[data-reason="missing-author"]`)).toBeNull();
+	});
+
+	it('shows the author rating row when the card byline is missing', async () => {
+		// arrange
+		loadFixture('channel-videos', 'no-card-author');
+		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectChannelVideos();
+		await flushAsyncRender();
+
+		// assert
+		const el_root = el_target!.querySelector('.rating-root');
+		expect(el_root).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).not.toBeNull();
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
+	});
+
+	it('mounts video-only rating UI when the card byline and header both miss', async () => {
+		// arrange
+		loadFixture('channel-videos', 'no-card-author-missing-header');
+		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectChannelVideos();
+		await flushAsyncRender();
+
+		// assert
+		const el_root = el_target!.querySelector('.rating-root');
+		expect(el_root).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).toBeNull();
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
 	});
 });

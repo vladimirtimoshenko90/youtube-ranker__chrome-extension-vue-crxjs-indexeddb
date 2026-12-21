@@ -1,6 +1,8 @@
 /**
  * Thin SW/`chrome.runtime` stub for inject fixture tests.
- * Empty ratings: getVideo / getAuthor → null; list endpoints → [].
+ * getVideo stays empty (unrated). getAuthor returns a stored average so
+ * `.author-rating` can render when scrape identified that alias.
+ * List endpoints → [].
  * Action strings match STORAGE_MESSAGE_ACTIONS / OTHER_MESSAGE_ACTIONS —
  * do not import those modules (they register listeners at load time).
  */
@@ -18,9 +20,19 @@ export function installChromeStub(): void {
 	const sendMessage = async (message: RuntimeMessage): Promise<unknown> => {
 		switch (message.action) {
 			case 'getVideo':
-			case 'getAuthor':
 			case 'getAuthorByName':
 				return null;
+			case 'getAuthor': {
+				const alias = typeof message.params?.alias === 'string' ? message.params.alias : '';
+				if (!alias) return null;
+				return {
+					alias,
+					name: alias,
+					lastUpdated: 0,
+					averageRating: 4,
+					videoCount: 1
+				};
+			}
 			case 'listAuthors':
 			case 'getVideosByAuthor':
 				return [];

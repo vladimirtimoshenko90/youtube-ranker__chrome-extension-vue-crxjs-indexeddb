@@ -13,5 +13,5 @@
 
 ## 3. Featured-video inject implementation — commit boundary: `channel: featured-video inject`
 
-- [ ] 3.1 Extend `injectChannelVideos` in `src/content-scripts/surfaces/channel/inject.channel.ts` with the featured-video step (inject target `#metadata-container`, read-only `injectRatings('channel', …)`, `injectFailureAlert` on scrape failure, skip when `.rating-root` already present, no alert when the featured renderer or its target is absent) and verify the full channel set is green (`npm test`)
-- [ ] 3.2 Run the full suite (`npm test`) and the project build/lint to confirm every test is green and nothing outside the channel surface regressed
+- [x] 3.1 Extend `injectChannelVideos` in `src/content-scripts/surfaces/channel/inject.channel.ts` with the featured-video step (inject target `#metadata-container`, read-only `injectRatings('channel', …)`, `injectFailureAlert` on scrape failure, skip when `.rating-root` already present, no alert when the featured renderer or its target is absent) and verify the full channel set is green (`npm test`)
+- [x] 3.2 Run the full suite (`npm test`) and the project build/lint to confirm every test is green and nothing outside the channel surface regressed

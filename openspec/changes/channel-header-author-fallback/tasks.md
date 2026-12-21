@@ -28,8 +28,8 @@ Apply in order (**TDD**: red → green). Each `##` section is a commit boundary.
 
 ## 4. Green — header handle only
 
-- [ ] 4.1 Update the channel header reader in `scrape.channelVideos.ts` to take the alias from the live `@handle` text under `#page-header`, not from concatenated `.ytPageHeaderViewModelContentMetadata` `textContent`; verify the reader still requires display name plus handle and still rejects `UC…`
-- [ ] 4.2 Run `npm test` and verify the live-header no-card-author scrape test returns alias `animalplanet`, mismatch still returns the card author, collab still returns JSON co-authors, and header-miss still returns `authors: []`
+- [x] 4.1 Update the channel header reader in `scrape.channelVideos.ts` to take the alias from the live `@handle` text under `#page-header`, not from concatenated `.ytPageHeaderViewModelContentMetadata` `textContent`; verify the reader still requires display name plus handle and still rejects `UC…`
+- [x] 4.2 Run `npm test` and verify the live-header no-card-author scrape test returns alias `animalplanet`, mismatch still returns the card author, collab still returns JSON co-authors, and header-miss still returns `authors: []`
 
 ## 5. Green — card byline, else header
 

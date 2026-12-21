@@ -80,5 +80,6 @@ describe('channel featured scrape', () => {
 		if ('reason' in result) return;
 		expect(result.videoId).toBe('5Z5z9s-A7Vk');
 		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([]);
 	});
 });

@@ -9,7 +9,7 @@
 
 ## 2. Featured-video scrape implementation — commit boundary: `channel: featured-video scrape`
 
-- [ ] 2.1 Implement `scrapeChannelFeatured` in `src/content-scripts/surfaces/channel/scrape.channel.ts` (DOM-only: `videoInfoFromLink` on the title anchor, `authorFromDom` on the byline, empty authors tolerated) and verify the featured scrape tests pass and the featured inject tests are the only remaining failures (`npm test`)
+- [ ] 2.1 Implement `scrapeChannelFeatured` in `src/content-scripts/surfaces/channel/scrape.channel.ts` (DOM-only: `videoInfoFromLink` on the title anchor; authors always empty — author scenarios out of scope) and verify the featured scrape test passes and the featured inject tests are the only remaining failures (`npm test`)
 
 ## 3. Featured-video inject implementation — commit boundary: `channel: featured-video inject`
 

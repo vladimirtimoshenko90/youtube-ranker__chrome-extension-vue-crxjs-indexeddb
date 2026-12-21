@@ -6,7 +6,7 @@ On a channel's Home tab the large featured video at the top shows no rating badg
 
 ## What Changes
 
-- Extend the channel surface handler to also cover the featured-video location on channel pages: scrape the featured video (`ytd-channel-video-player-renderer`: video id + title from the title's `/watch?v=` link; author from the featured video's own byline `/@…` link when present, otherwise an empty authors list) and mount the same read-only rating widget used on channel cards.
+- Extend the channel surface handler to also cover the featured-video location on channel pages: scrape the featured video (`ytd-channel-video-player-renderer`: video id + title from the title's `/watch?v=` link; no author identity — author scenarios are out of scope for this change) and mount the same read-only rating widget used on channel cards.
 - Add a DOM fixture for the featured video (derived from the provided live snapshot, truncated to the relevant chrome) plus failing-first scrape and inject tests in the existing `tests/content-scripts/channel/` sets (TDD order).
 - No storage, service-worker, or pages changes: the featured video reuses the existing channel rating widget and existing `serviceWorkerClient` message actions.
 
@@ -18,7 +18,7 @@ On a channel's Home tab the large featured video at the top shows no rating badg
 
 ### Modified Capabilities
 
-- `surface-injection`: the channel surface gains a second injection location (featured video). Requirements change to cover scraping and injecting on the featured player in addition to channel lockup cards, including the author-less tolerated case and fixture checks.
+- `surface-injection`: the channel surface gains a second injection location (featured video). Requirements change to cover scraping (video id and title only — no author identity) and injecting on the featured player in addition to channel lockup cards, with fixture checks. The featured step reuses the surface's existing inject-failure alert path (no new alert requirements).
 
 ## Out of Scope
 
@@ -26,6 +26,8 @@ On a channel's Home tab the large featured video at the top shows no rating badg
 - Reliability fixes to existing channel-card injection (tracked under YRC-41 stabilization work).
 - Other not-yet-covered surfaces (channel search sub-page YRC-20, history YRC-28, playlist YRC-30).
 - Any change to author keying or storage shape.
+- Author scenarios for the featured video (byline alias, author-less handling): the featured scrape reads id and title only.
+- Featured-specific inject-failure-alert tests: the featured step reuses the shared alert path covered by the surface-injection spec.
 
 ## Impact
 

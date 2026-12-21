@@ -10,7 +10,7 @@
 - When a **single-author** card has video id/title but no card `/@…` author link, scrape the channel page header for display name plus `@handle` text and use that as the card author.
 - Keep the existing channel author-less mount when the header also cannot yield an alias.
 - Add channel fixtures and scrape/inject unit tests for: no-card-author header fallback; card `/@…` winning when the header handle differs; single-author empty authors when the card byline and header both miss.
-- Pin the header reader so it can parse both live header handle chrome and the existing channel-videos fixture header spine. Collab cards must not take the header as a co-author source.
+- Pin the header reader to live channel header chrome: display name from `#page-header` plus `@handle` text in `.ytPageHeaderViewModelContentMetadata`. Collab cards must not take the header as a co-author source.
 - Update `multi-author-ratings` and `surface-injection` so channel single-author scrape may use the header handle after a card DOM miss, and so card `/@…` still wins when present.
 - Update the `loadFixture` author-source comment so it is no longer described as DOM-only `/@…` for every channel fixture.
 

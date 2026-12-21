@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Channel single-author cards may use the page header author
-On the channel surface, when a card is single-author shaped and has no card DOM `/@…` author link, channel scrape MUST take one author from the channel page header: display name plus `@handle` text. The alias MUST be the handle without a leading `@` and MUST NOT be a YouTube channel id (`UC…`). Header fallback MUST NOT run on collab-shaped cards and MUST NOT invent an alias from a display name alone.
+On the channel surface, when a card is single-author shaped and has no card DOM `/@…` author link, channel scrape MUST take one author from the channel page header: display name plus live `@handle` text in `.ytPageHeaderViewModelContentMetadata`. The alias MUST be the handle without a leading `@` and MUST NOT be a YouTube channel id (`UC…`). Header fallback MUST NOT run on collab-shaped cards and MUST NOT invent an alias from a display name alone.
 
 #### Scenario: Single-author card without byline uses header handle
 - **WHEN** channel scrape runs on a single-author shaped card with video id/title, no card DOM `/@…` author link, and the channel page header exposes a display name and `@handle` text
@@ -20,7 +20,7 @@ On the channel surface, when a card is single-author shaped and has no card DOM 
 ## MODIFIED Requirements
 
 ### Requirement: Inject expects scrapable authors (current default)
-Home, search, and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Home and search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Channel MUST classify single vs multi, then use DOM `/@…` (single, with channel page header name + `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
+Home, search, and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Home and search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Channel MUST classify single vs multi, then use DOM `/@…` (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
 - **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link

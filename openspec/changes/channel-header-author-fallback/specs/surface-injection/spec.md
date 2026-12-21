@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Channel no-card-author fixture mirrors live byline-less cards
-The channel no-card-author fixture MUST mirror live byline-less single-author lockups: title `/watch?v=` link, inject target, views/age metadata, no card DOM `/@…` author anchors, and a `#page-header` display name plus live-like `@handle` text. It MUST NOT invent card DOM `/@…` author anchors. The fixture must remain neutral content.
+The channel no-card-author fixture MUST mirror live byline-less single-author lockups: title `/watch?v=` link, inject target, views/age metadata, no card DOM `/@…` author anchors, and a `#page-header` display name plus live `@handle` text in `.ytPageHeaderViewModelContentMetadata`. It MUST NOT invent card DOM `/@…` author anchors. The fixture must remain neutral content.
 
 #### Scenario: No-card-author fixture has no card /@ author links
 - **WHEN** the channel no-card-author fixture is loaded
@@ -41,7 +41,7 @@ The channel no-card-author-missing-header fixture MUST mirror a byline-less sing
 ## MODIFIED Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main and channel as below. Home and search authors MUST come from DOM `/@…` only. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…`, then channel page header display name + `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Search and watch-sidebar MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
+Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main and channel as below. Home and search authors MUST come from DOM `/@…` only. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…`, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Search and watch-sidebar MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases

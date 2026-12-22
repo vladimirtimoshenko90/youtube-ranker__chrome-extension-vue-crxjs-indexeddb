@@ -38,10 +38,10 @@
 	<div class="channel-header">
 		<div v-if="hasVideos" class="author-rating">
 			<span v-if="author?.averageRating != null" class="author-average">
-				<Rating :model-value="author?.averageRating ?? null" :star-size="15" readonly />
+				<Rating :model-value="author?.averageRating ?? null" :star-size="24" readonly />
 			</span>
 			<button class="author-overview" type="button" @click.stop.prevent="openAuthorOverview">
-				<ExternalLink :size="14" />
+				<ExternalLink :size="18" />
 			</button>
 		</div>
 	</div>
@@ -49,14 +49,14 @@
 
 <style scoped lang="scss">
 	.channel-header {
-		display: inline-flex;
-		align-items: center;
+		display: block;
+		margin-top: 10px;
 	}
 
 	.author-rating {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
+		gap: 6px;
 	}
 
 	.author-overview {

@@ -14,11 +14,17 @@
 
 	export type RatingsInjectContext = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
 
-	const props = defineProps<{
-		context: RatingsInjectContext;
-		readOnly: boolean;
-		data: ScrapedVideoData;
-	}>();
+	const props = withDefaults(
+		defineProps<{
+			context: RatingsInjectContext;
+			readOnly: boolean;
+			data: ScrapedVideoData;
+			hideAuthors?: boolean;
+		}>(),
+		{
+			hideAuthors: false
+		}
+	);
 
 	const video = ref<VideoReview | null>(null);
 	const authors = ref<AuthorReview[]>([]);
@@ -39,24 +45,25 @@
 			props.data.authors.map(({ alias, name }) => ({ alias, name }))
 		);
 		void loadVideo();
-		void loadAuthors();
+		if (!props.hideAuthors) void loadAuthors();
 	};
 
 	const handleDeleteRating = async () => {
 		if (!confirm(`Remove your rating for "${props.data.videoTitle}"?`)) return;
 		await swClient.deleteVideoReview(props.data.videoId);
 		video.value = null;
-		void loadAuthors();
+		if (!props.hideAuthors) void loadAuthors();
 	};
 
 	onMounted(() => {
 		void loadVideo();
-		void loadAuthors();
+		if (!props.hideAuthors) void loadAuthors();
 	});
 
 	useServiceWorkerEvent<AuthorReviewChangedPayload>(
 		SERVICE_WORKER_NOTIFICATION_TYPES.AUTHOR_REVIEW_CHANGED,
 		({ entity, authorAlias }) => {
+			if (props.hideAuthors) return;
 			if (!props.data.authors.some((a) => a.alias === authorAlias)) return;
 			authors.value = entity
 				? [...authors.value.filter((a) => a.alias !== authorAlias), entity]

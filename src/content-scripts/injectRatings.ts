@@ -8,7 +8,8 @@ export function injectRatings(
 	el_injectInto: Element,
 	context: RatingsInjectContext,
 	readOnly: boolean,
-	videoData: ScrapedVideoData
+	videoData: ScrapedVideoData,
+	hideAuthors = false
 ): void {
 	removeInjectFailureAlert(el_injectInto);
 
@@ -18,7 +19,8 @@ export function injectRatings(
 	const app = createApp(VideoRatingsInject, {
 		data: videoData,
 		context,
-		readOnly
+		readOnly,
+		hideAuthors
 	});
 
 	app.mount(el_root);

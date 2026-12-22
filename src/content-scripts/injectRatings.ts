@@ -8,8 +8,8 @@ export function injectRatings(
 	el_injectInto: Element,
 	context: RatingsInjectContext,
 	readOnly: boolean,
-	videoData: ScrapedVideoData,
-	hideAuthors = false
+	hideAuthors: boolean,
+	videoData: ScrapedVideoData
 ): void {
 	removeInjectFailureAlert(el_injectInto);
 

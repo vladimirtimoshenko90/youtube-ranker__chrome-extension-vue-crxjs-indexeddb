@@ -14,17 +14,12 @@
 
 	export type RatingsInjectContext = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
 
-	const props = withDefaults(
-		defineProps<{
-			context: RatingsInjectContext;
-			readOnly: boolean;
-			data: ScrapedVideoData;
-			hideAuthors?: boolean;
-		}>(),
-		{
-			hideAuthors: false
-		}
-	);
+	const props = defineProps<{
+		context: RatingsInjectContext;
+		readOnly: boolean;
+		hideAuthors: boolean;
+		data: ScrapedVideoData;
+	}>();
 
 	const video = ref<VideoReview | null>(null);
 	const authors = ref<AuthorReview[]>([]);

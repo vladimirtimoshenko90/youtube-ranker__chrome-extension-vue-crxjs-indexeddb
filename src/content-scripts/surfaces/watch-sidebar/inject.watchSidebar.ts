@@ -16,6 +16,6 @@ export function injectWatchSidebar() {
 			return;
 		}
 
-		injectRatings(el_injectInto, 'watch-sidebar', true, scrape);
+		injectRatings(el_injectInto, 'watch-sidebar', true, false, scrape);
 	});
 }

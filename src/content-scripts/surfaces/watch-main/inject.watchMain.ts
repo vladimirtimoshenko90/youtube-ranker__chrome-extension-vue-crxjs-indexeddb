@@ -13,5 +13,5 @@ export function injectWatchMain() {
 		return;
 	}
 
-	injectRatings(el_injectInto, 'watch-main', false, scrape);
+	injectRatings(el_injectInto, 'watch-main', false, false, scrape);
 }

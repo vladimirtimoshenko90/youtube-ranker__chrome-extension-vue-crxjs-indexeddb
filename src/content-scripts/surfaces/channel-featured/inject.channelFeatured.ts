@@ -23,5 +23,5 @@ export function injectChannelFeatured() {
 		return;
 	}
 
-	injectRatings(el_injectInto, 'channel', true, scrape, true);
+	injectRatings(el_injectInto, 'channel', true, true, scrape);
 }

@@ -13,6 +13,6 @@ export function injectSearchVideos() {
 			return;
 		}
 
-		injectRatings(el_video, 'search', true, scrape);
+		injectRatings(el_video, 'search', true, false, scrape);
 	});
 }

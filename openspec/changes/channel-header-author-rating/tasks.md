@@ -18,7 +18,7 @@ Apply in order (**TDD**: red → green). Each `##` section is a commit boundary.
 
 ## 3. Green — channel video widgets stay video-only
 
-- [x] 3.1 Add a `hideAuthors` flag to `injectRatings` / `VideoRatingsInject` as the last argument, defaulting to today’s author load-and-show behavior; when the flag is on, skip `loadAuthors` on mount and in save/delete handlers, and ignore `AUTHOR_REVIEW_CHANGED` so `VideoRatings` authors stay empty across author-review notifications; verify home, search, and watch inject paths still compile against the default
+- [x] 3.1 Add a required `hideAuthors` flag to `injectRatings` after `readOnly` and before the scrape payload, with no default, and the same required prop on `VideoRatingsInject`; when the flag is on, skip `loadAuthors` on mount and in save/delete handlers, and ignore `AUTHOR_REVIEW_CHANGED` so `VideoRatings` authors stay empty across author-review notifications; pass `hideAuthors: false` from home, search, and watch inject paths so those widgets keep loading and showing authors
 - [x] 3.2 Pass `hideAuthors: true` from `injectChannelVideos` and `injectChannelFeatured` so those mounts load only the video review, pass no authors into `VideoRatings`, and stay video-only after a later author-review notification for a scraped alias; leave scrape payloads unchanged; verify channel card scrape still returns authors
 - [x] 3.3 Run `npm test` and verify the updated channel card inject tests pass, including no `.author-rating` on mounted cards, featured inject tests pass, channel scrape tests stay green, and header inject tests remain the failing set
 

@@ -40,9 +40,9 @@ Live channel header chrome is `#page-header` → `h1.dynamicTextViewModelH1` plu
    *Alt rejected:* keep showing author averages on cards and also in the header — that is the duplication this change removes.
 
 4. **Make video inject author display configurable; channel hides authors**  
-   Extend `injectRatings` / `VideoRatingsInject` with a `hideAuthors` flag as the last argument, defaulting to today’s show-authors behavior. When `hideAuthors` is true, those mounts skip author loading, pass an empty authors list into `VideoRatings`, skip author reloads in later save/delete handlers, and ignore `AUTHOR_REVIEW_CHANGED` even when the alias is still in scraped `data.authors`. Leave scrape payloads unchanged. Channel card and featured inject pass `hideAuthors: true`. Home, search, and watch stay on the default. Channel widgets are read-only, but the flag should stay consistent.  
+   Extend `injectRatings` with a required `hideAuthors` flag after `readOnly` and before the scrape payload, with no default. `VideoRatingsInject` takes the same required `hideAuthors` prop. When `hideAuthors` is true, those mounts skip author loading, pass an empty authors list into `VideoRatings`, skip author reloads in later save/delete handlers, and ignore `AUTHOR_REVIEW_CHANGED` even when the alias is still in scraped `data.authors`. Leave scrape payloads unchanged. Channel card and featured inject pass `hideAuthors: true`. Home, search, and watch pass `hideAuthors: false`. Channel widgets are read-only, but the flag should stay consistent.  
    *Alt rejected:* strip authors from channel scrape results — the proposal keeps scrape for possible later use.  
-   *Alt rejected:* infer the flag from `context === 'channel'` only — an explicit flag matches the requested configurability and keeps the default path unchanged.
+   *Alt rejected:* infer the flag from `context === 'channel'` only — an explicit required flag keeps each inject path’s author UI choice visible at the call site.
 
 5. **Mount the header widget even when there is no average yet**  
    After a successful header identity read, mount once, call `getAuthor` once, hide stars and the link unless `averageRating` is numeric, and listen for `AUTHOR_REVIEW_CHANGED` for that alias. A later rating can then appear without waiting for a header DOM rebuild.  

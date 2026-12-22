@@ -3,22 +3,27 @@
 ## ADDED Requirements
 
 ### Requirement: Channel header loads the page author review once
-On a channel page, the header author-rating widget MUST load the page author’s stored review once for that header mount. The handler MUST mount that widget after a successful header identity read even when the author has no numeric average.
+On a channel page, the header author-rating widget MUST load the page author’s stored review once for that header mount. The handler MUST mount that widget after a successful header identity read even when the author has no stored review, `videoCount` 0, or `averageRating` null.
 
 #### Scenario: Unrated page author still mounts the header widget
-- **WHEN** the channel header handler runs for a readable header alias whose AuthorReview is missing or has `averageRating` null
+- **WHEN** the channel header handler runs for a readable header alias whose AuthorReview is missing, has `videoCount` 0, or has `averageRating` null
 - **THEN** a header author-rating widget is present for that alias
 
 ### Requirement: Channel header shows the page author average once
-When the header author has a numeric `averageRating`, the widget MUST show that average and an overview link for the same alias. When the author has no numeric average, the widget MUST show neither the average nor the overview link.
+When the header author has `videoCount` greater than 0, the widget MUST show an overview link for that alias. When that author also has a numeric `averageRating`, the widget MUST show that average. When `averageRating` is null, the widget MUST NOT display an author average. When the AuthorReview is missing or `videoCount` is 0, the widget MUST show neither the average nor the overview link.
 
 #### Scenario: Rated page author shows average and overview link
-- **WHEN** the channel header handler mounts for a header alias whose AuthorReview has a numeric `averageRating`
+- **WHEN** the channel header handler mounts for a header alias whose AuthorReview has `videoCount` greater than 0 and a numeric `averageRating`
 - **THEN** the header widget displays that author’s average
 - **AND** the header widget shows an overview link for that alias
 
+#### Scenario: Skip-only page author shows overview without stars
+- **WHEN** the channel header handler mounts for a header alias whose AuthorReview has `videoCount` greater than 0 and `averageRating` null
+- **THEN** the header widget does not display an author average
+- **AND** the header widget shows an overview link for that alias
+
 #### Scenario: Unrated page author hides average and link
-- **WHEN** the channel header handler mounts for a header alias with no AuthorReview, or with `averageRating` null
+- **WHEN** the channel header handler mounts for a header alias with no AuthorReview, or with `videoCount` 0
 - **THEN** the header widget does not display an author average
 - **AND** the header widget does not show an overview link
 
@@ -34,15 +39,20 @@ The channel header author-rating widget MUST stay read-only.
 - **THEN** no editable rating controls are present in that widget
 
 ### Requirement: Channel header author rating updates in place
-When a mounted channel header author-rating widget is notified that the AuthorReview for its header alias changed, it MUST refresh the displayed average and overview link according to the numeric `averageRating` rule.
+When a mounted channel header author-rating widget is notified that the AuthorReview for its header alias changed, it MUST refresh the displayed average and overview link according to the `videoCount` and numeric `averageRating` rules.
 
 #### Scenario: Later rating reveals the header average
-- **WHEN** a mounted header widget for alias A is showing no average and AuthorReview A later gains a numeric `averageRating`
+- **WHEN** a mounted header widget for alias A is showing no average and AuthorReview A later gains a numeric `averageRating` and `videoCount` greater than 0
 - **THEN** the header widget displays that average
 - **AND** the header widget shows an overview link for alias A
 
-#### Scenario: Cleared average hides the header rating
-- **WHEN** a mounted header widget for alias A is showing a numeric average and AuthorReview A later has `averageRating` null
+#### Scenario: Cleared average hides the header stars
+- **WHEN** a mounted header widget for alias A is showing a numeric average and AuthorReview A later has `averageRating` null and `videoCount` greater than 0
+- **THEN** the header widget no longer displays an author average
+- **AND** the header widget still shows an overview link for alias A
+
+#### Scenario: Last linked video gone hides average and link
+- **WHEN** a mounted header widget for alias A later has no AuthorReview, or `videoCount` 0
 - **THEN** the header widget no longer displays an author average
 - **AND** the header widget no longer shows an overview link
 

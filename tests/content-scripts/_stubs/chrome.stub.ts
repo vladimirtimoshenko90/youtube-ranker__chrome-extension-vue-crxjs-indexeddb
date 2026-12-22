@@ -3,6 +3,7 @@
  * getVideo stays empty (unrated). getAuthor returns a stored average so
  * `.author-rating` can render when scrape identified that alias.
  * Pass `storedAverageAliases` to return an average only for those aliases.
+ * Pass `skipOnlyAliases` to return `videoCount` greater than 0 with `averageRating` null.
  * List endpoints → [].
  * Action strings match STORAGE_MESSAGE_ACTIONS / OTHER_MESSAGE_ACTIONS —
  * do not import those modules (they register listeners at load time).
@@ -17,11 +18,13 @@ type MessageListener = (message: unknown, sender: unknown, sendResponse: (respon
 
 type ChromeStubOptions = {
 	storedAverageAliases?: string[];
+	skipOnlyAliases?: string[];
 };
 
 export function installChromeStub(options: ChromeStubOptions = {}): void {
 	const listeners = new Set<MessageListener>();
 	const storedAverageAliases = options.storedAverageAliases;
+	const skipOnlyAliases = options.skipOnlyAliases;
 
 	const sendMessage = async (message: RuntimeMessage): Promise<unknown> => {
 		switch (message.action) {
@@ -31,6 +34,15 @@ export function installChromeStub(options: ChromeStubOptions = {}): void {
 			case 'getAuthor': {
 				const alias = typeof message.params?.alias === 'string' ? message.params.alias : '';
 				if (!alias) return null;
+				if (skipOnlyAliases?.includes(alias)) {
+					return {
+						alias,
+						name: alias,
+						lastUpdated: 0,
+						averageRating: null,
+						videoCount: 1
+					};
+				}
 				if (storedAverageAliases && !storedAverageAliases.includes(alias)) return null;
 				return {
 					alias,

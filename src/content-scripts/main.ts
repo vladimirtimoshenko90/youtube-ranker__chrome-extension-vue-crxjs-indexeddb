@@ -1,3 +1,4 @@
+import { injectChannelHeader } from './surfaces/channel-header/inject.channelHeader';
 import { injectChannelVideos } from './surfaces/channel-videos/inject.channelVideos';
 import { injectChannelFeatured } from './surfaces/channel-featured/inject.channelFeatured';
 import { injectHomeVideos } from './surfaces/home/inject.home';
@@ -13,6 +14,7 @@ setInterval(() => {
 	if (path === '/watch') injectWatchMain();
 	if (path.startsWith('/watch')) injectWatchSidebar();
 	if (path.startsWith('/@') || /^\/channel\/UC[\w-]+/.test(path)) {
+		injectChannelHeader();
 		injectChannelFeatured();
 		injectChannelVideos();
 	}

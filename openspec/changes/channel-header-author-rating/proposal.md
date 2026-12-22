@@ -6,11 +6,11 @@
 
 ## What Changes
 
-- Add a channel-page header injection that reads the page author’s handle from live `#page-header` chrome, loads that author’s stored review once, and shows the numeric average plus a small overview-link icon only when a numeric `averageRating` exists.
+- Add a channel-page header injection that reads the page author’s handle from live `#page-header` chrome, loads that author’s stored review once, shows a small overview-link icon when `videoCount` is greater than 0, and shows the numeric average only when a numeric `averageRating` exists.
 - Show that header rating on every channel tab whose page header is present. Reuse the existing content-script interval: inject when the header widget is missing, skip when it is already mounted, and replace a stale widget if the mounted alias no longer matches the current header author.
 - Keep channel video-card and featured-video widgets read-only and video-only. Those widgets MUST NOT load or display author ratings. Channel card author scrape stays in place, including header fallback and collab `ytInitialData`.
 - If the header cannot yield a usable `@handle`, skip silently and do not mount an inject-failure alert on the channel header.
-- Update channel inject tests so cards no longer expect an author-average row, and add header inject fixture tests that cover mount plus stored-average show/hide only. Scrape tests stay as they are.
+- Update channel inject tests so cards no longer expect an author-average row, and add header inject fixture tests that cover mount, stored-average show, skip-only overview without stars, and missing-author hide. Scrape tests stay as they are.
 
 ### Out of scope
 
@@ -31,7 +31,7 @@
 ### Modified Capabilities
 
 - `surface-injection`: Channel pages gain a header author-rating injection location; channel card and featured video widgets stay video-only; header inject follows the existing missing-then-inject handler pattern and does not use the inject-failure alert.
-- `multi-author-ratings`: Channel video widgets no longer display author averages; the channel header shows the page author’s average and overview link only when a numeric average exists. Other surfaces keep per-video author-average rows.
+- `multi-author-ratings`: Channel video widgets no longer display author averages; the channel header shows the page author’s overview link when `videoCount` is greater than 0, and shows the average only when a numeric average exists. Other surfaces keep per-video author-average rows.
 
 ## Impact
 

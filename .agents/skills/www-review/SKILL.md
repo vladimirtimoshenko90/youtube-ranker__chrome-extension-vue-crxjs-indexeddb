@@ -1,9 +1,9 @@
 ---
-name: www-code-review
+name: www-review
 description: >-
   Read-only review of uncommitted work: correctness, fit, and tech-debt risk.
   When an OpenSpec change is open, also check task coverage against that
-  change. Use when the user asks for www-code-review, www-openspec-review,
+  change. Use when the user asks for www-review, www-openspec-review,
   OpenSpec review, OpenSpec code review, code review, review
   pending/uncommitted changes before commit, or when an implementing agent
   wants a cold second opinion so a dirty commit is avoided. Optional
@@ -12,7 +12,7 @@ description: >-
 disable-model-invocation: true
 ---
 
-# www-code-review
+# www-review
 
 **Job:** Review uncommitted changes for bugs, fit, and debt. If an OpenSpec
 change is open, also check missing code vs the slice. Write a clear résumé.
@@ -30,7 +30,7 @@ re-derive from git, and from OpenSpec when a change is open.
 
 Review **one** checkout only. Worktrees are optional.
 
-The skill name alone (`/www-code-review`) is **no parameter**. The only
+The skill name alone (`/www-review`) is **no parameter**. The only
 supported parameter is a worktree **folder** name (e.g.
 `www-review-reply`). Branch names and OpenSpec change names are not
 parameters.

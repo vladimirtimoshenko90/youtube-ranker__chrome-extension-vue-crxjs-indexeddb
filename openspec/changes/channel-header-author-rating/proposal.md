@@ -10,7 +10,7 @@
 - Show that header rating on every channel tab whose page header is present. Reuse the existing content-script interval: inject when the header widget is missing, skip when it is already mounted, and replace a stale widget if the mounted alias no longer matches the current header author.
 - Keep channel video-card and featured-video widgets read-only and video-only. Those widgets MUST NOT load or display author ratings. Channel card author scrape stays in place, including header fallback and collab `ytInitialData`.
 - If the header cannot yield a usable `@handle`, skip silently and do not mount an inject-failure alert on the channel header.
-- Update channel inject tests so cards no longer expect an author-average row and do not look up author reviews, and add header inject fixture tests. Scrape tests stay as they are.
+- Update channel inject tests so cards no longer expect an author-average row, and add header inject fixture tests that cover mount plus stored-average show/hide only. Scrape tests stay as they are.
 
 ### Out of scope
 
@@ -36,6 +36,6 @@
 ## Impact
 
 - **Primary layer:** `content-scripts` (new channel header handler, `main.ts` poll, channel video/featured inject config). Shared rating UI may gain a hide-authors switch; overview navigation reuses existing `openAuthorOverview`.
-- **Tests / fixtures:** `tests/content-scripts/channel-videos/` inject tests; new header inject tests; reuse the live-header `no-card-author` fixture chrome. Channel scrape tests unchanged.
+- **Tests / fixtures:** `tests/content-scripts/channel-videos/` inject tests; new header inject tests for mount and stored-average show/hide; reuse the live-header `no-card-author` fixture chrome. Channel scrape tests unchanged.
 - **Specs:** delta updates to `surface-injection` and `multi-author-ratings`.
 - No service-worker, pages, or IndexedDB schema changes.

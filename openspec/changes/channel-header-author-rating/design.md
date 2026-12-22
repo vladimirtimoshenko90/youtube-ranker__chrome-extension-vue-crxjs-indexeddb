@@ -15,7 +15,7 @@ Live channel header chrome is `#page-header` → `h1.dynamicTextViewModelH1` plu
 - One header author-rating mount per channel page, using the existing interval and missing-then-inject pattern.
 - Channel card and featured widgets stay video-only and stop loading author reviews.
 - Share one live header handle reader between card scrape fallback and header inject.
-- Honest fixture tests: cards no longer show author rows or look up authors; header tests use live ContentMetadata chrome.
+- Honest fixture tests: cards no longer show author rows; header tests use live ContentMetadata chrome and cover only mount plus stored-average show/hide.
 
 **Non-Goals:**
 
@@ -53,7 +53,7 @@ Live channel header chrome is `#page-header` → `h1.dynamicTextViewModelH1` plu
    *Alt rejected:* skip whenever any header widget exists — SPA channel switches can reuse the header node.
 
 7. **Tests and fixtures**  
-   Keep channel scrape tests. In a first test commit, extend the existing channel-card inject tests so each mounted `.rating-root` also asserts no `.author-rating` after a flush. Do not add extra channel-card inject cases for the missing author row. Extend the existing featured inject tests the same way; that check is regression coverage and is already true because featured scrape returns `authors: []`. In a later test commit, add header inject tests on `no-card-author` (live ContentMetadata): rated author shows average + overview control and `getAuthor` / `data-author-alias` is `animalplanet` (stub averages only for that alias); unrated/null average still mounts the widget and hides both; second call does not duplicate; absent `#page-header` (remove the node after loading `no-card-author`) skips with no alert; missing handle skips with no alert; later miss removes a mounted widget; alias change replaces the widget; overview click opens that alias; a later author-review notification can reveal or hide the average. Reuse `no-card-author-missing-header` for the handle-miss path. Do not drive header tests from happy-path or featured fixtures that still use HeadlineMetadata. Extend the chrome stub in that later test commit so tests can return `averageRating: null`, record `getAuthor` aliases, record `openAuthorOverview` aliases, and deliver author-review notifications. Follow existing `tests/content-scripts/` layout, AAA labels, and `flushAsyncRender` for Vue loads.
+   Keep channel scrape tests. In a first test commit, extend the existing channel-card inject tests so each mounted `.rating-root` also asserts no `.author-rating` after a flush. Do not add extra channel-card inject cases for the missing author row. Extend the existing featured inject tests the same way; that check is regression coverage and is already true because featured scrape returns `authors: []`. In a later test commit, add header inject tests on `no-card-author` (live ContentMetadata) covering only: the header widget mounts under `#page-header`; a stored average shows `.author-rating`; a missing storage average still mounts the widget and hides `.author-rating`. Do not add header fixture cases for skip, remount, overview click, alias stamp, or author-review notifications. Do not drive header tests from happy-path or featured fixtures that still use HeadlineMetadata. The unrated header case uses `storedAverageAliases: []` so `getAuthor` returns no average. Follow existing `tests/content-scripts/` layout, AAA labels, and `flushAsyncRender` for Vue loads.
 
 ## Risks / Trade-offs
 

@@ -128,7 +128,8 @@ Home, search, and watch-main MUST require at least one author alias to mount; ot
 
 #### Scenario: Channel single-author uses header handle after card byline miss
 - **WHEN** channel card chrome is single-author shaped, the card has no DOM `/@…` author link, and the channel page header exposes a display name and `@handle` text
-- **THEN** scrape uses that header alias so the readonly widget can show author-average UI when that author has a stored average
+- **THEN** scrape uses that header alias
+- **AND** the channel card widget does not show author-average UI
 
 #### Scenario: Channel tab under /channel/ path
 - **WHEN** the user is on a channel videos URL whose path is `/channel/UC…` (not only `/@…`) and a card scrape yields video id/title plus an author `/@…` alias from explicit DOM
@@ -200,18 +201,23 @@ An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric rati
 - **AND** AuthorReview B’s `averageRating` and `videoCount` no longer include V (or B is deleted if V was B’s last linked video)
 
 ### Requirement: Display all co-author averages on rating UI
-When the rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. When given no authors, it MUST show video rating UI and MUST NOT render author-average rows.
+When a home, search, watch-main, or watch-sidebar rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. Channel-page video widgets MUST show video rating UI and MUST NOT render author-average rows. When given no authors, a rating widget MUST show video rating UI and MUST NOT render author-average rows.
 
 #### Scenario: Collab card shows every author average
-- **WHEN** a video with authors A and B is shown on an inject or watch surface and both authors have stored averages
+- **WHEN** a video with authors A and B is shown on a home, search, or watch surface and both authors have stored averages
 - **THEN** the UI displays A’s average and B’s average
 
 #### Scenario: Single-author card shows one average
-- **WHEN** a video with exactly one author is shown and that author has a stored average
+- **WHEN** a video with exactly one author is shown on a home, search, or watch surface and that author has a stored average
 - **THEN** the UI displays that one author average
 
 #### Scenario: Empty authors omit author-average UI
 - **WHEN** the rating widget is mounted with an empty authors list
+- **THEN** video rating UI is shown
+- **AND** no author-average rating row is rendered
+
+#### Scenario: Channel video widget omits author averages
+- **WHEN** a channel lockup-card or featured-video widget is shown for a video whose authors have stored averages
 - **THEN** video rating UI is shown
 - **AND** no author-average rating row is rendered
 
@@ -279,3 +285,70 @@ Each AuthorReview MUST use `alias` as its primary key. The stored value MUST be 
 #### Scenario: Overview opens author by alias
 - **WHEN** the user opens an author overview for a stored author
 - **THEN** navigation identifies that author by `alias` (not by a channel id query param)
+
+### Requirement: Channel header loads the page author review once
+On a channel page, the header author-rating widget MUST load the page author’s stored review once for that header mount. The handler MUST mount that widget after a successful header identity read even when the author has no stored review, `videoCount` 0, or `averageRating` null.
+
+#### Scenario: Unrated page author still mounts the header widget
+- **WHEN** the channel header handler runs for a readable header alias whose AuthorReview is missing, has `videoCount` 0, or has `averageRating` null
+- **THEN** a header author-rating widget is present for that alias
+
+### Requirement: Channel header shows the page author average once
+When the header author has `videoCount` greater than 0, the widget MUST show an overview link for that alias. When that author also has a numeric `averageRating`, the widget MUST show that average. When `averageRating` is null, the widget MUST NOT display an author average. When the AuthorReview is missing or `videoCount` is 0, the widget MUST show neither the average nor the overview link.
+
+#### Scenario: Rated page author shows average and overview link
+- **WHEN** the channel header handler mounts for a header alias whose AuthorReview has `videoCount` greater than 0 and a numeric `averageRating`
+- **THEN** the header widget displays that author’s average
+- **AND** the header widget shows an overview link for that alias
+
+#### Scenario: Skip-only page author shows overview without stars
+- **WHEN** the channel header handler mounts for a header alias whose AuthorReview has `videoCount` greater than 0 and `averageRating` null
+- **THEN** the header widget does not display an author average
+- **AND** the header widget shows an overview link for that alias
+
+#### Scenario: Unrated page author hides average and link
+- **WHEN** the channel header handler mounts for a header alias with no AuthorReview, or with `videoCount` 0
+- **THEN** the header widget does not display an author average
+- **AND** the header widget does not show an overview link
+
+#### Scenario: Header overview link opens that author
+- **WHEN** the user activates the header overview link for alias A
+- **THEN** the author overview for alias A is opened
+
+### Requirement: Channel header widget is read-only
+The channel header author-rating widget MUST stay read-only.
+
+#### Scenario: Header widget is read-only
+- **WHEN** the channel header author-rating widget is mounted
+- **THEN** no editable rating controls are present in that widget
+
+### Requirement: Channel header author rating updates in place
+When a mounted channel header author-rating widget is notified that the AuthorReview for its header alias changed, it MUST refresh the displayed average and overview link according to the `videoCount` and numeric `averageRating` rules.
+
+#### Scenario: Later rating reveals the header average
+- **WHEN** a mounted header widget for alias A is showing no average and AuthorReview A later gains a numeric `averageRating` and `videoCount` greater than 0
+- **THEN** the header widget displays that average
+- **AND** the header widget shows an overview link for alias A
+
+#### Scenario: Cleared average hides the header stars
+- **WHEN** a mounted header widget for alias A is showing a numeric average and AuthorReview A later has `averageRating` null and `videoCount` greater than 0
+- **THEN** the header widget no longer displays an author average
+- **AND** the header widget still shows an overview link for alias A
+
+#### Scenario: Last linked video gone hides average and link
+- **WHEN** a mounted header widget for alias A later has no AuthorReview, or `videoCount` 0
+- **THEN** the header widget no longer displays an author average
+- **AND** the header widget no longer shows an overview link
+
+### Requirement: Channel video widgets do not load author reviews
+Channel lockup-card and featured-video rating widgets MUST NOT load AuthorReview records. They MAY keep scraped author aliases on the video scrape result. Home, search, and watch-main video widgets keep their existing author-review loading and display.
+
+#### Scenario: Channel card inject does not look up author reviews
+- **WHEN** a channel card scrape yields a video id, title, and at least one author alias
+- **THEN** the readonly channel video widget mounts and shows video-rating UI
+- **AND** that widget does not display author-average rows
+- **AND** that widget does not load an AuthorReview for the scraped alias
+
+#### Scenario: Later author-review notification does not restore channel card author rows
+- **WHEN** a mounted channel card widget has a scraped author alias and a later author-review notification arrives for that alias
+- **THEN** that widget still does not display author-average rows

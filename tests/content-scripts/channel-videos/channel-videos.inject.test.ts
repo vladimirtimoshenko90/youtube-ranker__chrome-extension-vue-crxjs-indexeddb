@@ -10,7 +10,7 @@ describe('channel-videos inject', () => {
 		installChromeStub();
 	});
 
-	it('mounts .rating-root under channel inject target', () => {
+	it('mounts .rating-root under channel inject target', async () => {
 		// arrange
 		loadFixture('channel-videos');
 		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
@@ -18,12 +18,15 @@ describe('channel-videos inject', () => {
 
 		// act
 		injectChannelVideos();
+		await flushAsyncRender();
 
 		// assert
-		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+		const el_root = el_target!.querySelector('.rating-root');
+		expect(el_root).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).toBeNull();
 	});
 
-	it('shows the rating widget when the channel card has multiple co-authors', () => {
+	it('shows the rating widget when the channel card has multiple co-authors', async () => {
 		// arrange
 		loadFixture('channel-videos', 'multi-author');
 		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
@@ -31,13 +34,16 @@ describe('channel-videos inject', () => {
 
 		// act
 		injectChannelVideos();
+		await flushAsyncRender();
 
 		// assert
-		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+		const el_root = el_target!.querySelector('.rating-root');
+		expect(el_root).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).toBeNull();
 		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
 	});
 
-	it('mounts video-only rating UI when multi-author ytInitialData has no aliases', () => {
+	it('mounts video-only rating UI when multi-author ytInitialData has no aliases', async () => {
 		// arrange
 		loadFixture('channel-videos', 'multi-author-missing-ytinitialdata');
 		const el_target = document.querySelector('yt-lockup-view-model .ytLockupViewModelContentImage');
@@ -45,6 +51,7 @@ describe('channel-videos inject', () => {
 
 		// act
 		injectChannelVideos();
+		await flushAsyncRender();
 
 		// assert
 		const el_root = el_target!.querySelector('.rating-root');
@@ -54,7 +61,7 @@ describe('channel-videos inject', () => {
 		expect(el_target!.querySelector(`[data-reason="missing-author"]`)).toBeNull();
 	});
 
-	it('shows the author rating row when the card byline is missing', async () => {
+	it('mounts the rating widget when the card byline is missing', async () => {
 		// arrange
 		installChromeStub({ storedAverageAliases: ['animalplanet'] });
 		loadFixture('channel-videos', 'no-card-author');
@@ -68,7 +75,7 @@ describe('channel-videos inject', () => {
 		// assert
 		const el_root = el_target!.querySelector('.rating-root');
 		expect(el_root).not.toBeNull();
-		expect(el_root!.querySelector('.author-rating')).not.toBeNull();
+		expect(el_root!.querySelector('.author-rating')).toBeNull();
 		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
 	});
 

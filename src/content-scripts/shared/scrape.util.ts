@@ -8,7 +8,7 @@ export function aliasFromPath(path: string | null | undefined): string | null {
 
 export function aliasFromText(text: string | null | undefined): string | null {
 	if (!text) return null;
-	const match = text.replace(/[\u200e\u200f\u2066-\u2069]/g, '').match(/@([\w.-]+)/);
+	const match = text.replace(/[\u200e\u200f\u2066-\u2069]/g, '').match(/@([\p{L}\p{N}._-]+)/u);
 	return match ? match[1] : null;
 }
 

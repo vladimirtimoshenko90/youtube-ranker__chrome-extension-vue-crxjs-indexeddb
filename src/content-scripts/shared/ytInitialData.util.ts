@@ -1,10 +1,12 @@
 /**
- * Helpers for a parsed `ytInitialData` object (watch-main owner / lockup collab authors).
+ * Helpers for a parsed `ytInitialData` object (watch-main owner / lockup collab / search videoRenderer collab authors).
  * Does not touch the page DOM — callers supply the object (or script text for parse).
  *
  * Watch-main may use `parseYtInitialDataScript` + `watchAuthorsFromYtInitialData` for
  * collab-shaped owner chrome. Channel and home multi-author may use
  * `lockupCollabAuthorsFromYtInitialData` for lockup dialog listItems.
+ * Search multi-author may use `videoRendererCollabAuthorsFromYtInitialData` for
+ * `videoRenderer` collab dialog listItems.
  * Do not re-export `homeAuthorsFromYtInitialData` for inject surfaces.
  */
 import type { ScrapedAuthorData } from './ScrapedVideoData';
@@ -203,6 +205,41 @@ export function lockupCollabAuthorsFromYtInitialData(videoId: string, data: unkn
 	const lockup = findLockupByContentId(data, videoId);
 	if (!lockup) return [];
 	const listItems = dialogListItemsFrom(lockup);
+	if (!listItems?.length) return [];
+	return authorsFromDialogListItems(listItems);
+}
+
+/** Find `videoRenderer` with matching `videoId`. */
+function findVideoRendererByVideoId(node: unknown, videoId: string): Record<string, any> | null {
+	if (!node || typeof node !== 'object') return null;
+	if (Array.isArray(node)) {
+		for (const item of node) {
+			const found = findVideoRendererByVideoId(item, videoId);
+			if (found) return found;
+		}
+		return null;
+	}
+	const record = node as Record<string, any>;
+	const renderer = record.videoRenderer;
+	if (renderer && typeof renderer === 'object' && renderer.videoId === videoId) {
+		return renderer;
+	}
+	for (const value of Object.values(record)) {
+		const found = findVideoRendererByVideoId(value, videoId);
+		if (found) return found;
+	}
+	return null;
+}
+
+/**
+ * Collab dialog authors from a search `videoRenderer` matching `videoId`.
+ * Prefers dialog `listItems` under that renderer; does not use lockup finders.
+ */
+export function videoRendererCollabAuthorsFromYtInitialData(videoId: string, data: unknown): ScrapedAuthorData[] {
+	if (!data || typeof data !== 'object') return [];
+	const renderer = findVideoRendererByVideoId(data, videoId);
+	if (!renderer) return [];
+	const listItems = dialogListItemsFrom(renderer);
 	if (!listItems?.length) return [];
 	return authorsFromDialogListItems(listItems);
 }

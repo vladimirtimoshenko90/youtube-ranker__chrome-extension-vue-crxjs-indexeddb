@@ -116,7 +116,7 @@ On the channel surface, when a card is single-author shaped and has no card DOM 
 - **THEN** the scrape result includes one author whose alias and name match the card byline, not the header
 
 ### Requirement: Inject expects scrapable authors (current default)
-Search and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
+Search and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar and channel-search author-less mounts stay separate. Storage MUST reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
 - **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
@@ -184,6 +184,19 @@ When channel scrape has a video id and non-empty title but the classified author
 - **AND** author-average rating rows are not shown for that mount
 - **AND** no inject-failure alert is mounted for missing authors on that card
 
+### Requirement: Channel-search injects without authors
+Channel-search scrape MUST return video id and title with an empty authors list and MUST NOT extract author identity. When that scrape succeeds, the readonly channel-search rating widget MUST mount. Channel-search remains display-only; author-less saves stay forbidden.
+
+#### Scenario: Channel-search scrape ignores author chrome
+- **WHEN** channel-search scrape runs on a result row that has video id/title and a channel display name without a `/@…` author link
+- **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
+
+#### Scenario: Channel-search mounts readonly video widget with empty authors
+- **WHEN** the channel-search handler runs after a successful scrape with an empty authors list
+- **THEN** the readonly rating widget mounts for that row
+- **AND** author-average rating rows are not shown for that mount
+- **AND** no inject-failure alert is mounted for missing authors on that row
+
 ### Requirement: Home collab mounts without authors when unresolved
 When a collab-shaped home card scrape has a video id and non-empty title but no resolvable authors, scrape MUST succeed with an empty authors list. The home handler MUST mount the readonly rating widget and MUST NOT mount an inject-failure alert for missing authors. Home remains display-only; author-less saves stay forbidden.
 
@@ -235,7 +248,7 @@ An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric rati
 - **AND** AuthorReview B’s `averageRating` and `videoCount` no longer include V (or B is deleted if V was B’s last linked video)
 
 ### Requirement: Display all co-author averages on rating UI
-When a home, search, watch-main, or watch-sidebar rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. Channel-page video widgets MUST show video rating UI and MUST NOT render author-average rows. When given no authors, a rating widget MUST show video rating UI and MUST NOT render author-average rows.
+When a home, search, watch-main, or watch-sidebar rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. Channel-page video widgets, including channel-search widgets, MUST show video rating UI and MUST NOT render author-average rows. When given no authors, a rating widget MUST show video rating UI and MUST NOT render author-average rows.
 
 #### Scenario: Collab card shows every author average
 - **WHEN** a video with authors A and B is shown on a home, search, or watch surface and both authors have stored averages
@@ -251,7 +264,7 @@ When a home, search, watch-main, or watch-sidebar rating widget is given one or 
 - **AND** no author-average rating row is rendered
 
 #### Scenario: Channel video widget omits author averages
-- **WHEN** a channel lockup-card or featured-video widget is shown for a video whose authors have stored averages
+- **WHEN** a channel lockup-card, featured-video, or channel-search widget is shown for a video whose authors have stored averages
 - **THEN** video rating UI is shown
 - **AND** no author-average rating row is rendered
 
@@ -375,13 +388,19 @@ When a mounted channel header author-rating widget is notified that the AuthorRe
 - **AND** the header widget no longer shows an overview link
 
 ### Requirement: Channel video widgets do not load author reviews
-Channel lockup-card and featured-video rating widgets MUST NOT load AuthorReview records. They MAY keep scraped author aliases on the video scrape result. Home, search, and watch-main video widgets keep their existing author-review loading and display.
+Channel lockup-card, featured-video, and channel-search rating widgets MUST NOT load AuthorReview records. They MAY keep scraped author aliases on the video scrape result. Home, search, and watch-main video widgets keep their existing author-review loading and display.
 
 #### Scenario: Channel card inject does not look up author reviews
 - **WHEN** a channel card scrape yields a video id, title, and at least one author alias
 - **THEN** the readonly channel video widget mounts and shows video-rating UI
 - **AND** that widget does not display author-average rows
 - **AND** that widget does not load an AuthorReview for the scraped alias
+
+#### Scenario: Channel-search inject does not look up author reviews
+- **WHEN** a channel-search scrape yields a video id and title with an empty authors list
+- **THEN** the readonly channel-search video widget mounts and shows video-rating UI
+- **AND** that widget does not display author-average rows
+- **AND** that widget does not load an AuthorReview
 
 #### Scenario: Later author-review notification does not restore channel card author rows
 - **WHEN** a mounted channel card widget has a scraped author alias and a later author-review notification arrives for that alias

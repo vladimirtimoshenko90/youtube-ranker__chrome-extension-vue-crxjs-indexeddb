@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export type Surface = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel-videos' | 'channel-featured';
+export type Surface =
+	'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel-videos' | 'channel-featured' | 'channel-search';
 
 /** Default scenario stem shared across surfaces (`<stem>.html`). */
 export const DEFAULT_SCENARIO = 'happy-path';
@@ -22,7 +23,8 @@ export const SURFACE_URLS: Record<Surface, string> = {
 	'watch-main': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	'watch-sidebar': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	'channel-videos': 'https://www.youtube.com/@animalplanet',
-	'channel-featured': 'https://www.youtube.com/@animalplanet'
+	'channel-featured': 'https://www.youtube.com/@animalplanet',
+	'channel-search': 'https://www.youtube.com/@animalplanet/search?query=lions'
 };
 
 /** Distinctive marker each happy-path fixture must expose after load. */
@@ -32,7 +34,8 @@ export const SURFACE_MARKERS: Record<Surface, string> = {
 	'watch-main': '#primary-inner #title h1',
 	'watch-sidebar': 'yt-lockup-view-model yt-thumbnail-view-model',
 	'channel-videos': 'yt-lockup-view-model a.ytLockupViewModelContentImage',
-	'channel-featured': 'ytd-channel-video-player-renderer #metadata-container'
+	'channel-featured': 'ytd-channel-video-player-renderer #metadata-container',
+	'channel-search': 'ytd-video-renderer a#video-title'
 };
 
 export function fixturePath(surface: Surface, scenario = DEFAULT_SCENARIO): string {

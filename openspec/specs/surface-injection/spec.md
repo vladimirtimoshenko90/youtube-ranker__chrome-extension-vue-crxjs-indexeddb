@@ -7,7 +7,7 @@ Covers scraping video metadata from page surfaces and injecting rating UI, with 
 ## Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main and channel as below. Home and search authors MUST come from DOM `/@…` only. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Search and watch-sidebar MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
+Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, and collab home cards as below. Search authors MUST come from DOM `/@…` only. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Search and watch-sidebar MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases
@@ -46,8 +46,16 @@ Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-rou
 - **THEN** the scrape result includes the card byline alias, not the header handle
 
 #### Scenario: Home does not fill authors from ytInitialData after DOM miss
-- **WHEN** home scrape runs for a card with no `/@…` author link in the card DOM, but script `ytInitialData` contains a lockup for that video’s `contentId` with a `browseId`
+- **WHEN** home scrape runs for a single-author shaped card with no `/@…` author link in the card DOM, but script `ytInitialData` contains a lockup for that video’s `contentId` with a `browseId`
 - **THEN** the scrape result MUST NOT take author identity from `ytInitialData`
+
+#### Scenario: Home fills authors from ytInitialData on collab cards
+- **WHEN** home scrape classifies a card as multi-author and script `ytInitialData` lists co-author handle aliases in that video’s lockup collab dialog
+- **THEN** the scrape result includes those co-author aliases from `ytInitialData`
+
+#### Scenario: Home leaves authors empty when collab JSON misses
+- **WHEN** home scrape classifies a card as multi-author and script `ytInitialData` is absent or has no usable collab dialog aliases for that video id
+- **THEN** the scrape result has an empty authors list (no inventing aliases)
 
 #### Scenario: Search and sidebar do not parse ytInitialData
 - **WHEN** search or watch-sidebar scrape runs
@@ -119,6 +127,22 @@ The channel multi-author fixture MUST mirror live collab lockups: title `/watch?
 #### Scenario: Multi-author channel fixture inject mounts readonly widget
 - **WHEN** the channel handler runs on the multi-author fixture after a successful scrape
 - **THEN** a `.rating-root` is present under the channel inject target
+- **AND** no inject-failure alert is present under that inject target
+
+### Requirement: Home multi-author fixture mirrors live collab chrome
+The home multi-author fixture MUST mirror live collab home lockups: title `/watch?v=` link, inject target, collab chrome with no per-author DOM `/@…` author anchors, and script `ytInitialData` co-author handle aliases for that video id. It MUST NOT invent card DOM `/@…` co-author anchors live YouTube does not render.
+
+#### Scenario: Multi-author home fixture has no card /@ author links
+- **WHEN** the home multi-author fixture is loaded
+- **THEN** the home lockup has no `a[href*="/@"]` author link
+
+#### Scenario: Multi-author home fixture scrapes co-authors via ytInitialData
+- **WHEN** home scrape runs against the multi-author fixture on the home path
+- **THEN** the result includes a video id, a non-empty title, and at least two distinct co-author aliases from the fixture’s script `ytInitialData`
+
+#### Scenario: Multi-author home fixture inject mounts readonly widget
+- **WHEN** the home handler runs on the multi-author fixture after a successful scrape
+- **THEN** a `.rating-root` is present under the home inject target
 - **AND** no inject-failure alert is present under that inject target
 
 ### Requirement: Channel no-card-author fixture mirrors live byline-less cards
@@ -221,10 +245,10 @@ When a surface handler has identified its inject-into element and scrape cannot 
 - **AND** no inject-failure alert is present under that inject target
 
 ### Requirement: Inject-failure alert shows typed reason
-The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar and channel MUST NOT use `missing-author` because those surfaces’ successful scrapes may be author-less when id/title are present.
+The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar and channel MUST NOT use `missing-author` because those surfaces’ successful scrapes may be author-less when id/title are present. Collab home cards MUST NOT use `missing-author` when id/title scrape succeeds and authors cannot be resolved. Single-author home cards MAY still use `missing-author`.
 
 #### Scenario: Label shows missing-author on an author-required surface
-- **WHEN** home, search, or watch-main scrape fails because authors are required and none were scraped, and the inject-failure alert is mounted
+- **WHEN** a single-author home card, search, or watch-main scrape fails because authors are required and none were scraped, and the inject-failure alert is mounted
 - **THEN** the alert shows on-screen text whose meaning is missing author
 
 #### Scenario: Label shows missing-video-id when id is absent
@@ -237,6 +261,10 @@ The inject-failure alert MUST show a compact high-contrast mark (warning triangl
 
 #### Scenario: Channel author-less mount does not report missing-author
 - **WHEN** channel scrape has a video id and title but no authors and the channel handler runs with inject-into present
+- **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
+
+#### Scenario: Home collab author-less mount does not report missing-author
+- **WHEN** a collab-shaped home card scrape has a video id and title but no authors and the home handler runs with inject-into present
 - **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
 
 ### Requirement: Alert upgrades to ratings when scrape later succeeds

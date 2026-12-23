@@ -33,12 +33,13 @@ Live row chrome:
    *Alt rejected:* call `injectSearchVideos` on this path — search still requires authors and shows author averages.  
    *Alt rejected:* fold rows into `injectChannelVideos` — that handler is lockup-shaped and would mix two DOM models.
 
-2. **Path helper with exact segment rules**  
-   Split `location.pathname` on `/` and drop empty parts. Match:
+2. **Exact segment rules inlined in `main.ts`**  
+   Inside the existing channel-page branch in `main.ts`, split `location.pathname` on `/` and drop empty parts. Use two independent `if`s:
    - length 2, first starts with `@`, second is `search`
    - length 3, first is `channel`, second matches `UC…`, third is `search`  
    Ignore the query string. Keep existing header/featured/lockup polling on the broader channel prefix; lockup inject is a no-op when no lockups exist.  
-   *Alt rejected:* `pathname.includes('/search')` — that would also match unrelated extra segments.
+   *Alt rejected:* `pathname.includes('/search')` — that would also match unrelated extra segments.  
+   *Alt rejected:* a separate path helper file — the nested checks in `main.ts` make the channel-search URLs visibly sit under channel pages.
 
 3. **Scrape id + title only, reuse `videoInfoFromLink` on `a#video-title`**  
    Authors always `[]`. No byline read, no header fallback, no `ytInitialData`. Missing id/title return the existing typed scrape failures.  
@@ -50,7 +51,7 @@ Live row chrome:
    *Alt rejected:* add a new `RatingsInjectContext` — `channel` already has the needed overlay side and video-only widget behavior.
 
 5. **Fixture and loader follow existing surface layout**  
-   Add `channel-search` to `loadFixture` with default URL `https://www.youtube.com/@animalplanet/search?query=lions` and marker `ytd-video-renderer a#video-title`. Happy-path fixture is one truncated collab-shaped live row, neutral content, no invented `/@…` author link. Automated coverage is one scrape happy-path test and one inject happy-path test on that alias URL. The path helper still matches `/channel/UC…/search` in the same change.
+   Add `channel-search` to `loadFixture` with default URL `https://www.youtube.com/@animalplanet/search?query=lions` and marker `ytd-video-renderer a#video-title`. Happy-path fixture is one truncated collab-shaped live row, neutral content, no invented `/@…` author link. Automated coverage is one scrape happy-path test and one inject happy-path test on that alias URL. The inline `/channel/UC…/search` check still matches in the same change.
 
 ## Risks / Trade-offs
 

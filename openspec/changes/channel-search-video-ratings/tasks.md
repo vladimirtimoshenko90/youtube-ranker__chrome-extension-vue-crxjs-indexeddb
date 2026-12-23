@@ -14,8 +14,8 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary.
 
 ## 2. Green — path match and scrape
 
-- [ ] 2.1 Implement the channel-search path helper with the exact two-segment `/@…/search` and three-segment `/channel/UC…/search` rules
-- [ ] 2.2 Implement `scrapeChannelSearchCard` using `videoInfoFromLink` on `a#video-title` and always returning `authors: []`; verify the scrape test passes and the inject test remains failing (`npm test`)
+- [x] 2.1 Implement the channel-search path helper with the exact two-segment `/@…/search` and three-segment `/channel/UC…/search` rules
+- [x] 2.2 Implement `scrapeChannelSearchCard` using `videoInfoFromLink` on `a#video-title` and always returning `authors: []`; verify the scrape test passes and the inject test remains failing (`npm test`)
 
 ## 3. Green — inject and poll
 

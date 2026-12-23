@@ -6,11 +6,11 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary.
 
 ## 1. Red — fixture, scrape, and inject tests
 
-- [ ] 1.1 Add `channel-search` to `tests/content-scripts/_fixtures/loadFixture.ts` with default URL `https://www.youtube.com/@animalplanet/search?query=lions` and marker `ytd-video-renderer a#video-title`; verify `loadFixture` accepts the new surface
-- [ ] 1.2 Add fixture `tests/content-scripts/_fixtures/channel-search/happy-path.html` derived from the live snapshot: one truncated collab-shaped `ytd-video-renderer` with `ytd-thumbnail`, `a#video-title` whose href includes `/watch?v=`, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the loaded fixture exposes the title link and thumbnail
-- [ ] 1.3 Add `tests/content-scripts/channel-search/channel-search.scrape.test.ts` with one happy-path test on the alias search fixture asserting a video id and a non-empty title; verify that test exists
-- [ ] 1.4 Add `tests/content-scripts/channel-search/channel-search.inject.test.ts` with one happy-path test on the alias search fixture asserting `.rating-root` under the row thumbnail; verify that test exists
-- [ ] 1.5 Run `npm test` and verify the new channel-search tests fail for the expected missing handler while all pre-existing tests stay green
+- [x] 1.1 Add `channel-search` to `tests/content-scripts/_fixtures/loadFixture.ts` with default URL `https://www.youtube.com/@animalplanet/search?query=lions` and marker `ytd-video-renderer a#video-title`; verify `loadFixture` accepts the new surface
+- [x] 1.2 Add fixture `tests/content-scripts/_fixtures/channel-search/happy-path.html` derived from the live snapshot: one truncated collab-shaped `ytd-video-renderer` with `ytd-thumbnail`, `a#video-title` whose href includes `/watch?v=`, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the loaded fixture exposes the title link and thumbnail
+- [x] 1.3 Add `tests/content-scripts/channel-search/channel-search.scrape.test.ts` with one happy-path test on the alias search fixture asserting a video id and a non-empty title; verify that test exists
+- [x] 1.4 Add `tests/content-scripts/channel-search/channel-search.inject.test.ts` with one happy-path test on the alias search fixture asserting `.rating-root` under the row thumbnail; verify that test exists
+- [x] 1.5 Run `npm test` and verify the new channel-search tests fail for the expected missing handler while all pre-existing tests stay green
 
 ## 2. Green — path match and scrape
 

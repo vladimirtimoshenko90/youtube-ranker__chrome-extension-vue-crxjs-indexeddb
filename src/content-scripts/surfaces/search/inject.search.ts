@@ -9,7 +9,10 @@ export function injectSearchVideos() {
 
 		const scrape = scrapeSearchCard(el_video);
 		if (isScrapeFailure(scrape)) {
-			injectFailureAlert(el_video, scrape.reason);
+			const el_thumbnail = el_video.querySelector('ytd-thumbnail');
+			if (!el_thumbnail) return;
+
+			injectFailureAlert(el_thumbnail, scrape.reason);
 			return;
 		}
 

@@ -21,7 +21,7 @@ The home multi-author fixture MUST mirror live collab home lockups: title `/watc
 ## MODIFIED Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, and collab home cards as below. Search authors MUST come from DOM `/@…` only. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards: card DOM `/@…` when present, otherwise lockup collab dialog aliases for that video id. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Search and watch-sidebar MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
+Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, and collab home cards as below. Search authors MUST come from DOM `/@…` only. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Search and watch-sidebar MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases
@@ -64,7 +64,7 @@ Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-rou
 - **THEN** the scrape result MUST NOT take author identity from `ytInitialData`
 
 #### Scenario: Home fills authors from ytInitialData on collab cards
-- **WHEN** home scrape classifies a card as multi-author, the card DOM has no `/@…` author link, and script `ytInitialData` lists co-author handle aliases in that video’s lockup collab dialog
+- **WHEN** home scrape classifies a card as multi-author and script `ytInitialData` lists co-author handle aliases in that video’s lockup collab dialog
 - **THEN** the scrape result includes those co-author aliases from `ytInitialData`
 
 #### Scenario: Home leaves authors empty when collab JSON misses

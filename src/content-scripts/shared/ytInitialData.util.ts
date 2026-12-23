@@ -3,7 +3,7 @@
  * Does not touch the page DOM — callers supply the object (or script text for parse).
  *
  * Watch-main may use `parseYtInitialDataScript` + `watchAuthorsFromYtInitialData` for
- * collab-shaped owner chrome. Channel multi-author may use
+ * collab-shaped owner chrome. Channel and home multi-author may use
  * `lockupCollabAuthorsFromYtInitialData` for lockup dialog listItems.
  * Do not re-export `homeAuthorsFromYtInitialData` for inject surfaces.
  */

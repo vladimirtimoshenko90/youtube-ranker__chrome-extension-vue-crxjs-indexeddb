@@ -8,7 +8,7 @@ See proposal.md — Why (**YRC-63**). Today `scrapeHomeCard` requires `authorFro
 
 **Goals:**
 
-- Home classify-then-route: single-author → DOM `/@…` only; collab → card DOM `/@…` when present, otherwise lockup `ytInitialData` dialog aliases.
+- Home classify-then-route: single-author → DOM `/@…` only; collab → lockup `ytInitialData` dialog aliases.
 - Collab home author-less successful scrape + readonly mount when id/title exist but authors cannot be resolved.
 - Honest home multi-author fixture + scrape/inject tests for collab JSON authors. Happy-path home tests stay green.
 
@@ -22,15 +22,15 @@ See proposal.md — Why (**YRC-63**). Today `scrapeHomeCard` requires `authorFro
 ## Decisions
 
 1. **Classify on card chrome, then choose author sources**  
-   Treat a home lockup as multi-author when it contains `yt-avatar-stack-view-model`, the same primary signal channel uses. Single-author → current DOM `/@…` path; still `missing-author` on miss. Collab → card DOM `/@…` first if a link exists, otherwise lockup dialog aliases.  
+   Treat a home lockup as multi-author when it contains `yt-avatar-stack-view-model`, the same primary signal channel uses. Single-author → current DOM `/@…` path; still `missing-author` on miss. Collab → lockup dialog aliases only, matching channel collab.  
    *Alt rejected:* empty-authors mount on every home DOM miss — that would freeze a normal card scraped before its `/@` byline appears, because a mounted `.rating-root` suppresses later inject.  
-   *Alt rejected:* copy channel’s “collab ignores DOM `/@`” rule — home collab should still prefer a card `/@` when YouTube actually renders one.
+   *Alt rejected:* collab prefers a card DOM `/@…` when present — collab home cards take `ytInitialData` only.
 
 2. **Reuse the channel lockup dialog helper; do not revive the private home metadata reader**  
    Collab aliases come from `parseYtInitialDataScript` + `lockupCollabAuthorsFromYtInitialData` (dialog `listItems`, `aliasFromPath(canonicalBaseUrl) ?? aliasFromText(subtitle)`). Do not export or call `homeAuthorsFromYtInitialData` (single-author metadata `canonicalBaseUrl`). Never use `UC…` as alias. Never take a handle from page guide chrome.
 
 3. **Empty authors is success only on collab home cards when id/title exist**  
-   After the collab author path, if authors are still `[]`, return `{ videoId, videoTitle, authors: [] }`. `injectHomeVideos` already mounts ratings on scrape success, so a successful empty-authors scrape mounts `.rating-root` and does not call `injectFailureAlert`. Missing id/title still fail. Single-author misses still alert `missing-author`.
+   After the collab `ytInitialData` path, if authors are still `[]`, return `{ videoId, videoTitle, authors: [] }`. `injectHomeVideos` already mounts ratings on scrape success, so a successful empty-authors scrape mounts `.rating-root` and does not call `injectFailureAlert`. Missing id/title still fail. Single-author misses still alert `missing-author`.
 
 4. **Fixture + tests, TDD**  
    Add `tests/content-scripts/_fixtures/home/multi-author.html`: live-shaped home collab lockup (avatar stack, plain-text co-authors, no card `/@`, title `/watch?v=`) plus minimal script `ytInitialData` with that `contentId` and dialog `listItems` (≥2 handle aliases). Add one home scrape test (collab aliases from JSON) and one home inject test (`.rating-root` mounts). Keep the happy-path home fixture DOM-only. Update `loadFixture` comments so the home multi-author fixture may carry script JSON. Do not add extra home fixtures or tests for missing JSON, collab DOM `/@`, or single-author `/@` miss.

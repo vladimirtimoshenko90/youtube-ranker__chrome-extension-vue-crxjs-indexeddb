@@ -3,17 +3,12 @@
 ## ADDED Requirements
 
 ### Requirement: Home injects for multi-author videos
-On the home surface, when a card is collab-shaped (multi-author chrome such as an avatar stack), home scrape MUST take a card DOM `/@…` author alias when present. When that card has no DOM `/@…` author link, scrape MUST take co-author aliases from script `ytInitialData` lockup collab dialog list items for that card’s video id when present. Collab home scrape MUST NOT invent handles from display names or from UC… ids. Aliases MUST NOT be YouTube channel ids (`UC…`).
+On the home surface, when a card is collab-shaped (multi-author chrome such as an avatar stack), home scrape MUST take co-author aliases from script `ytInitialData` lockup collab dialog list items for that card’s video id when present. Collab home scrape MUST NOT take co-author aliases from card DOM `/@…` links, and MUST NOT invent handles from display names or from UC… ids. Aliases MUST NOT be YouTube channel ids (`UC…`).
 
 #### Scenario: Collab home scrape yields co-author aliases from ytInitialData
-- **WHEN** home scrape runs on a collab-shaped home card with no DOM `/@…` author link and script `ytInitialData` lists co-authors with handle aliases in that video’s lockup collab dialog
+- **WHEN** home scrape runs on a collab-shaped home card and script `ytInitialData` lists co-authors with handle aliases in that video’s lockup collab dialog
 - **THEN** the scrape result includes each of those co-author aliases (at least two distinct aliases)
 - **AND** those aliases are not channel ids (`UC…`)
-
-#### Scenario: Collab home scrape uses a card /@ alias when present
-- **WHEN** home scrape runs on a collab-shaped home card whose DOM has a `/@…` author link
-- **THEN** the scrape result includes that DOM alias
-- **AND** scrape MUST NOT take author identity from `ytInitialData` for that card
 
 #### Scenario: Collab home card mounts readonly widget with scraped co-authors
 - **WHEN** the home handler runs after a successful collab scrape that returned at least one co-author alias
@@ -22,8 +17,8 @@ On the home surface, when a card is collab-shaped (multi-author chrome such as a
 ### Requirement: Home collab mounts without authors when unresolved
 When a collab-shaped home card scrape has a video id and non-empty title but no resolvable authors, scrape MUST succeed with an empty authors list. The home handler MUST mount the readonly rating widget and MUST NOT mount an inject-failure alert for missing authors. Home remains display-only; author-less saves stay forbidden.
 
-#### Scenario: Collab home scrape returns empty authors when JSON and DOM miss
-- **WHEN** home scrape runs on a collab-shaped home card with video id/title, no DOM `/@…` author link, and script `ytInitialData` absent or with no usable collab dialog aliases for that video id
+#### Scenario: Collab home scrape returns empty authors when JSON misses
+- **WHEN** home scrape runs on a collab-shaped home card with video id/title, and script `ytInitialData` is absent or has no usable collab dialog aliases for that video id
 - **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
 
 #### Scenario: Collab home mounts readonly video widget with empty authors
@@ -44,7 +39,7 @@ A single-author shaped home card that has a video id and title but no DOM `/@…
 ## MODIFIED Requirements
 
 ### Requirement: Inject expects scrapable authors (current default)
-Search and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use a card DOM `/@…` alias when present, otherwise `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
+Search and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
 - **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
@@ -59,8 +54,8 @@ Search and watch-main MUST require at least one author alias to mount; otherwise
 - **THEN** scrape uses the DOM aliases only and MUST NOT take author identity from `ytInitialData`
 
 #### Scenario: Home ignores ytInitialData for author identity
-- **WHEN** home card DOM has a `/@…` author link (and optionally script `ytInitialData` has a lockup `browseId` for that card’s video id)
-- **THEN** scrape uses the DOM alias and MUST NOT take author identity from `ytInitialData`
+- **WHEN** home card chrome is single-author shaped and exposes a DOM `/@…` author link (and optionally script `ytInitialData` also lists co-authors for that video id)
+- **THEN** scrape uses the DOM alias only and MUST NOT take author identity from `ytInitialData`
 
 #### Scenario: Channel single-author ignores ytInitialData for author identity
 - **WHEN** channel card chrome is single-author shaped and exposes a DOM `/@…` author link (and optionally script `ytInitialData` also lists co-authors for that video id)

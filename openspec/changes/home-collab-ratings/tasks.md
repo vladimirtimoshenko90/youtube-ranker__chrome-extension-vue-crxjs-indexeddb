@@ -14,6 +14,6 @@ After section 1, the new home collab tests are expected red until section 2 land
 
 ## 2. Green — implement until those tests pass
 
-- [ ] 2.1 Update `scrapeHomeCard` to classify collab chrome (`yt-avatar-stack-view-model`): single-author → DOM `/@…` only and still `missing-author` on miss; collab → card DOM `/@…` when present, otherwise `lockupCollabAuthorsFromYtInitialData` for that video id; when collab id/title exist and authors are still empty, return `{ videoId, videoTitle, authors: [] }`; do not use `homeAuthorsFromYtInitialData`; verify the multi-author scrape test passes and happy-path still returns a DOM `/@` alias
-- [ ] 2.2 Adjust `injectHomeVideos` only if needed so successful collab scrapes with empty authors mount `.rating-root` (no `injectFailureAlert` for missing authors on that path); verify the multi-author inject test passes
-- [ ] 2.3 Run full `npm test` and verify the suite is green (new home collab cases + happy-path + other surfaces)
+- [x] 2.1 Update `scrapeHomeCard` to classify collab chrome (`yt-avatar-stack-view-model`): single-author → DOM `/@…` only and still `missing-author` on miss; collab → `lockupCollabAuthorsFromYtInitialData` for that video id; when collab id/title exist and authors are still empty, return `{ videoId, videoTitle, authors: [] }`; do not use `homeAuthorsFromYtInitialData`; verify the multi-author scrape test passes and happy-path still returns a DOM `/@` alias
+- [x] 2.2 Adjust `injectHomeVideos` only if needed so successful collab scrapes with empty authors mount `.rating-root` (no `injectFailureAlert` for missing authors on that path); verify the multi-author inject test passes
+- [x] 2.3 Run full `npm test` and verify the suite is green (new home collab cases + happy-path + other surfaces)

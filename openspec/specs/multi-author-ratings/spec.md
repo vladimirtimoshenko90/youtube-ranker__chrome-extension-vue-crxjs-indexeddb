@@ -92,6 +92,26 @@ On the home surface, when a card is collab-shaped (multi-author chrome such as a
 - **WHEN** the home handler runs after a successful collab scrape that returned at least one co-author alias
 - **THEN** the readonly home rating widget mounts for that card
 
+### Requirement: Search injects for multi-author videos
+On the search surface, when a row is collab-shaped (multi-author chrome such as an avatar stack), search scrape MUST take co-author aliases from script `ytInitialData` `videoRenderer` collab dialog list items for that row’s video id when present. Collab search scrape MUST NOT take co-author aliases from row DOM `/@…` links, and MUST NOT invent handles from display names or from UC… ids. Aliases MUST NOT be YouTube channel ids (`UC…`).
+
+#### Scenario: Collab search scrape yields co-author aliases from ytInitialData
+- **WHEN** search scrape runs on a collab-shaped search row and script `ytInitialData` lists co-authors with handle aliases in that video’s `videoRenderer` collab dialog
+- **THEN** the scrape result includes each of those co-author aliases (at least two distinct aliases)
+- **AND** those aliases are not channel ids (`UC…`)
+
+#### Scenario: Collab search scrape keeps a non-ASCII dialog handle
+- **WHEN** search scrape runs on a collab-shaped search row whose `ytInitialData` collab dialog lists a co-author subtitle handle with non-ASCII characters
+- **THEN** the scrape result includes that handle as an author alias without a leading `@`
+
+#### Scenario: Collab search scrape does not use a hidden thumbnail handle as the co-author list
+- **WHEN** search scrape runs on a collab-shaped search row that also has a hidden `#channel-thumbnail` `/@…` href for one channel
+- **THEN** the scrape result MUST NOT treat that single thumbnail handle as the row’s full co-author list
+
+#### Scenario: Collab search row mounts readonly widget with scraped co-authors
+- **WHEN** the search handler runs after a successful collab scrape that returned at least one co-author alias
+- **THEN** the readonly search rating widget mounts for that row
+
 ### Requirement: Channel single-author cards may use the page header author
 On the channel surface, when a card is single-author shaped and has no card DOM `/@…` author link, channel scrape MUST take one author from the channel page header: display name plus live `@handle` text in `.ytPageHeaderViewModelContentMetadata`. The alias MUST be that handle only, without a leading `@` and without a YouTube channel id (`UC…`). Header fallback MUST NOT run on collab-shaped cards and MUST NOT invent an alias from a display name alone.
 
@@ -116,7 +136,7 @@ On the channel surface, when a card is single-author shaped and has no card DOM 
 - **THEN** the scrape result includes one author whose alias and name match the card byline, not the header
 
 ### Requirement: Inject expects scrapable authors (current default)
-Search and watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Search MUST use DOM `/@…` only (no UC…, channel-page meta, `/channel/UC…`, or `ytInitialData`). Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
+Watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Single-author search rows MUST require at least one DOM `/@…` author alias to mount. Search MUST classify single vs multi: single-author rows MUST use DOM `/@…` only; collab rows MUST use `ytInitialData` `videoRenderer` collab dialog aliases; empty authors after id/title success on collab search rows use the search collab author-less mount requirement. Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar author-less mount stays separate. Storage MUST reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
 - **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
@@ -134,6 +154,10 @@ Search and watch-main MUST require at least one author alias to mount; otherwise
 - **WHEN** home card chrome is single-author shaped and exposes a DOM `/@…` author link (and optionally script `ytInitialData` also lists co-authors for that video id)
 - **THEN** scrape uses the DOM alias only and MUST NOT take author identity from `ytInitialData`
 
+#### Scenario: Search single-author ignores ytInitialData for author identity
+- **WHEN** search row chrome is single-author shaped and exposes a DOM `/@…` author link (and optionally script `ytInitialData` also lists co-authors for that video id)
+- **THEN** scrape uses the DOM alias only and MUST NOT take author identity from `ytInitialData`
+
 #### Scenario: Channel single-author ignores ytInitialData for author identity
 - **WHEN** channel card chrome is single-author shaped and exposes a DOM `/@…` author link (and optionally script `ytInitialData` also lists co-authors for that video id)
 - **THEN** scrape uses the DOM alias only and MUST NOT take author identity from `ytInitialData`
@@ -148,7 +172,7 @@ Search and watch-main MUST require at least one author alias to mount; otherwise
 - **THEN** the readonly rating widget may mount for that card using that alias
 
 #### Scenario: No scrapable author skips inject for now
-- **WHEN** a search scrape, or a single-author home scrape, yields a video id/title but no author `/@…` alias
+- **WHEN** a single-author search scrape, or a single-author home scrape, yields a video id/title but no author `/@…` alias
 - **THEN** the rating widget is not mounted for that item under the current rule
 
 #### Scenario: Watch-main skips inject when neither DOM nor ytInitialData yields authors
@@ -197,6 +221,19 @@ When a collab-shaped home card scrape has a video id and non-empty title but no 
 - **AND** author-average rating rows are not shown for that mount
 - **AND** no inject-failure alert is mounted for missing authors on that card
 
+### Requirement: Search collab mounts without authors when unresolved
+When a collab-shaped search row scrape has a video id and non-empty title but no resolvable authors, scrape MUST succeed with an empty authors list. The search handler MUST mount the readonly rating widget and MUST NOT mount an inject-failure alert for missing authors. Search remains display-only; author-less saves stay forbidden.
+
+#### Scenario: Collab search scrape returns empty authors when JSON misses
+- **WHEN** search scrape runs on a collab-shaped search row with video id/title, and script `ytInitialData` is absent or has no usable collab dialog aliases for that video id
+- **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
+
+#### Scenario: Collab search mounts readonly video widget with empty authors
+- **WHEN** the search handler runs after a successful collab scrape with an empty authors list
+- **THEN** the readonly rating widget mounts for that row
+- **AND** author-average rating rows are not shown for that mount
+- **AND** no inject-failure alert is mounted for missing authors on that row
+
 ### Requirement: Single-author home cards still require a DOM author
 A single-author shaped home card that has a video id and title but no DOM `/@…` author alias MUST fail scrape. The home handler MUST NOT mount the rating widget for that card.
 
@@ -205,6 +242,15 @@ A single-author shaped home card that has a video id and title but no DOM `/@…
 - **THEN** scrape fails with `missing-author`
 - **AND** the home rating widget is not mounted for that card
 - **AND** an inject-failure alert with reason `missing-author` is mounted for that card
+
+### Requirement: Single-author search rows still require a DOM author
+A single-author shaped search row that has a video id and title but no DOM `/@…` author alias MUST fail scrape. The search handler MUST NOT mount the rating widget for that row.
+
+#### Scenario: Single-author search row without /@ still skips inject
+- **WHEN** search scrape runs on a single-author shaped search row with video id/title and no DOM `/@…` author link
+- **THEN** scrape fails with `missing-author`
+- **AND** the search rating widget is not mounted for that row
+- **AND** an inject-failure alert with reason `missing-author` is mounted for that row
 
 ### Requirement: Author average uses linked videos only
 An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric ratings of VideoReviews that list that author’s alias in `authorAliases`, and MUST update when any such VideoReview’s rating is saved, changed, or removed. Average refresh MUST run after the protective AuthorReview upsert for that save.

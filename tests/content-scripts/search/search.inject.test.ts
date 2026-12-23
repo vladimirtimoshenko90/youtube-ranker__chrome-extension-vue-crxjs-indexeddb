@@ -17,4 +17,19 @@ describe('search inject', () => {
 
 		expect(target!.querySelector('.rating-root')).not.toBeNull();
 	});
+
+	it('shows the rating widget when the search row has multiple co-authors', () => {
+		// arrange
+		loadFixture('search', 'multi-author');
+
+		// act
+		injectSearchVideos();
+
+		// assert
+		const el_target = document.querySelector('ytd-video-renderer');
+		expect(el_target).not.toBeNull();
+		const el_thumbnail = el_target!.querySelector('ytd-thumbnail');
+		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+		expect(el_thumbnail!.querySelector('[data-reason="missing-author"]')).toBeNull();
+	});
 });

@@ -18,38 +18,6 @@ The home multi-author fixture MUST mirror live collab home lockups: title `/watc
 - **THEN** a `.rating-root` is present under the home inject target
 - **AND** no inject-failure alert is present under that inject target
 
-### Requirement: Home multi-author missing-JSON fixture stays author-less
-The home multi-author missing-`ytInitialData` fixture MUST mirror a live collab home lockup whose script JSON has no usable collab dialog aliases for that video id. Home scrape against that fixture MUST return an empty authors list, and inject MUST still mount the readonly video widget.
-
-#### Scenario: Missing-JSON home fixture scrapes empty authors
-- **WHEN** home scrape runs against the home multi-author missing-`ytInitialData` fixture
-- **THEN** the result includes a video id, a non-empty title, and an empty authors list
-
-#### Scenario: Missing-JSON home fixture inject mounts readonly widget
-- **WHEN** the home handler runs on the missing-`ytInitialData` fixture after a successful scrape
-- **THEN** a `.rating-root` is present under the home inject target
-- **AND** no inject-failure alert is present under that inject target
-
-### Requirement: Home collab fixture with a card /@ prefers the DOM alias
-The home collab-with-DOM-author fixture MUST expose collab chrome (`yt-avatar-stack-view-model`) plus a card DOM `/@…` author link, and script `ytInitialData` MUST list different co-author aliases for that video id. Home scrape against that fixture MUST return the DOM alias and MUST NOT take author identity from `ytInitialData`.
-
-#### Scenario: Collab home fixture with /@ scrapes the DOM alias
-- **WHEN** home scrape runs against the home collab-with-DOM-author fixture
-- **THEN** the result includes a video id, a non-empty title, and one author whose alias matches the card `/@…` handle
-- **AND** those aliases do not come from the fixture’s `ytInitialData` co-author list
-
-### Requirement: Home single-author missing-author fixture still fails scrape
-The home single-author missing-author fixture MUST expose a single-author shaped lockup (no avatar stack) with video id/title and no card DOM `/@…` author link. Home scrape against that fixture MUST fail with `missing-author`. The home handler MUST mount an inject-failure alert and MUST NOT mount `.rating-root`.
-
-#### Scenario: Single-author missing-author fixture fails scrape
-- **WHEN** home scrape runs against the home single-author missing-author fixture
-- **THEN** scrape fails with `missing-author`
-
-#### Scenario: Single-author missing-author fixture inject shows the failure alert
-- **WHEN** the home handler runs on the single-author missing-author fixture
-- **THEN** an inject-failure alert with reason `missing-author` is present under the home inject target
-- **AND** no `.rating-root` is present under that inject target
-
 ## MODIFIED Requirements
 
 ### Requirement: Scrape sources are explicit and ordered

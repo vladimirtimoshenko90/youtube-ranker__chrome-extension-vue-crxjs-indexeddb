@@ -54,9 +54,9 @@ function bodyHtmlFromFixture(raw: string): string {
  * Happy-path fixtures are DOM-only for authors (`/@…` links).
  * Channel single-author fixtures may fall back to header display name + `@handle`
  * text after a card `/@…` miss; channel happy-path still uses the card byline.
- * Watch-main `multi-author` and channel-videos `multi-author` /
- * `multi-author-missing-ytinitialdata` may also carry script `ytInitialData` when the
- * surface needs JSON (happy-path stays DOM-only).
+ * Watch-main `multi-author`, channel-videos `multi-author` /
+ * `multi-author-missing-ytinitialdata`, and home `multi-author` may also carry
+ * script `ytInitialData` when the surface needs JSON (happy-path stays DOM-only).
  * Human preview: each HTML links `_fixtures/human-preview.css` (ignored by this loader).
  */
 export function loadFixture(surface: Surface, scenario = DEFAULT_SCENARIO, options: LoadFixtureOptions = {}): void {

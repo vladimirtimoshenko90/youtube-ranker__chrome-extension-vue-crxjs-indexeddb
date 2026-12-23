@@ -17,4 +17,17 @@ describe('home inject', () => {
 
 		expect(target!.querySelector('.rating-root')).not.toBeNull();
 	});
+
+	it('shows the rating widget when the home card has multiple co-authors', () => {
+		// arrange
+		loadFixture('home', 'multi-author');
+		const el_target = document.querySelector('yt-lockup-view-model');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectHomeVideos();
+
+		// assert
+		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+	});
 });

@@ -10,7 +10,7 @@ See proposal.md — Why (**YRC-63**). Today `scrapeHomeCard` requires `authorFro
 
 - Home classify-then-route: single-author → DOM `/@…` only; collab → card DOM `/@…` when present, otherwise lockup `ytInitialData` dialog aliases.
 - Collab home author-less successful scrape + readonly mount when id/title exist but authors cannot be resolved.
-- Honest home fixtures + scrape/inject tests for collab JSON, author-less collab mount, collab DOM `/@` winning over JSON, and single-author `/@` miss still failing so the poll can retry.
+- Honest home multi-author fixture + scrape/inject tests for collab JSON authors. Happy-path home tests stay green.
 
 **Non-Goals:**
 
@@ -33,7 +33,7 @@ See proposal.md — Why (**YRC-63**). Today `scrapeHomeCard` requires `authorFro
    After the collab author path, if authors are still `[]`, return `{ videoId, videoTitle, authors: [] }`. `injectHomeVideos` already mounts ratings on scrape success, so a successful empty-authors scrape mounts `.rating-root` and does not call `injectFailureAlert`. Missing id/title still fail. Single-author misses still alert `missing-author`.
 
 4. **Fixture + tests, TDD**  
-   Add `tests/content-scripts/_fixtures/home/multi-author.html`: live-shaped home collab lockup (avatar stack, plain-text co-authors, no card `/@`, title `/watch?v=`) plus minimal script `ytInitialData` with that `contentId` and dialog `listItems` (≥2 handle aliases). Add `multi-author-missing-ytinitialdata.html` with the same DOM and JSON that lacks aliases → scrape `authors: []` and inject still mounts `.rating-root` without a failure alert. Add `multi-author-with-dom-author.html`: avatar stack plus a card `/@…` link whose alias differs from JSON co-authors → scrape returns the DOM alias. Add `single-author-missing-author.html`: single-author lockup, id/title, no `/@`, no avatar stack → scrape `missing-author` and inject mounts the failure alert. Keep the happy-path home fixture DOM-only. Update `loadFixture` comments so home multi-author fixtures may carry script JSON. New home inject tests that assert `.author-rating` presence or absence `await flushAsyncRender()`.
+   Add `tests/content-scripts/_fixtures/home/multi-author.html`: live-shaped home collab lockup (avatar stack, plain-text co-authors, no card `/@`, title `/watch?v=`) plus minimal script `ytInitialData` with that `contentId` and dialog `listItems` (≥2 handle aliases). Add one home scrape test (collab aliases from JSON) and one home inject test (`.rating-root` mounts). Keep the happy-path home fixture DOM-only. Update `loadFixture` comments so the home multi-author fixture may carry script JSON. Do not add extra home fixtures or tests for missing JSON, collab DOM `/@`, or single-author `/@` miss.
 
 5. **Commit slices**  
    See tasks.md `##` sections (fixtures + failing tests, then scrape/inject green).

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Home · multi-author fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!--
+			Live collab home lockup: avatar stack + plain-text co-authors, no card
+			a[href*="/@"]. Co-author aliases come from lockup-shaped ytInitialData below
+			(contentId must match the card’s /watch?v=). Happy-path stays DOM-only.
+		-->
+		<!-- prettier-ignore -->
+		<script>
+			var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"richGridRenderer":{"contents":[{"richItemRenderer":{"content":{"lockupViewModel":{"contentId":"--7Nufi5d9s","metadata":{"lockupMetadataViewModel":{"metadata":{"contentMetadataViewModel":{"metadataRows":[{"metadataParts":[{"text":{"content":"National Geographic and Nat Geo Animals","commandRuns":[{"onTap":{"innertubeCommand":{"showDialogCommand":{"panelLoadingStrategy":{"inlineContent":{"dialogViewModel":{"customContent":{"listViewModel":{"listItems":[{"listItemViewModel":{"title":{"content":"National Geographic","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCpVm7bg6pXKo1Pr6k5kxG9A","canonicalBaseUrl":"/channel/UCpVm7bg6pXKo1Pr6k5kxG9A"}}}}]},"subtitle":{"content":"@NatGeo"}}},{"listItemViewModel":{"title":{"content":"Nat Geo Animals","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCdYmjBZTIRTNbmN84POd1bA","canonicalBaseUrl":"/channel/UCdYmjBZTIRTNbmN84POd1bA"}}}}]},"subtitle":{"content":"@NatGeoAnimals"}}}]}}}}}}}}}]}}]}]}}}}}}}}]}}}}]}}};
+		</script>
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-browse class="style-scope ytd-page-manager" page-subtype="home" role="main">
+						<ytd-two-column-browse-results-renderer class="style-scope ytd-browse" page-subtype="home">
+							<div id="primary" class="style-scope ytd-two-column-browse-results-renderer">
+								<ytd-rich-grid-renderer class="style-scope ytd-two-column-browse-results-renderer">
+									<div id="contents" class="style-scope ytd-rich-grid-renderer">
+										<ytd-rich-item-renderer
+											class="style-scope ytd-rich-grid-renderer"
+											lockup="true"
+										>
+											<div id="content" class="style-scope ytd-rich-item-renderer">
+												<yt-lockup-view-model class="ytd-rich-item-renderer lockup">
+													<div class="ytLockupViewModelHost ytLockupViewModelVertical">
+														<a
+															href="https://www.youtube.com/watch?v=--7Nufi5d9s"
+															class="ytLockupViewModelContentImage"
+														>
+															<yt-thumbnail-view-model>
+																<div class="ytThumbnailViewModelImage"></div>
+															</yt-thumbnail-view-model>
+														</a>
+														<div class="ytLockupViewModelMetadata">
+															<yt-lockup-metadata-view-model
+																class="ytLockupMetadataViewModelVertical"
+															>
+																<div class="ytLockupMetadataViewModelAvatar">
+																	<yt-avatar-stack-view-model>
+																		<div class="fixture-avatar-cluster">
+																			<div
+																				class="fixture-avatar fixture-avatar--back"
+																				title="Nat Geo Animals"
+																			></div>
+																			<div
+																				class="fixture-avatar fixture-avatar--front"
+																				title="National Geographic"
+																			></div>
+																		</div>
+																	</yt-avatar-stack-view-model>
+																</div>
+																<div class="ytLockupMetadataViewModelTextContainer">
+																	<h3
+																		class="ytLockupMetadataViewModelHeadingReset"
+																		title="Ocean with David Attenborough | National Geographic"
+																	>
+																		<a
+																			href="https://www.youtube.com/watch?v=--7Nufi5d9s"
+																			class="ytLockupMetadataViewModelTitle"
+																			>Ocean with David Attenborough | National
+																			Geographic</a
+																		>
+																	</h3>
+																	<div class="ytLockupMetadataViewModelMetadata">
+																		<yt-content-metadata-view-model>
+																			<div
+																				class="ytContentMetadataViewModelMetadataRow"
+																			>
+																				National Geographic and Nat Geo Animals
+																			</div>
+																		</yt-content-metadata-view-model>
+																	</div>
+																</div>
+															</yt-lockup-metadata-view-model>
+														</div>
+													</div>
+												</yt-lockup-view-model>
+											</div>
+										</ytd-rich-item-renderer>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+										<div class="fixture-stub fixture-stub--grid" aria-hidden="true"></div>
+									</div>
+								</ytd-rich-grid-renderer>
+							</div>
+						</ytd-two-column-browse-results-renderer>
+					</ytd-browse>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

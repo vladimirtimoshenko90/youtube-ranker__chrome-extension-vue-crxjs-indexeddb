@@ -29,10 +29,10 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 5. Playlist — red tests
 
-- [ ] 5.1 Add `playlist` to `tests/content-scripts/_fixtures/loadFixture.ts` with a default `/playlist?list=…` URL and marker `yt-lockup-view-model a.ytLockupMetadataViewModelTitle`; verify `loadFixture` accepts the playlist surface and loads the playlist happy-path fixture
-- [ ] 5.2 Add `tests/content-scripts/playlist/playlist.scrape.test.ts` with one happy-path test asserting a video id, a non-empty title, and `authors` equal to `[]`; verify the scrape test file exists
-- [ ] 5.3 Add `tests/content-scripts/playlist/playlist.inject.test.ts` with one happy-path test asserting `.rating-root` under the lockup thumbnail, video-rating UI present, and no `.author-rating` row; verify the inject test file exists
-- [ ] 5.4 Run `npm test` and verify the new playlist tests fail for the expected missing handler while watch-playlist and all pre-existing tests stay green
+- [x] 5.1 Add `playlist` to `tests/content-scripts/_fixtures/loadFixture.ts` with a default `/playlist?list=…` URL and marker `yt-lockup-view-model a.ytLockupMetadataViewModelTitle`; verify `loadFixture` accepts the playlist surface and loads the playlist happy-path fixture
+- [x] 5.2 Add `tests/content-scripts/playlist/playlist.scrape.test.ts` with one happy-path test asserting a video id, a non-empty title, and `authors` equal to `[]`; verify the scrape test file exists
+- [x] 5.3 Add `tests/content-scripts/playlist/playlist.inject.test.ts` with one happy-path test asserting `.rating-root` under the lockup thumbnail, video-rating UI present, and no `.author-rating` row; verify the inject test file exists
+- [x] 5.4 Run `npm test` and verify the new playlist tests fail for the expected missing handler while watch-playlist and all pre-existing tests stay green
 
 ## 6. Playlist — green scrape
 

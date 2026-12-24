@@ -8,6 +8,7 @@ export type Surface =
 	| 'watch-main'
 	| 'watch-sidebar'
 	| 'watch-playlist'
+	| 'playlist'
 	| 'channel-videos'
 	| 'channel-featured'
 	| 'channel-search'
@@ -31,6 +32,7 @@ export const SURFACE_URLS: Record<Surface, string> = {
 	'watch-main': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	'watch-sidebar': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}`,
 	'watch-playlist': `https://www.youtube.com/watch?v=${DEFAULT_WATCH_VIDEO_ID}&list=PLanimalplanet01`,
+	playlist: 'https://www.youtube.com/playlist?list=PLanimalplanet01',
 	'channel-videos': 'https://www.youtube.com/@animalplanet',
 	'channel-featured': 'https://www.youtube.com/@animalplanet',
 	'channel-search': 'https://www.youtube.com/@animalplanet/search?query=lions',
@@ -44,6 +46,7 @@ export const SURFACE_MARKERS: Record<Surface, string> = {
 	'watch-main': '#primary-inner #title h1',
 	'watch-sidebar': 'yt-lockup-view-model yt-thumbnail-view-model',
 	'watch-playlist': 'ytd-playlist-panel-video-renderer ytd-thumbnail',
+	playlist: 'yt-lockup-view-model a.ytLockupMetadataViewModelTitle',
 	'channel-videos': 'yt-lockup-view-model a.ytLockupViewModelContentImage',
 	'channel-featured': 'ytd-channel-video-player-renderer #metadata-container',
 	'channel-search': 'ytd-video-renderer a#video-title',

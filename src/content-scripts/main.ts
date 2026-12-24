@@ -7,11 +7,13 @@ import { injectSearchVideos } from './surfaces/search/inject.search';
 import { injectWatchMain } from './surfaces/watch-main/inject.watchMain';
 import { injectWatchPlaylistVideos } from './surfaces/watch-playlist/inject.watchPlaylist';
 import { injectWatchSidebar } from './surfaces/watch-sidebar/inject.watchSidebar';
+import { injectHistoryVideos } from './surfaces/history/inject.history';
 
 setInterval(() => {
 	const path = window.location.pathname;
 
 	if (path === '/') injectHomeVideos();
+	if (path === '/feed/history') injectHistoryVideos();
 	if (path.startsWith('/results')) injectSearchVideos();
 	if (path === '/watch') {
 		injectWatchMain();

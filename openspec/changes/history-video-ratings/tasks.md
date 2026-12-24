@@ -21,7 +21,7 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary.
 
 ## Commit 4: Green — inject and poll
 
-- [ ] 4.1 Add `history` to `RatingsInjectContext` and `.rating-root__history` with the same right-side overlay as watch-sidebar; verify the type and CSS class exist
-- [ ] 4.2 Implement `injectHistoryVideos`: iterate `yt-lockup-view-model` only, use `yt-thumbnail-view-model` as inject-into, skip when that thumbnail already has `.rating-root`, mount `injectRatings(..., 'history', true, true, scrape)` on success, mount a thumbnail failure alert on missing id/title, and skip alert when the thumbnail is absent; verify the inject test passes (`npm test`)
-- [ ] 4.3 Poll the history handler from `main.ts` only on `/feed/history`, leaving other surface polling unchanged; verify `npm test` stays green
-- [ ] 4.4 Run full `npm test` and verify the suite is green, including history scrape/inject tests and all pre-existing surfaces
+- [x] 4.1 Add `history` to `RatingsInjectContext` and `.rating-root__history` with the same right-side overlay as watch-sidebar; verify the type and CSS class exist
+- [x] 4.2 Implement `injectHistoryVideos`: iterate `yt-lockup-view-model` only, use `yt-thumbnail-view-model` as inject-into, skip when that thumbnail already has `.rating-root`, mount `injectRatings(..., 'history', true, true, scrape)` on success, mount a thumbnail failure alert on missing id/title, and skip alert when the thumbnail is absent; verify the inject test passes (`npm test`)
+- [x] 4.3 Poll the history handler from `main.ts` only on `/feed/history`, leaving other surface polling unchanged; verify `npm test` stays green
+- [x] 4.4 Run full `npm test` and verify the suite is green, including history scrape/inject tests and all pre-existing surfaces

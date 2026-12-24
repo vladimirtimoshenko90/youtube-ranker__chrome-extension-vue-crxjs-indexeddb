@@ -11,10 +11,10 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 2. Watch-playlist — red tests
 
-- [ ] 2.1 Add `watch-playlist` to `tests/content-scripts/_fixtures/loadFixture.ts` with a default watch `list=` URL and marker `ytd-playlist-panel-video-renderer ytd-thumbnail`; verify `loadFixture` accepts the watch-playlist surface and loads the watch-playlist happy-path fixture
-- [ ] 2.2 Add `tests/content-scripts/watch-playlist/watch-playlist.scrape.test.ts` with one happy-path test asserting a video id, a non-empty title, and `authors` equal to `[]`; verify the scrape test file exists
-- [ ] 2.3 Add `tests/content-scripts/watch-playlist/watch-playlist.inject.test.ts` with one happy-path test asserting `.rating-root` under the row thumbnail, video-rating UI present, and no `.author-rating` row; verify the inject test file exists
-- [ ] 2.4 Run `npm test` and verify the new watch-playlist tests fail for the expected missing handler while all pre-existing tests stay green
+- [x] 2.1 Add `watch-playlist` to `tests/content-scripts/_fixtures/loadFixture.ts` with a default watch `list=` URL and marker `ytd-playlist-panel-video-renderer ytd-thumbnail`; verify `loadFixture` accepts the watch-playlist surface and loads the watch-playlist happy-path fixture
+- [x] 2.2 Add `tests/content-scripts/watch-playlist/watch-playlist.scrape.test.ts` with one happy-path test asserting a video id, a non-empty title, and `authors` equal to `[]`; verify the scrape test file exists
+- [x] 2.3 Add `tests/content-scripts/watch-playlist/watch-playlist.inject.test.ts` with one happy-path test asserting `.rating-root` under the row thumbnail, video-rating UI present, and no `.author-rating` row; verify the inject test file exists
+- [x] 2.4 Run `npm test` and verify the new watch-playlist tests fail for the expected missing handler while all pre-existing tests stay green
 
 ## 3. Watch-playlist — green scrape
 

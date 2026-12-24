@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>History · happy-path fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!--
+			Live history spine: ytd-browse page-subtype="history" → tabbed header,
+			two-column results (#secondary feed actions, #primary section-list),
+			chip bar, dated item-section, horizontal yt-lockup-view-model.
+			Lockup keeps thumbnail overlay, decorated avatar, title span,
+			channel + views metadata, and menu button. Title href carries /watch?v=
+			plus t=. Byline is plain-text; no /@ author link. Neutral copy.
+		-->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-browse class="style-scope ytd-page-manager" page-subtype="history" role="main">
+						<div id="header" class="style-scope ytd-browse">
+							<ytd-tabbed-page-header class="style-scope ytd-browse" page-subtype="history">
+								<div id="page-header" class="style-scope ytd-tabbed-page-header">
+									<yt-page-header-view-model class="ytPageHeaderViewModelHost">
+										<div class="ytPageHeaderViewModelHeadline">
+											<div class="ytPageHeaderViewModelHeadlineInfo">
+												<h1 class="dynamicTextViewModelH1">
+													<span class="ytAttributedStringHost">Watch history</span>
+												</h1>
+											</div>
+										</div>
+									</yt-page-header-view-model>
+								</div>
+							</ytd-tabbed-page-header>
+						</div>
+						<ytd-two-column-browse-results-renderer
+							class="style-scope ytd-browse grid grid-4-columns"
+							page-subtype="history"
+							has-secondary-column-data=""
+						>
+							<div id="secondary" class="style-scope ytd-two-column-browse-results-renderer">
+								<ytd-browse-feed-actions-renderer
+									class="style-scope ytd-two-column-browse-results-renderer"
+								>
+									<div id="contents" class="style-scope ytd-browse-feed-actions-renderer">
+										<ytd-search-box-renderer class="style-scope ytd-browse-feed-actions-renderer">
+											<form
+												id="form"
+												class="style-scope ytd-search-box-renderer"
+												action="/feed/history"
+											>
+												<input name="query" aria-label="Search watch history" />
+											</form>
+										</ytd-search-box-renderer>
+									</div>
+								</ytd-browse-feed-actions-renderer>
+							</div>
+							<div id="primary" class="style-scope ytd-two-column-browse-results-renderer">
+								<ytd-section-list-renderer
+									class="style-scope ytd-two-column-browse-results-renderer"
+									page-subtype="history"
+								>
+									<div id="header-container" class="style-scope ytd-section-list-renderer">
+										<div id="header" class="style-scope ytd-section-list-renderer">
+											<chip-bar-view-model class="ytChipBarViewModelHost">
+												<div role="tablist" class="ytChipBarViewModelChipBarScrollContainer">
+													<div class="ytChipBarViewModelChipWrapper">
+														<chip-view-model class="ytChipViewModelHost">
+															<chip-shape class="ytChipShapeHost">
+																<button
+																	class="ytChipShapeButtonReset"
+																	role="tab"
+																	aria-selected="true"
+																>
+																	<div class="ytChipShapeChip ytChipShapeActive">
+																		<div class="ytChipShapeText">All</div>
+																	</div>
+																</button>
+															</chip-shape>
+														</chip-view-model>
+													</div>
+												</div>
+											</chip-bar-view-model>
+										</div>
+									</div>
+									<div id="contents" class="style-scope ytd-section-list-renderer">
+										<ytd-item-section-renderer
+											class="style-scope ytd-section-list-renderer"
+											page-subtype="history"
+										>
+											<div id="header" class="style-scope ytd-item-section-renderer">
+												<ytd-item-section-header-renderer
+													class="style-scope ytd-item-section-renderer"
+												>
+													<div
+														id="header"
+														class="style-scope ytd-item-section-header-renderer"
+													>
+														<h2
+															id="title"
+															class="style-scope ytd-item-section-header-renderer"
+														>
+															Today
+														</h2>
+													</div>
+												</ytd-item-section-header-renderer>
+											</div>
+											<div id="contents" class="style-scope ytd-item-section-renderer">
+												<yt-lockup-view-model
+													class="ytd-item-section-renderer lockup ytLockupViewModelWrapper"
+												>
+													<div
+														class="ytLockupViewModelHost ytLockupViewModelHorizontal content-id-histWatch01"
+													>
+														<a
+															href="/watch?v=histWatch01&amp;t=64s"
+															class="ytLockupViewModelContentImage"
+														>
+															<yt-thumbnail-view-model
+																class="ytThumbnailViewModelHost ytThumbnailViewModelAspectRatio16By9 ytThumbnailViewModelMedium"
+															>
+																<div class="ytThumbnailViewModelImage"></div>
+																<yt-thumbnail-bottom-overlay-view-model
+																	class="ytThumbnailBottomOverlayViewModelHost"
+																>
+																	<yt-thumbnail-overlay-progress-bar-view-model
+																		class="ytThumbnailOverlayProgressBarHost"
+																	>
+																		<div
+																			class="ytThumbnailOverlayProgressBarHostWatchedProgressBar"
+																		>
+																			<div
+																				class="ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment"
+																				style="width: 16%"
+																			></div>
+																		</div>
+																	</yt-thumbnail-overlay-progress-bar-view-model>
+																	<div
+																		class="ytThumbnailBottomOverlayViewModelBadgeContainer"
+																	>
+																		<yt-thumbnail-badge-view-model
+																			class="ytThumbnailBadgeViewModelHost"
+																		>
+																			<badge-shape class="ytBadgeShapeHost">
+																				<div class="ytBadgeShapeText">
+																					32:16
+																				</div>
+																			</badge-shape>
+																		</yt-thumbnail-badge-view-model>
+																	</div>
+																</yt-thumbnail-bottom-overlay-view-model>
+															</yt-thumbnail-view-model>
+														</a>
+														<div class="ytLockupViewModelMetadata">
+															<yt-lockup-metadata-view-model
+																class="ytLockupMetadataViewModelHost ytLockupMetadataViewModelHorizontal ytLockupMetadataViewModelStandard ytLockupMetadataViewModelHasMenuButton"
+															>
+																<div class="ytLockupMetadataViewModelAvatar">
+																	<yt-decorated-avatar-view-model
+																		class="ytDecoratedAvatarViewModelHost"
+																	>
+																		<yt-avatar-shape>
+																			<div
+																				class="ytSpecAvatarShapeHost ytSpecAvatarShapeButtonMedium"
+																			>
+																				<div
+																					class="ytSpecAvatarShapeAvatarSizeMedium"
+																				></div>
+																			</div>
+																		</yt-avatar-shape>
+																	</yt-decorated-avatar-view-model>
+																</div>
+																<div class="ytLockupMetadataViewModelTextContainer">
+																	<h3
+																		class="ytLockupMetadataViewModelHeadingReset"
+																		title="Lions of the Savanna"
+																	>
+																		<a
+																			href="/watch?v=histWatch01&amp;t=64s"
+																			class="ytLockupMetadataViewModelTitle"
+																		>
+																			<span class="ytAttributedStringHost"
+																				>Lions of the Savanna</span
+																			>
+																		</a>
+																	</h3>
+																	<div class="ytLockupMetadataViewModelMetadata">
+																		<yt-content-metadata-view-model
+																			class="ytContentMetadataViewModelHost"
+																		>
+																			<div
+																				class="ytContentMetadataViewModelMetadataRow"
+																			>
+																				<span
+																					class="ytAttributedStringHost ytContentMetadataViewModelMetadataText"
+																					>Animal Planet</span
+																				>
+																				<span
+																					aria-hidden="true"
+																					class="ytContentMetadataViewModelDelimiter"
+																				></span>
+																				<span
+																					class="ytAttributedStringHost ytContentMetadataViewModelMetadataText"
+																					>132K views</span
+																				>
+																			</div>
+																		</yt-content-metadata-view-model>
+																	</div>
+																</div>
+																<div class="ytLockupMetadataViewModelMenuButton">
+																	<button-view-model
+																		class="ytSpecButtonViewModelHost"
+																	>
+																		<button aria-label="More actions"></button>
+																	</button-view-model>
+																</div>
+															</yt-lockup-metadata-view-model>
+														</div>
+													</div>
+												</yt-lockup-view-model>
+												<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
+												<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
+											</div>
+										</ytd-item-section-renderer>
+									</div>
+								</ytd-section-list-renderer>
+							</div>
+						</ytd-two-column-browse-results-renderer>
+					</ytd-browse>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

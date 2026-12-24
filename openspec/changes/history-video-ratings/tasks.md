@@ -6,7 +6,7 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary.
 
 ## 1. Fixture
 
-- [ ] 1.1 Add fixture `tests/content-scripts/_fixtures/history/happy-path.html` derived from the live snapshot: one truncated horizontal `yt-lockup-view-model` with `yt-thumbnail-view-model`, `a.ytLockupMetadataViewModelTitle` whose href includes `/watch?v=`, a plain-text channel name, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the fixture file exposes the title link and thumbnail and has no `a[href*="/@"]` inside the lockup
+- [x] 1.1 Add fixture `tests/content-scripts/_fixtures/history/happy-path.html` derived from the live snapshot: one truncated horizontal `yt-lockup-view-model` with `yt-thumbnail-view-model`, `a.ytLockupMetadataViewModelTitle` whose href includes `/watch?v=`, a plain-text channel name, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the fixture file exposes the title link and thumbnail and has no `a[href*="/@"]` inside the lockup
 
 ## 2. Red — loader, scrape, and inject tests
 

@@ -7,7 +7,7 @@ Covers scraping video metadata from page surfaces and injecting rating UI, with 
 ## Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, collab home cards, and collab search rows as below. Single-author search rows MUST take authors from DOM `/@…` only. Search collab rows MUST take `videoRenderer` collab dialog aliases for that video id and MUST NOT take author identity from row DOM `/@…`. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Watch-sidebar and channel-search MUST NOT use `ytInitialData` for author identity. Channel-search MUST NOT scrape author identity at all. Single-author search rows MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
+Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, collab home cards, and collab search rows as below. Single-author search rows MUST take authors from DOM `/@…` only. Search collab rows MUST take `videoRenderer` collab dialog aliases for that video id and MUST NOT take author identity from row DOM `/@…`. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Watch-sidebar and channel-search MUST NOT use `ytInitialData` for author identity. Channel-search MUST NOT scrape author identity at all. History MUST NOT use `ytInitialData` for author identity. History MUST NOT scrape author identity at all. Single-author search rows MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases
@@ -78,12 +78,17 @@ Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-rou
 - **THEN** that scrape does not use script `ytInitialData` to supply video or author fields
 - **AND** the authors list stays empty
 
+#### Scenario: History does not parse ytInitialData or author chrome
+- **WHEN** history scrape runs
+- **THEN** that scrape does not use script `ytInitialData` to supply video or author fields
+- **AND** the authors list stays empty
+
 #### Scenario: Hidden polymer payloads are not scraped
 - **WHEN** a surface scrape runs and a custom element carries author channel ids or handles only on `.data` / `__data`
 - **THEN** scrape does not treat that payload as an author source
 
 ### Requirement: Happy-path scrape per injection surface
-For each existing scrape/inject surface (home, search, watch-main, watch-sidebar, channel, channel-search), given that surface’s shortcut happy-path fixture, scrape MUST return a video id and a non-empty title. Home, search, watch-main, and channel MUST also return at least one author alias. Home, search, and channel happy-path aliases MUST come from an explicit DOM `/@…` link. Watch-main happy-path (single-author chrome) MUST use DOM `/@…`; the separate multi-author collab fixture MUST supply aliases via watch-shaped `ytInitialData` after collab classification. Search happy-path (single-author chrome) MUST use DOM `/@…`; the separate search multi-author collab fixture MUST supply aliases via search-shaped `ytInitialData` `videoRenderer` collab dialogs after collab classification. Watch-sidebar and channel-search author rules are in their author-less requirements.
+For each existing scrape/inject surface (home, search, watch-main, watch-sidebar, channel, channel-search, history), given that surface’s shortcut happy-path fixture, scrape MUST return a video id and a non-empty title. Home, search, watch-main, and channel MUST also return at least one author alias. Home, search, and channel happy-path aliases MUST come from an explicit DOM `/@…` link. Watch-main happy-path (single-author chrome) MUST use DOM `/@…`; the separate multi-author collab fixture MUST supply aliases via watch-shaped `ytInitialData` after collab classification. Search happy-path (single-author chrome) MUST use DOM `/@…`; the separate search multi-author collab fixture MUST supply aliases via search-shaped `ytInitialData` `videoRenderer` collab dialogs after collab classification. Watch-sidebar, channel-search, and history author rules are in their author-less requirements.
 
 #### Scenario: Home happy-path fixture scrapes successfully
 - **WHEN** home scrape runs against the home happy-path fixture on the home path
@@ -107,6 +112,10 @@ For each existing scrape/inject surface (home, search, watch-main, watch-sidebar
 
 #### Scenario: Channel-search happy-path fixture scrapes successfully
 - **WHEN** channel-search scrape runs against the channel-search happy-path fixture on a channel search path
+- **THEN** the result includes a video id, a non-empty title, and an empty authors list
+
+#### Scenario: History happy-path fixture scrapes successfully
+- **WHEN** history scrape runs against the history happy-path fixture on the history path
 - **THEN** the result includes a video id, a non-empty title, and an empty authors list
 
 ### Requirement: Watch-sidebar happy-path is author-less
@@ -221,7 +230,7 @@ The channel no-card-author-missing-header fixture MUST mirror a byline-less sing
 - **AND** no inject-failure alert is present under that inject target
 
 ### Requirement: Happy-path inject per injection surface
-For each existing scrape/inject surface, when scrape succeeds on that surface’s happy-path fixture, the surface handler MUST mount rating UI so a `.rating-root` is present under that surface’s inject target. On watch-sidebar, channel lockup cards, and channel-search rows, that mount MUST show video-rating UI and MUST NOT show author-average rating rows.
+For each existing scrape/inject surface, when scrape succeeds on that surface’s happy-path fixture, the surface handler MUST mount rating UI so a `.rating-root` is present under that surface’s inject target. On watch-sidebar, channel lockup cards, channel-search rows, and history lockups, that mount MUST show video-rating UI and MUST NOT show author-average rating rows.
 
 #### Scenario: Inject on home happy-path fixture
 - **WHEN** the home handler runs on the home happy-path fixture after a successful scrape
@@ -250,6 +259,12 @@ For each existing scrape/inject surface, when scrape succeeds on that surface’
 #### Scenario: Inject on channel-search happy-path fixture
 - **WHEN** the channel-search handler runs on the channel-search happy-path fixture after a successful scrape
 - **THEN** a `.rating-root` is present under the channel-search thumbnail inject target
+- **AND** video-rating UI is present under that `.rating-root`
+- **AND** no author-average rating row is present under that `.rating-root`
+
+#### Scenario: Inject on history happy-path fixture
+- **WHEN** the history handler runs on the history happy-path fixture after a successful scrape
+- **THEN** a `.rating-root` is present under the history thumbnail inject target
 - **AND** video-rating UI is present under that `.rating-root`
 - **AND** no author-average rating row is present under that `.rating-root`
 
@@ -289,7 +304,7 @@ When a surface handler has identified its inject-into element and scrape cannot 
 - **AND** no inject-failure alert is present under that inject target
 
 ### Requirement: Inject-failure alert shows typed reason
-The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar, channel, and channel-search MUST NOT use `missing-author` because those surfaces’ successful scrapes may be author-less when id/title are present. Collab home cards and collab search rows MUST NOT use `missing-author` when id/title scrape succeeds and authors cannot be resolved. Single-author home cards and single-author search rows MAY still use `missing-author`.
+The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar, channel, channel-search, and history MUST NOT use `missing-author` because those surfaces’ successful scrapes may be author-less when id/title are present. Collab home cards and collab search rows MUST NOT use `missing-author` when id/title scrape succeeds and authors cannot be resolved. Single-author home cards and single-author search rows MAY still use `missing-author`.
 
 
 #### Scenario: Label shows missing-author on an author-required surface
@@ -310,6 +325,10 @@ The inject-failure alert MUST show a compact high-contrast mark (warning triangl
 
 #### Scenario: Channel-search author-less mount does not report missing-author
 - **WHEN** channel-search scrape has a video id and title but no authors and the channel-search handler runs with thumbnail inject-into present
+- **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
+
+#### Scenario: History author-less mount does not report missing-author
+- **WHEN** history scrape has a video id and title but no authors and the history handler runs with thumbnail inject-into present
 - **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
 
 #### Scenario: Home collab author-less mount does not report missing-author
@@ -476,3 +495,53 @@ When a channel-search row has a thumbnail inject target and scrape cannot produc
 #### Scenario: Missing thumbnail skips the alert
 - **WHEN** the channel-search handler runs on a row whose `ytd-thumbnail` is absent
 - **THEN** no inject-failure alert is mounted for that row
+
+### Requirement: History is a supported injection location
+On pathname `/feed/history`, each regular history lockup MUST be a supported video-rating injection location. The widget MUST be read-only and overlay the lockup thumbnail. Query strings MUST be ignored. Shorts shelves and Shorts rows MUST NOT be injection locations.
+
+#### Scenario: History path mounts ratings on a regular lockup
+- **WHEN** the history handler runs on a history fixture whose path is `/feed/history`
+- **THEN** a `.rating-root` is present under that lockup’s thumbnail inject target
+
+#### Scenario: History widget is read-only
+- **WHEN** the history `.rating-root` is mounted
+- **THEN** no editable rating controls are present in that widget
+
+#### Scenario: History handler skips Shorts chrome
+- **WHEN** the history handler runs on a history page that contains a Shorts shelf or a Shorts row whose title href is `/shorts/…`
+- **THEN** no `.rating-root` is mounted for that Shorts item
+
+### Requirement: History scrape
+History scrape MUST read video id and non-empty title from the lockup title `/watch?v=` link. Scrape MUST NOT take author identity from the byline, page chrome, or `ytInitialData`. Authors MUST stay empty. A title href that also carries extra query params such as `t=` MUST still yield the `v=` id.
+
+#### Scenario: History scrapes id and title without authors
+- **WHEN** history scrape runs on the history happy-path fixture
+- **THEN** the result includes the fixture’s video id and a non-empty title
+- **AND** the authors list is empty
+
+#### Scenario: Extra watch query params do not hide the video id
+- **WHEN** history scrape runs on a lockup whose title href is `/watch?v=<id>&t=64s`
+- **THEN** the result includes that video id
+
+### Requirement: History fixture mirrors live chrome
+The history happy-path fixture MUST mirror live history lockups: a horizontal `yt-lockup-view-model` with a title `/watch?v=` link, a `yt-thumbnail-view-model` inject target, and a plain-text channel name. The fixture MUST NOT invent `/@…` author anchors that live history lockups do not render. The fixture must remain truncated and neutral content.
+
+#### Scenario: Fixture exposes a history lockup
+- **WHEN** the history happy-path fixture is loaded
+- **THEN** a `yt-lockup-view-model` with its title watch link and `yt-thumbnail-view-model` is present in the DOM
+
+#### Scenario: Fixture has no author alias link
+- **WHEN** the history happy-path fixture is loaded
+- **THEN** that lockup has no `a[href*="/@"]` author link
+
+### Requirement: History incomplete scrape mounts a failure alert
+When a history lockup has a thumbnail inject target and scrape cannot produce a video id or title, the handler MUST mount an inject-failure alert on that thumbnail. The alert MUST NOT use `missing-author`. If the thumbnail is absent, the handler MUST NOT mount an alert for that lockup.
+
+#### Scenario: Missing id or title shows an alert on the thumbnail
+- **WHEN** the history handler runs on a lockup with thumbnail inject-into present and scrape fails for missing video id or title
+- **THEN** an inject-failure alert is present under that thumbnail
+- **AND** no ratings `.rating-root` is mounted for that lockup
+
+#### Scenario: Missing thumbnail skips the alert
+- **WHEN** the history handler runs on a lockup whose thumbnail inject-into is absent
+- **THEN** no inject-failure alert is mounted for that lockup

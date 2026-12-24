@@ -136,7 +136,7 @@ On the channel surface, when a card is single-author shaped and has no card DOM 
 - **THEN** the scrape result includes one author whose alias and name match the card byline, not the header
 
 ### Requirement: Inject expects scrapable authors (current default)
-Watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Single-author search rows MUST require at least one DOM `/@…` author alias to mount. Search MUST classify single vs multi: single-author rows MUST use DOM `/@…` only; collab rows MUST use `ytInitialData` `videoRenderer` collab dialog aliases; empty authors after id/title success on collab search rows use the search collab author-less mount requirement. Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar, channel-search, and history author-less mounts stay separate. Storage MUST reject zero-author saves.
+Watch-main MUST require at least one author alias to mount; otherwise MUST NOT mount. Single-author home cards MUST require at least one DOM `/@…` author alias to mount. Single-author search rows MUST require at least one DOM `/@…` author alias to mount. Search MUST classify single vs multi: single-author rows MUST use DOM `/@…` only; collab rows MUST use `ytInitialData` `videoRenderer` collab dialog aliases; empty authors after id/title success on collab search rows use the search collab author-less mount requirement. Home MUST classify single vs multi: single-author cards MUST use DOM `/@…` only; collab cards MUST use `ytInitialData` lockup collab dialog aliases; empty authors after id/title success on collab home cards use the home collab author-less mount requirement. Channel MUST classify single vs multi, then use a card DOM `/@…` link (single, with channel page header name + live `.ytPageHeaderViewModelContentMetadata` `@handle` when the card byline is absent) or `ytInitialData` lockup collab dialog aliases (multi); empty authors after id/title success use the channel author-less mount requirement. Watch-main keeps its classify-then-route rule. Watch-sidebar, channel-search, history, watch-playlist, and playlist author-less mounts stay separate. Storage MUST reject zero-author saves.
 
 #### Scenario: Readonly card with scrapable author mounts
 - **WHEN** a home, search, or channel card scrape yields a video id/title and at least one author alias from a `/@…` link
@@ -316,7 +316,7 @@ An AuthorReview’s `averageRating` MUST be the mean of non-skipped numeric rati
 - **AND** AuthorReview B’s `averageRating` and `videoCount` no longer include V (or B is deleted if V was B’s last linked video)
 
 ### Requirement: Display all co-author averages on rating UI
-When a home, search, watch-main, or watch-sidebar rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. Channel-page video widgets, including channel-search widgets, and history widgets MUST show video rating UI and MUST NOT render author-average rows. When given no authors, a rating widget MUST show video rating UI and MUST NOT render author-average rows.
+When a home, search, watch-main, or watch-sidebar rating widget is given one or more author reviews, it MUST show each AuthorReview’s `averageRating` beside the video rating UI for that surface. Channel-page video widgets, including channel-search widgets, and history widgets MUST show video rating UI and MUST NOT render author-average rows. Watch-playlist and playlist video widgets MUST show video rating UI and MUST NOT render author-average rows. When given no authors, a rating widget MUST show video rating UI and MUST NOT render author-average rows.
 
 #### Scenario: Collab card shows every author average
 - **WHEN** a video with authors A and B is shown on a home, search, or watch surface and both authors have stored averages
@@ -338,6 +338,11 @@ When a home, search, watch-main, or watch-sidebar rating widget is given one or 
 
 #### Scenario: History video widget omits author averages
 - **WHEN** a history widget is shown for a video
+- **THEN** video rating UI is shown
+- **AND** no author-average rating row is rendered
+
+#### Scenario: Playlist video widget omits author averages
+- **WHEN** a watch-playlist or playlist widget is shown for a video
 - **THEN** video rating UI is shown
 - **AND** no author-average rating row is rendered
 
@@ -478,3 +483,44 @@ Channel lockup-card, featured-video, and channel-search rating widgets MUST NOT 
 #### Scenario: Later author-review notification does not restore channel card author rows
 - **WHEN** a mounted channel card widget has a scraped author alias and a later author-review notification arrives for that alias
 - **THEN** that widget still does not display author-average rows
+
+### Requirement: Watch-playlist injects without authors
+Watch-playlist scrape MUST return video id and title with an empty authors list and MUST NOT extract author identity. When that scrape succeeds, the readonly watch-playlist rating widget MUST mount. Watch-playlist remains display-only; author-less saves stay forbidden.
+
+#### Scenario: Watch-playlist scrape ignores author chrome
+- **WHEN** watch-playlist scrape runs on a panel row that has video id/title and a channel display name without a `/@…` author link
+- **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
+
+#### Scenario: Watch-playlist mounts readonly video widget with empty authors
+- **WHEN** the watch-playlist handler runs after a successful scrape with an empty authors list
+- **THEN** the readonly rating widget mounts for that row
+- **AND** author-average rating rows are not shown for that mount
+- **AND** no inject-failure alert is mounted for missing authors on that row
+
+### Requirement: Playlist injects without authors
+Playlist scrape MUST return video id and title with an empty authors list and MUST NOT extract author identity. When that scrape succeeds, the readonly playlist rating widget MUST mount. Playlist remains display-only; author-less saves stay forbidden.
+
+#### Scenario: Playlist scrape ignores author chrome
+- **WHEN** playlist scrape runs on a video lockup that has video id/title and views/age metadata without a `/@…` author link
+- **THEN** the scrape result includes that video id, a non-empty title, and an empty authors list
+
+#### Scenario: Playlist mounts readonly video widget with empty authors
+- **WHEN** the playlist handler runs after a successful scrape with an empty authors list
+- **THEN** the readonly rating widget mounts for that lockup
+- **AND** author-average rating rows are not shown for that mount
+- **AND** no inject-failure alert is mounted for missing authors on that lockup
+
+### Requirement: Playlist and watch-playlist video widgets do not load author reviews
+Watch-playlist and playlist rating widgets MUST NOT load AuthorReview records. Home, search, and watch-main video widgets keep their existing author-review loading and display.
+
+#### Scenario: Watch-playlist inject does not look up author reviews
+- **WHEN** a watch-playlist scrape yields a video id and title with an empty authors list
+- **THEN** the readonly watch-playlist video widget mounts and shows video-rating UI
+- **AND** that widget does not display author-average rows
+- **AND** that widget does not load an AuthorReview
+
+#### Scenario: Playlist inject does not look up author reviews
+- **WHEN** a playlist scrape yields a video id and title with an empty authors list
+- **THEN** the readonly playlist video widget mounts and shows video-rating UI
+- **AND** that widget does not display author-average rows
+- **AND** that widget does not load an AuthorReview

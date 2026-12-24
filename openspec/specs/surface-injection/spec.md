@@ -7,7 +7,7 @@ Covers scraping video metadata from page surfaces and injecting rating UI, with 
 ## Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, collab home cards, and collab search rows as below. Single-author search rows MUST take authors from DOM `/@…` only. Search collab rows MUST take `videoRenderer` collab dialog aliases for that video id and MUST NOT take author identity from row DOM `/@…`. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Watch-sidebar and channel-search MUST NOT use `ytInitialData` for author identity. Channel-search MUST NOT scrape author identity at all. History MUST NOT use `ytInitialData` for author identity. History MUST NOT scrape author identity at all. Single-author search rows MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
+Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, collab home cards, and collab search rows as below. Single-author search rows MUST take authors from DOM `/@…` only. Search collab rows MUST take `videoRenderer` collab dialog aliases for that video id and MUST NOT take author identity from row DOM `/@…`. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Watch-sidebar and channel-search MUST NOT use `ytInitialData` for author identity. History MUST NOT use `ytInitialData` for author identity. Channel-search MUST NOT scrape author identity at all. History MUST NOT scrape author identity at all. Watch-playlist and playlist MUST NOT use `ytInitialData` for author identity. Watch-playlist and playlist MUST NOT scrape author identity at all. Single-author search rows MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases
@@ -83,12 +83,17 @@ Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-rou
 - **THEN** that scrape does not use script `ytInitialData` to supply video or author fields
 - **AND** the authors list stays empty
 
+#### Scenario: Watch-playlist and playlist do not parse ytInitialData or author chrome
+- **WHEN** watch-playlist scrape or playlist scrape runs
+- **THEN** that scrape does not use script `ytInitialData` to supply video or author fields
+- **AND** the authors list stays empty
+
 #### Scenario: Hidden polymer payloads are not scraped
 - **WHEN** a surface scrape runs and a custom element carries author channel ids or handles only on `.data` / `__data`
 - **THEN** scrape does not treat that payload as an author source
 
 ### Requirement: Happy-path scrape per injection surface
-For each existing scrape/inject surface (home, search, watch-main, watch-sidebar, channel, channel-search, history), given that surface’s shortcut happy-path fixture, scrape MUST return a video id and a non-empty title. Home, search, watch-main, and channel MUST also return at least one author alias. Home, search, and channel happy-path aliases MUST come from an explicit DOM `/@…` link. Watch-main happy-path (single-author chrome) MUST use DOM `/@…`; the separate multi-author collab fixture MUST supply aliases via watch-shaped `ytInitialData` after collab classification. Search happy-path (single-author chrome) MUST use DOM `/@…`; the separate search multi-author collab fixture MUST supply aliases via search-shaped `ytInitialData` `videoRenderer` collab dialogs after collab classification. Watch-sidebar, channel-search, and history author rules are in their author-less requirements.
+For each existing scrape/inject surface (home, search, watch-main, watch-sidebar, channel, channel-search, history, watch-playlist, playlist), given that surface’s shortcut happy-path fixture, scrape MUST return a video id and a non-empty title. Home, search, watch-main, and channel MUST also return at least one author alias. Home, search, and channel happy-path aliases MUST come from an explicit DOM `/@…` link. Watch-main happy-path (single-author chrome) MUST use DOM `/@…`; the separate multi-author collab fixture MUST supply aliases via watch-shaped `ytInitialData` after collab classification. Search happy-path (single-author chrome) MUST use DOM `/@…`; the separate search multi-author collab fixture MUST supply aliases via search-shaped `ytInitialData` `videoRenderer` collab dialogs after collab classification. Watch-sidebar, channel-search, history, watch-playlist, and playlist author rules are in their author-less requirements.
 
 #### Scenario: Home happy-path fixture scrapes successfully
 - **WHEN** home scrape runs against the home happy-path fixture on the home path
@@ -116,6 +121,14 @@ For each existing scrape/inject surface (home, search, watch-main, watch-sidebar
 
 #### Scenario: History happy-path fixture scrapes successfully
 - **WHEN** history scrape runs against the history happy-path fixture on the history path
+- **THEN** the result includes a video id, a non-empty title, and an empty authors list
+
+#### Scenario: Watch-playlist happy-path fixture scrapes successfully
+- **WHEN** watch-playlist scrape runs against the watch-playlist happy-path fixture on a watch path
+- **THEN** the result includes a video id, a non-empty title, and an empty authors list
+
+#### Scenario: Playlist happy-path fixture scrapes successfully
+- **WHEN** playlist scrape runs against the playlist happy-path fixture on a `/playlist` path
 - **THEN** the result includes a video id, a non-empty title, and an empty authors list
 
 ### Requirement: Watch-sidebar happy-path is author-less
@@ -230,7 +243,7 @@ The channel no-card-author-missing-header fixture MUST mirror a byline-less sing
 - **AND** no inject-failure alert is present under that inject target
 
 ### Requirement: Happy-path inject per injection surface
-For each existing scrape/inject surface, when scrape succeeds on that surface’s happy-path fixture, the surface handler MUST mount rating UI so a `.rating-root` is present under that surface’s inject target. On watch-sidebar, channel lockup cards, channel-search rows, and history lockups, that mount MUST show video-rating UI and MUST NOT show author-average rating rows.
+For each existing scrape/inject surface, when scrape succeeds on that surface’s happy-path fixture, the surface handler MUST mount rating UI so a `.rating-root` is present under that surface’s inject target. On watch-sidebar, channel lockup cards, channel-search rows, history lockups, watch-playlist rows, and playlist lockups, that mount MUST show video-rating UI and MUST NOT show author-average rating rows.
 
 #### Scenario: Inject on home happy-path fixture
 - **WHEN** the home handler runs on the home happy-path fixture after a successful scrape
@@ -265,6 +278,18 @@ For each existing scrape/inject surface, when scrape succeeds on that surface’
 #### Scenario: Inject on history happy-path fixture
 - **WHEN** the history handler runs on the history happy-path fixture after a successful scrape
 - **THEN** a `.rating-root` is present under the history thumbnail inject target
+- **AND** video-rating UI is present under that `.rating-root`
+- **AND** no author-average rating row is present under that `.rating-root`
+
+#### Scenario: Inject on watch-playlist happy-path fixture
+- **WHEN** the watch-playlist handler runs on the watch-playlist happy-path fixture after a successful scrape
+- **THEN** a `.rating-root` is present under the watch-playlist thumbnail inject target
+- **AND** video-rating UI is present under that `.rating-root`
+- **AND** no author-average rating row is present under that `.rating-root`
+
+#### Scenario: Inject on playlist happy-path fixture
+- **WHEN** the playlist handler runs on the playlist happy-path fixture after a successful scrape
+- **THEN** a `.rating-root` is present under the playlist thumbnail inject target
 - **AND** video-rating UI is present under that `.rating-root`
 - **AND** no author-average rating row is present under that `.rating-root`
 
@@ -304,8 +329,7 @@ When a surface handler has identified its inject-into element and scrape cannot 
 - **AND** no inject-failure alert is present under that inject target
 
 ### Requirement: Inject-failure alert shows typed reason
-The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar, channel, channel-search, and history MUST NOT use `missing-author` because those surfaces’ successful scrapes may be author-less when id/title are present. Collab home cards and collab search rows MUST NOT use `missing-author` when id/title scrape succeeds and authors cannot be resolved. Single-author home cards and single-author search rows MAY still use `missing-author`.
-
+The inject-failure alert MUST show a compact high-contrast mark (warning triangle) with a short on-screen reason label from a fixed typed reason for the first required field scrape could not satisfy on that surface (`missing-video-id`, `missing-video-title`, or `missing-author`). Watch-sidebar, channel, channel-search, history, watch-playlist, and playlist MUST NOT use `missing-author` because those surfaces’ successful scrapes may be author-less when id/title are present. Collab home cards and collab search rows MUST NOT use `missing-author` when id/title scrape succeeds and authors cannot be resolved. Single-author home cards and single-author search rows MAY still use `missing-author`.
 
 #### Scenario: Label shows missing-author on an author-required surface
 - **WHEN** a single-author home card, single-author search row, or watch-main scrape fails because authors are required and none were scraped, and the inject-failure alert is mounted
@@ -329,6 +353,14 @@ The inject-failure alert MUST show a compact high-contrast mark (warning triangl
 
 #### Scenario: History author-less mount does not report missing-author
 - **WHEN** history scrape has a video id and title but no authors and the history handler runs with thumbnail inject-into present
+- **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
+
+#### Scenario: Watch-playlist author-less mount does not report missing-author
+- **WHEN** watch-playlist scrape has a video id and title but no authors and the watch-playlist handler runs with thumbnail inject-into present
+- **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
+
+#### Scenario: Playlist author-less mount does not report missing-author
+- **WHEN** playlist scrape has a video id and title but no authors and the playlist handler runs with thumbnail inject-into present
 - **THEN** the handler mounts ratings rather than an inject-failure alert with reason `missing-author`
 
 #### Scenario: Home collab author-less mount does not report missing-author
@@ -544,4 +576,107 @@ When a history lockup has a thumbnail inject target and scrape cannot produce a 
 
 #### Scenario: Missing thumbnail skips the alert
 - **WHEN** the history handler runs on a lockup whose thumbnail inject-into is absent
+- **THEN** no inject-failure alert is mounted for that lockup
+
+### Requirement: Watch-playlist is a supported injection location
+On a `/watch` path, when the watch playlist panel is rendered, each panel video row MUST be a supported video-rating injection location. The widget MUST be read-only and overlay the row thumbnail. Query strings MUST be ignored. If the panel or its video rows are absent, the handler MUST mount nothing.
+
+#### Scenario: Watch path with a rendered playlist panel mounts ratings
+- **WHEN** the watch-playlist handler runs on a watch fixture whose playlist panel contains a video row
+- **THEN** a `.rating-root` is present under that row’s thumbnail inject target
+
+#### Scenario: Watch-playlist widget is read-only
+- **WHEN** the watch-playlist `.rating-root` is mounted
+- **THEN** no editable rating controls are present in that widget
+
+#### Scenario: Missing playlist panel skips inject
+- **WHEN** the watch-playlist handler runs on a watch page whose playlist panel is absent
+- **THEN** no `.rating-root` is mounted for watch-playlist
+
+### Requirement: Watch-playlist scrape
+Watch-playlist scrape MUST read the video id from the row `/watch?v=` href and a non-empty title from the row title text. Scrape MUST NOT take author identity from the byline, playlist header, or `ytInitialData`. Authors MUST stay empty. A row href that also carries extra query params such as `list=`, `index=`, or `pp=` MUST still yield the `v=` id.
+
+#### Scenario: Watch-playlist scrapes id and title without authors
+- **WHEN** watch-playlist scrape runs on the watch-playlist happy-path fixture
+- **THEN** the result includes the fixture’s video id and a non-empty title
+- **AND** the authors list is empty
+
+#### Scenario: Extra watch query params do not hide the video id
+- **WHEN** watch-playlist scrape runs on a row whose href is `/watch?v=<id>&list=<list>&index=1&pp=iAQB`
+- **THEN** the result includes that video id
+
+### Requirement: Watch-playlist fixture mirrors live chrome
+The watch-playlist happy-path fixture MUST mirror live watch playlist panel rows: a `ytd-playlist-panel-video-renderer` with a `/watch?v=` row href, a `ytd-thumbnail` inject target, a title text node, and a plain-text byline. The fixture MUST NOT invent `/@…` author anchors that live panel rows do not render. The fixture must remain truncated and neutral content.
+
+#### Scenario: Fixture exposes a playlist panel video row
+- **WHEN** the watch-playlist happy-path fixture is loaded
+- **THEN** a `ytd-playlist-panel-video-renderer` with its watch href, title text, and `ytd-thumbnail` is present in the DOM
+
+#### Scenario: Fixture has no row author alias link
+- **WHEN** the watch-playlist happy-path fixture is loaded
+- **THEN** that panel row has no `a[href*="/@"]` author link
+
+### Requirement: Watch-playlist incomplete scrape mounts a failure alert
+When a watch-playlist row has a thumbnail inject target and scrape cannot produce a video id or title, the handler MUST mount an inject-failure alert on that thumbnail. The alert MUST NOT use `missing-author`. If the thumbnail is absent, the handler MUST NOT mount an alert for that row.
+
+#### Scenario: Missing id or title shows an alert on the thumbnail
+- **WHEN** the watch-playlist handler runs on a row with `ytd-thumbnail` present and scrape fails for missing video id or title
+- **THEN** an inject-failure alert is present under that thumbnail
+- **AND** no ratings `.rating-root` is mounted for that row
+
+#### Scenario: Missing thumbnail skips the alert
+- **WHEN** the watch-playlist handler runs on a row whose `ytd-thumbnail` is absent
+- **THEN** no inject-failure alert is mounted for that row
+
+### Requirement: Playlist page is a supported injection location
+On pathname `/playlist`, each main playlist video lockup MUST be a supported video-rating injection location. The widget MUST be read-only and overlay the lockup thumbnail. Query strings MUST be ignored.
+
+#### Scenario: Playlist path mounts ratings on a main video lockup
+- **WHEN** the playlist handler runs on a playlist fixture whose path is `/playlist`
+- **THEN** a `.rating-root` is present under that lockup’s thumbnail inject target
+
+#### Scenario: Playlist widget is read-only
+- **WHEN** the playlist `.rating-root` is mounted
+- **THEN** no editable rating controls are present in that widget
+
+### Requirement: Playlist scrape
+Playlist scrape MUST read video id and non-empty title from the lockup title `/watch?v=` link. Scrape MUST NOT take author identity from the byline, page chrome, or `ytInitialData`. Authors MUST stay empty. A title href that also carries extra query params such as `list=`, `index=`, `t=`, or `pp=` MUST still yield the `v=` id.
+
+#### Scenario: Playlist scrapes id and title without authors
+- **WHEN** playlist scrape runs on the playlist happy-path fixture
+- **THEN** the result includes the fixture’s video id and a non-empty title
+- **AND** the authors list is empty
+
+#### Scenario: Extra watch query params do not hide the video id
+- **WHEN** playlist scrape runs on a lockup whose title href is `/watch?v=<id>&list=<list>&index=1&t=3s`
+- **THEN** the result includes that video id
+
+### Requirement: Playlist fixture mirrors live chrome
+The playlist happy-path fixture MUST mirror live playlist-page video lockups: a horizontal `yt-lockup-view-model` with a title `/watch?v=` link, a `yt-thumbnail-view-model` inject target, and views/age metadata. The fixture MUST NOT invent `/@…` author anchors that live playlist video lockups do not render. The fixture must remain truncated and neutral content.
+
+#### Scenario: Fixture exposes a playlist video lockup
+- **WHEN** the playlist happy-path fixture is loaded
+- **THEN** a horizontal `yt-lockup-view-model` with its title watch link and `yt-thumbnail-view-model` is present in the DOM
+
+#### Scenario: Fixture has no author alias link
+- **WHEN** the playlist happy-path fixture is loaded
+- **THEN** that lockup has no `a[href*="/@"]` author link
+
+### Requirement: Playlist handler skips recommended collection cards
+On a `/playlist` page, recommended playlist collection cards MUST NOT be injection locations. The playlist handler MUST inject only the main playlist video lockups.
+
+#### Scenario: Collection card is not injected
+- **WHEN** the playlist handler runs on a playlist page that also contains a recommended playlist collection lockup
+- **THEN** no `.rating-root` is mounted for that collection card
+
+### Requirement: Playlist incomplete scrape mounts a failure alert
+When a main playlist video lockup has a thumbnail inject target and scrape cannot produce a video id or title, the handler MUST mount an inject-failure alert on that thumbnail. The alert MUST NOT use `missing-author`. If the thumbnail is absent, the handler MUST NOT mount an alert for that lockup.
+
+#### Scenario: Missing id or title shows an alert on the thumbnail
+- **WHEN** the playlist handler runs on a lockup with thumbnail inject-into present and scrape fails for missing video id or title
+- **THEN** an inject-failure alert is present under that thumbnail
+- **AND** no ratings `.rating-root` is mounted for that lockup
+
+#### Scenario: Missing thumbnail skips the alert
+- **WHEN** the playlist handler runs on a lockup whose thumbnail inject-into is absent
 - **THEN** no inject-failure alert is mounted for that lockup

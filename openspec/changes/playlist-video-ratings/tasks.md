@@ -36,7 +36,7 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 6. Playlist — green scrape
 
-- [ ] 6.1 Implement `scrapePlaylistCard` using `videoInfoFromLink` on `a.ytLockupMetadataViewModelTitle` and always returning `authors: []`; verify the playlist scrape test passes and the inject test remains failing (`npm test`)
+- [x] 6.1 Implement `scrapePlaylistCard` using `videoInfoFromLink` on `a.ytLockupMetadataViewModelTitle` and always returning `authors: []`; verify the playlist scrape test passes and the inject test remains failing (`npm test`)
 
 ## 7. Playlist — green inject and poll
 

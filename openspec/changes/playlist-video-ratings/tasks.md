@@ -22,10 +22,10 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 4. Watch-playlist — green inject and poll
 
-- [ ] 4.1 Add `watch-playlist` to `RatingsInjectContext` and give `.rating-root__watch-playlist` the same right-side overlay as watch-sidebar; verify the type and CSS class exist
-- [ ] 4.2 Implement `injectWatchPlaylistVideos`: iterate `ytd-playlist-panel-video-renderer`, use `ytd-thumbnail` as inject-into, skip when that thumbnail already has `.rating-root`, mount `injectRatings(..., 'watch-playlist', true, true, scrape)` on success, mount a thumbnail failure alert on missing id/title, and skip alert when the thumbnail is absent; verify the watch-playlist inject test passes (`npm test`)
-- [ ] 4.3 Poll `injectWatchPlaylistVideos` from `main.ts` on `/watch`, leaving other surface polling unchanged; verify `npm test` stays green for watch-playlist and all pre-existing surfaces
-- [ ] 4.4 Run full `npm test` and verify the suite is green, including watch-playlist scrape/inject tests and all pre-existing surfaces
+- [x] 4.1 Add `watch-playlist` to `RatingsInjectContext` and give `.rating-root__watch-playlist` the same right-side overlay as watch-sidebar; verify the type and CSS class exist
+- [x] 4.2 Implement `injectWatchPlaylistVideos`: iterate `ytd-playlist-panel-video-renderer`, use `ytd-thumbnail` as inject-into, skip when that thumbnail already has `.rating-root`, mount `injectRatings(..., 'watch-playlist', true, true, scrape)` on success, mount a thumbnail failure alert on missing id/title, and skip alert when the thumbnail is absent; verify the watch-playlist inject test passes (`npm test`)
+- [x] 4.3 Poll `injectWatchPlaylistVideos` from `main.ts` on `/watch`, leaving other surface polling unchanged; verify `npm test` stays green for watch-playlist and all pre-existing surfaces
+- [x] 4.4 Run full `npm test` and verify the suite is green, including watch-playlist scrape/inject tests and all pre-existing surfaces
 
 ## 5. Playlist — red tests
 

@@ -12,7 +12,8 @@
 	import type { ScrapedVideoData } from './shared/ScrapedVideoData';
 	import { ref, onMounted } from 'vue';
 
-	export type RatingsInjectContext = 'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'channel';
+	export type RatingsInjectContext =
+		'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'watch-playlist' | 'channel';
 
 	const props = defineProps<{
 		context: RatingsInjectContext;
@@ -103,6 +104,9 @@
 			right: 0;
 		}
 		&.rating-root__watch-sidebar {
+			right: 0;
+		}
+		&.rating-root__watch-playlist {
 			right: 0;
 		}
 		&.rating-root__channel {

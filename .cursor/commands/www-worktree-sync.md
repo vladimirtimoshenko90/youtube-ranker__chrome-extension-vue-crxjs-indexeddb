@@ -29,3 +29,12 @@ Run in the current folder, in order:
    - Confirm `git rev-parse HEAD` is the commit from step 1.
    - Report the error, the conflicting files if any, and whether the branch is unchanged. For conflicts, the user runs `git rebase main` manually to resolve them. Stop.
 4. If it succeeds, report `git status -sb` and `git log --oneline main..HEAD` (empty = the branch has no commits of its own).
+
+## Required final response
+
+Always end with an explicit, plain-language outcome, including when a check refuses the operation:
+
+- On a completed rebase, start with `Result: SUCCESS — rebased <branch> onto local main.` Then show `git status -sb` and `git log --oneline main..HEAD`; say clearly if no branch-only commits remain.
+- If local `main` is already an ancestor of `HEAD`, start with `Result: SUCCESS — this branch already has the latest local main; no rebase was needed.`
+- If a check refuses the operation or the rebase fails, start with `Result: NOT COMPLETED — <reason>.` Identify the failed check or Git error and say whether anything changed. Claim the branch is unchanged only after confirming `HEAD` matches the recorded starting commit. For rebase conflicts, include the conflicting files and whether the rebase was aborted.
+- Do not end with command output alone or ambiguous wording. Never label a refused or failed operation as successful.

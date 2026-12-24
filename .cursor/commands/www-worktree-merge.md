@@ -28,3 +28,12 @@ Uncommitted changes in the main folder are fine: Git refuses by itself if the me
 1. Run `git -C <main-path> merge --ff-only <branch>`.
 2. If it fails, report Git's message and that `main` is unchanged. Do not retry another way. Stop.
 3. If it succeeds, report the commits `main` received (the list from check 6) and `git -C <main-path> status -sb`. Never push.
+
+## Required final response
+
+Always end with an explicit, plain-language outcome, including when a check refuses the operation:
+
+- On a completed fast-forward, start with `Result: SUCCESS — fast-forwarded local main to <branch>.` Then list the commits received and show `git -C <main-path> status -sb`. Confirm the worktree and branch remain; never imply anything was pushed.
+- If check 6 finds no commits to merge, start with `Result: SUCCESS — local main already contains this branch; nothing needed merging.`
+- If a check refuses the operation or the merge fails, start with `Result: NOT COMPLETED — <reason>.` Identify the failed check or Git error and say that no merge was performed; for a failed merge command, state that `main` is unchanged.
+- Do not end with command output alone or ambiguous wording. Never label a refused or failed operation as successful.

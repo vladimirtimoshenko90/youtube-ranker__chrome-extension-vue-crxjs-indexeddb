@@ -6,8 +6,8 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 1. Fixtures
 
-- [ ] 1.1 Add fixture `tests/content-scripts/_fixtures/watch-playlist/happy-path.html` derived from the live watch-playlist snapshot: one truncated `ytd-playlist-panel-video-renderer` with `a#wc-endpoint` whose href includes `/watch?v=`, `ytd-thumbnail`, `#video-title` text, a plain-text byline, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the fixture file exposes the watch href, title text, and thumbnail and has no `a[href*="/@"]` inside the row
-- [ ] 1.2 Add fixture `tests/content-scripts/_fixtures/playlist/happy-path.html` derived from the live playlist snapshot: one truncated horizontal `yt-lockup-view-model` with `yt-thumbnail-view-model`, `a.ytLockupMetadataViewModelTitle` whose href includes `/watch?v=`, views/age metadata, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the fixture file exposes the title link and thumbnail and has no `a[href*="/@"]` inside the lockup
+- [x] 1.1 Add fixture `tests/content-scripts/_fixtures/watch-playlist/happy-path.html` derived from the live watch-playlist snapshot: one truncated `ytd-playlist-panel-video-renderer` with `a#wc-endpoint` whose href includes `/watch?v=`, `ytd-thumbnail`, `#video-title` text, a plain-text byline, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the fixture file exposes the watch href, title text, and thumbnail and has no `a[href*="/@"]` inside the row
+- [x] 1.2 Add fixture `tests/content-scripts/_fixtures/playlist/happy-path.html` derived from the live playlist snapshot: one truncated horizontal `yt-lockup-view-model` with `yt-thumbnail-view-model`, `a.ytLockupMetadataViewModelTitle` whose href includes `/watch?v=`, views/age metadata, no invented `/@…` author link, neutral content, linked to `human-preview.css`; verify the fixture file exposes the title link and thumbnail and has no `a[href*="/@"]` inside the lockup
 
 ## 2. Watch-playlist — red tests
 

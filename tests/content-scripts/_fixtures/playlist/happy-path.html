@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Playlist · happy-path fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!--
+			Live playlist-page spine: ytd-browse page-subtype=playlist → horizontal yt-lockup-view-model.
+			Title is a.ytLockupMetadataViewModelTitle with /watch?v= plus list=/index=/t=. Metadata is
+			views/age only. No /@ author link on the lockup. Neutral Animal Planet copy.
+		-->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-browse class="style-scope ytd-page-manager" page-subtype="playlist" role="main">
+						<ytd-two-column-browse-results-renderer class="style-scope ytd-browse" page-subtype="playlist">
+							<div id="primary" class="style-scope ytd-two-column-browse-results-renderer">
+								<yt-section-list-renderer class="style-scope ytd-two-column-browse-results-renderer">
+									<div class="ytSectionListRendererContents">
+										<yt-item-section-renderer class="ytItemSectionRendererHost">
+											<div id="contents">
+												<yt-lockup-view-model class="ytLockupViewModelWrapper">
+													<div class="ytLockupViewModelHost ytLockupViewModelHorizontal">
+														<a
+															href="/watch?v=lionPlylst01&amp;list=PLanimalplanet01&amp;index=1&amp;t=3s&amp;pp=iAQB"
+															class="ytLockupViewModelContentImage"
+														>
+															<yt-thumbnail-view-model class="ytThumbnailViewModelMedium">
+																<div class="ytThumbnailViewModelImage"></div>
+															</yt-thumbnail-view-model>
+														</a>
+														<div class="ytLockupViewModelMetadata">
+															<yt-lockup-metadata-view-model
+																class="ytLockupMetadataViewModelHorizontal"
+															>
+																<div class="ytLockupMetadataViewModelTextContainer">
+																	<h3
+																		class="ytLockupMetadataViewModelHeadingReset"
+																		title="Lions of the Savanna"
+																	>
+																		<a
+																			href="/watch?v=lionPlylst01&amp;list=PLanimalplanet01&amp;index=1&amp;t=3s&amp;pp=iAQB"
+																			class="ytLockupMetadataViewModelTitle"
+																			>Lions of the Savanna</a
+																		>
+																	</h3>
+																	<div class="ytLockupMetadataViewModelMetadata">
+																		<yt-content-metadata-view-model>
+																			<div
+																				class="ytContentMetadataViewModelMetadataRow"
+																			>
+																				<span
+																					class="ytContentMetadataViewModelMetadataText"
+																					>84K views</span
+																				>
+																				<span
+																					class="ytContentMetadataViewModelMetadataText"
+																					>2 years ago</span
+																				>
+																			</div>
+																		</yt-content-metadata-view-model>
+																	</div>
+																</div>
+															</yt-lockup-metadata-view-model>
+														</div>
+													</div>
+												</yt-lockup-view-model>
+												<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
+											</div>
+										</yt-item-section-renderer>
+									</div>
+								</yt-section-list-renderer>
+							</div>
+						</ytd-two-column-browse-results-renderer>
+					</ytd-browse>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

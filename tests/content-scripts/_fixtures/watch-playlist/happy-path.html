@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Watch playlist · happy-path fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!--
+			Live watch-playlist spine: ytd-watch-flexy → #secondary → ytd-playlist-panel-renderer#playlist.
+			The snapshot has a thumbnail anchor nested inside a#wc-endpoint; the fixture loader parses this body
+			as HTML and repairs that invalid nesting. Keep yt-image directly in ytd-thumbnail so the loaded row
+			retains its thumbnail, span#video-title, and plain-text span#byline. No /@ author link on the row.
+			Neutral Animal Planet copy.
+		-->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-watch-flexy class="style-scope ytd-page-manager">
+						<div id="columns" class="style-scope ytd-watch-flexy">
+							<div id="primary" class="style-scope ytd-watch-flexy">
+								<div class="fixture-stub fixture-stub--player" aria-hidden="true"></div>
+								<div class="fixture-stub fixture-stub--below" aria-hidden="true"></div>
+							</div>
+							<div id="secondary" class="style-scope ytd-watch-flexy">
+								<div id="secondary-inner" class="style-scope ytd-watch-flexy">
+									<ytd-playlist-panel-renderer
+										id="playlist"
+										class="style-scope ytd-watch-flexy"
+										collapsible=""
+									>
+										<div id="container" class="style-scope ytd-playlist-panel-renderer">
+											<div
+												id="items"
+												class="playlist-items style-scope ytd-playlist-panel-renderer"
+											>
+												<ytd-playlist-panel-video-renderer
+													class="style-scope ytd-playlist-panel-renderer"
+													lockup="true"
+													id="playlist-items"
+												>
+													<a
+														class="yt-simple-endpoint style-scope ytd-playlist-panel-video-renderer"
+														id="wc-endpoint"
+														href="/watch?v=lionWatchPl1&amp;list=PLanimalplanet01&amp;index=1&amp;pp=iAQB"
+													>
+														<div
+															id="container"
+															class="style-scope ytd-playlist-panel-video-renderer"
+														>
+															<div
+																id="index-container"
+																class="style-scope ytd-playlist-panel-video-renderer"
+															>
+																<span
+																	id="index"
+																	class="style-scope ytd-playlist-panel-video-renderer"
+																	>1</span
+																>
+															</div>
+															<div
+																id="thumbnail-container"
+																class="style-scope ytd-playlist-panel-video-renderer"
+															>
+																<ytd-thumbnail
+																	class="style-scope ytd-playlist-panel-video-renderer"
+																>
+																	<yt-image
+																		class="style-scope ytd-thumbnail"
+																	></yt-image>
+																</ytd-thumbnail>
+															</div>
+															<div
+																id="meta"
+																class="style-scope ytd-playlist-panel-video-renderer"
+															>
+																<h4
+																	class="style-scope ytd-playlist-panel-video-renderer"
+																>
+																	<span
+																		id="video-title"
+																		class="style-scope ytd-playlist-panel-video-renderer"
+																		title="Lions of the Savanna"
+																		>Lions of the Savanna</span
+																	>
+																</h4>
+																<div
+																	id="byline-container"
+																	class="style-scope ytd-playlist-panel-video-renderer"
+																>
+																	<span
+																		id="byline"
+																		class="style-scope ytd-playlist-panel-video-renderer"
+																		title="Animal Planet"
+																		>Animal Planet</span
+																	>
+																</div>
+															</div>
+														</div>
+													</a>
+												</ytd-playlist-panel-video-renderer>
+												<div class="fixture-stub fixture-stub--row" aria-hidden="true"></div>
+											</div>
+										</div>
+									</ytd-playlist-panel-renderer>
+								</div>
+							</div>
+						</div>
+					</ytd-watch-flexy>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

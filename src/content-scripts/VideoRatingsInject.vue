@@ -13,7 +13,7 @@
 	import { ref, onMounted } from 'vue';
 
 	export type RatingsInjectContext =
-		'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'watch-playlist' | 'channel' | 'history';
+		'home' | 'search' | 'watch-main' | 'watch-sidebar' | 'watch-playlist' | 'playlist' | 'channel' | 'history';
 
 	const props = defineProps<{
 		context: RatingsInjectContext;
@@ -110,6 +110,9 @@
 			right: 0;
 		}
 		&.rating-root__watch-playlist {
+			right: 0;
+		}
+		&.rating-root__playlist {
 			right: 0;
 		}
 		&.rating-root__channel {

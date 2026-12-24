@@ -40,7 +40,7 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 7. Playlist — green inject and poll
 
-- [ ] 7.1 Add `playlist` to `RatingsInjectContext` and give `.rating-root__playlist` the same right-side overlay as watch-sidebar; verify the type and CSS class exist
-- [ ] 7.2 Implement `injectPlaylistVideos`: iterate main horizontal playlist video lockups only, use `yt-thumbnail-view-model` as inject-into, skip recommended collection cards, skip when that thumbnail already has `.rating-root`, mount `injectRatings(..., 'playlist', true, true, scrape)` on success, mount a thumbnail failure alert on missing id/title, and skip alert when the thumbnail is absent; verify the playlist inject test passes (`npm test`)
-- [ ] 7.3 Poll `injectPlaylistVideos` from `main.ts` on `/playlist`, leaving other surface polling unchanged; verify `npm test` stays green
-- [ ] 7.4 Run full `npm test` and verify the suite is green, including watch-playlist and playlist scrape/inject tests and all pre-existing surfaces
+- [x] 7.1 Add `playlist` to `RatingsInjectContext` and give `.rating-root__playlist` the same right-side overlay as watch-sidebar; verify the type and CSS class exist
+- [x] 7.2 Implement `injectPlaylistVideos`: iterate main horizontal playlist video lockups only, use `yt-thumbnail-view-model` as inject-into, skip recommended collection cards, skip when that thumbnail already has `.rating-root`, mount `injectRatings(..., 'playlist', true, true, scrape)` on success, mount a thumbnail failure alert on missing id/title, and skip alert when the thumbnail is absent; verify the playlist inject test passes (`npm test`)
+- [x] 7.3 Poll `injectPlaylistVideos` from `main.ts` on `/playlist`, leaving other surface polling unchanged; verify `npm test` stays green
+- [x] 7.4 Run full `npm test` and verify the suite is green, including watch-playlist and playlist scrape/inject tests and all pre-existing surfaces

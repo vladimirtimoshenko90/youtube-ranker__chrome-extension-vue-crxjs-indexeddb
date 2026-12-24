@@ -11,6 +11,7 @@
 		video: VideoReview | null;
 		authors: AuthorReview[];
 		readOnly?: boolean;
+		compact?: boolean;
 	}>();
 
 	const emit = defineEmits<{
@@ -30,7 +31,10 @@
 </script>
 
 <template>
-	<div class="video-metrics" @click="!props.readOnly && (isModalOpen = true)">
+	<div
+		:class="['video-metrics', { 'video-metrics--compact': props.compact }]"
+		@click="!props.readOnly && (isModalOpen = true)"
+	>
 		<span v-if="!video" class="rate-prompt">{{ props.readOnly ? 'not rated yet' : 'Rate video?' }}</span>
 		<span class="skipped" v-else-if="video.skipped">
 			<MinusCircle :size="14" />
@@ -40,7 +44,7 @@
 			</button>
 		</span>
 		<span v-else class="rating-row">
-			<Rating :model-value="video.rating" :star-size="24" readonly />
+			<Rating :model-value="video.rating" :star-size="props.compact ? 14 : 24" readonly />
 			<button v-if="!props.readOnly" class="delete-btn" @click.stop.prevent="emit('deleteRating')">
 				<Trash2 :size="18" />
 			</button>
@@ -77,6 +81,16 @@
 		font-size: 15px;
 		color: #222;
 		cursor: pointer;
+
+		&.video-metrics--compact {
+			gap: 2px;
+			padding: 2px 3px;
+			font-size: 11px;
+
+			.rate-prompt {
+				font-size: 14px;
+			}
+		}
 
 		.rating-row {
 			display: inline-flex;

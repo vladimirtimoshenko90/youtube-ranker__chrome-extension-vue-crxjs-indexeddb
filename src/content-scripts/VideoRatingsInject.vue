@@ -81,6 +81,7 @@
 			:video="video"
 			:authors="authors"
 			:readOnly="props.readOnly"
+			:compact="props.context === 'watch-playlist'"
 			@updateRating="handleUpdateRating"
 			@deleteRating="handleDeleteRating"
 		/>

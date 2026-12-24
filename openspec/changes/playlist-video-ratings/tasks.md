@@ -18,7 +18,7 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary. Aft
 
 ## 3. Watch-playlist — green scrape
 
-- [ ] 3.1 Implement `scrapeWatchPlaylistRow` reading `v=` from the row watch href and title from `#video-title`, always returning `authors: []`; verify the watch-playlist scrape test passes and the inject test remains failing (`npm test`)
+- [x] 3.1 Implement `scrapeWatchPlaylistRow` reading `v=` from the row watch href and title from `#video-title`, always returning `authors: []`; verify the watch-playlist scrape test passes and the inject test remains failing (`npm test`)
 
 ## 4. Watch-playlist — green inject and poll
 

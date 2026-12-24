@@ -17,7 +17,7 @@ Apply in order (TDD: red → green). Each `##` section is a commit boundary.
 
 ## Commit 3: Green — scrape
 
-- [ ] 3.1 Implement `scrapeHistoryCard` using `videoInfoFromLink` on `a.ytLockupMetadataViewModelTitle` and always returning `authors: []`; verify the scrape test passes and the inject test remains failing (`npm test`)
+- [x] 3.1 Implement `scrapeHistoryCard` using `videoInfoFromLink` on `a.ytLockupMetadataViewModelTitle` and always returning `authors: []`; verify the scrape test passes and the inject test remains failing (`npm test`)
 
 ## Commit 4: Green — inject and poll
 

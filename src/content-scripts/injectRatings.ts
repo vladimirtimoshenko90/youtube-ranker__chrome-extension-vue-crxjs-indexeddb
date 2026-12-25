@@ -4,13 +4,17 @@ import { removeInjectFailureAlert } from './injectFailureAlert';
 import type { ScrapedVideoData } from './shared/ScrapedVideoData';
 import { createApp } from 'vue';
 
+export type RatingsInjectionHandle = {
+	unmount: () => void;
+};
+
 export function injectRatings(
 	el_injectInto: Element,
 	context: RatingsInjectContext,
 	readOnly: boolean,
 	hideAuthors: boolean,
 	videoData: ScrapedVideoData
-): void {
+): RatingsInjectionHandle {
 	removeInjectFailureAlert(el_injectInto);
 
 	const el_root = document.createElement('div');
@@ -24,4 +28,11 @@ export function injectRatings(
 	});
 
 	app.mount(el_root);
+
+	return {
+		unmount() {
+			app.unmount();
+			el_root.remove();
+		}
+	};
 }

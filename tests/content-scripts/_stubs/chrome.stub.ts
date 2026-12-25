@@ -1,3 +1,5 @@
+import type { AuthorReview, VideoReview } from '@/infrastructure/storage';
+
 /**
  * Thin SW/`chrome.runtime` stub for inject fixture tests.
  * getVideo stays empty (unrated). getAuthor returns a stored average so
@@ -19,21 +21,34 @@ type MessageListener = (message: unknown, sender: unknown, sendResponse: (respon
 type ChromeStubOptions = {
 	storedAverageAliases?: string[];
 	skipOnlyAliases?: string[];
+	storedVideoReviews?: VideoReview[];
+	storedAuthorReviews?: AuthorReview[];
+	getVideoReview?: (videoId: string) => Promise<VideoReview | null> | VideoReview | null;
 };
 
 export function installChromeStub(options: ChromeStubOptions = {}): void {
 	const listeners = new Set<MessageListener>();
 	const storedAverageAliases = options.storedAverageAliases;
 	const skipOnlyAliases = options.skipOnlyAliases;
+	const storedVideoReviews = options.storedVideoReviews;
+	const storedAuthorReviews = options.storedAuthorReviews;
+	const getVideoReview = options.getVideoReview;
 
 	const sendMessage = async (message: RuntimeMessage): Promise<unknown> => {
 		switch (message.action) {
-			case 'getVideo':
+			case 'getVideo': {
+				const videoId = typeof message.params?.videoId === 'string' ? message.params.videoId : '';
+				if (getVideoReview) return getVideoReview(videoId);
+				return storedVideoReviews?.find((review) => review.id === videoId) ?? null;
+			}
 			case 'getAuthorByName':
 				return null;
 			case 'getAuthor': {
 				const alias = typeof message.params?.alias === 'string' ? message.params.alias : '';
 				if (!alias) return null;
+				if (storedAuthorReviews) {
+					return storedAuthorReviews.find((review) => review.alias === alias) ?? null;
+				}
 				if (skipOnlyAliases?.includes(alias)) {
 					return {
 						alias,

@@ -1,10 +1,6 @@
----
-description: Move pending main-worktree changes into a new linked worktree; agent chooses the name
----
+# www-worktree
 
-# www-worktree-pending
-
-Move pending work from the main worktree into a new linked worktree. The agent chooses the worktree name from those pending changes. Invoked via `/www-worktree-pending` with no parameters. Leave `/www-worktree-create <name>` for a clean `main` start.
+Move pending work from the main worktree into a new linked worktree. The agent chooses the worktree name from those pending changes. Invoked via `/www-worktree` with no parameters.
 
 ## Safety
 

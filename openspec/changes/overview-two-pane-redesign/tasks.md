@@ -17,9 +17,9 @@ Apply in order. Each `##` section is a commit boundary. Each group lands the tes
 
 ## Commit 3 — Author detail surface
 
-- [ ] 3.1 Add `AuthorDetail` with stub avatar, name linking to `https://www.youtube.com/@{alias}`, `videoCount`, average stars only when `averageRating` is numeric, delete-author confirm using the existing copy, `getVideosByAuthor` load, restyled video rows, and `author-updated` after delete; verify a page test mounts it for a stored author and shows that author’s videos
-- [ ] 3.2 Add an author-overview page test that mounts author-overview for a stored alias and verifies stub, name, count, and videos; add a missing-alias case that verifies the not-found state
-- [ ] 3.3 Point `AuthorOverviewPage` at `AuthorDetail` instead of `AuthorCard` and verify the author-overview page tests pass
+- [x] 3.1 Add `AuthorDetail` with stub avatar, name linking to `https://www.youtube.com/@{alias}`, `videoCount`, average stars only when `averageRating` is numeric, delete-author confirm using the existing copy, `getVideosByAuthor` load, restyled video rows, and `author-updated` after delete; verify a page test mounts it for a stored author and shows that author’s videos
+- [x] 3.2 Add an author-overview page test that mounts author-overview for a stored alias and verifies stub, name, count, and videos; add a missing-alias case that verifies the not-found state
+- [x] 3.3 Point `AuthorOverviewPage` at `AuthorDetail` instead of `AuthorCard` and verify the author-overview page tests pass
 
 ## Commit 4 — Overview two-pane catalog
 

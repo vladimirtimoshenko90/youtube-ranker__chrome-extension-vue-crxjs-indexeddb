@@ -3,7 +3,7 @@
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
 	import { urlUtils } from '@/infrastructure/utils/urlUtils';
 	import { ref, onMounted } from 'vue';
-	import AuthorCard from '../__shared/AuthorCard.vue';
+	import AuthorDetail from '../__shared/AuthorDetail.vue';
 	import AuthorNotFound from './AuthorNotFound.vue';
 	import LoadingState from '../__shared/LoadingState.vue';
 
@@ -32,7 +32,7 @@
 
 		<AuthorNotFound v-else-if="!author" :alias="alias" />
 
-		<AuthorCard v-else :author="author" :always-expanded="true" @author-updated="onAuthorUpdated" />
+		<AuthorDetail v-else :author="author" @author-updated="onAuthorUpdated" />
 	</div>
 </template>
 

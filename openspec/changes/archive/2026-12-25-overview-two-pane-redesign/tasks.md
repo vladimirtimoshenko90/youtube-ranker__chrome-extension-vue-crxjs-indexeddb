@@ -29,5 +29,5 @@ Apply in order. Each `##` section is a commit boundary. Each group lands the tes
 
 ## Commit 5 — Suite
 
-- [ ] 5.1 Run `npm test` and verify content-script tests and the new page tests are green
-- [ ] 5.2 Run `npx prettier --write` on edited `src/` and `tests/` paths and verify `npm run format:check` is clean for those paths
+- [x] 5.1 Run `npm test` and verify content-script tests and the new page tests are green
+- [x] 5.2 Run `npx prettier --write` on edited `src/` and `tests/` paths and verify `npm run format:check` is clean for those paths

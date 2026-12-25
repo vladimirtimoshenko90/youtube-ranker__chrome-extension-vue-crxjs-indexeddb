@@ -11,9 +11,9 @@ Apply in order. Each `##` section is a commit boundary. Each group lands the tes
 
 ## Commit 2 — Shared shell, stub avatar, video rows
 
-- [ ] 2.1 Add `AuthorAvatar` that renders a fixed-size stub with the author-name initial (fallback `?`) and verify a `tests/pages` mount shows that stub for a named author
-- [ ] 2.2 Update shared page styles so `.page` is full-tab with modest padding, low-contrast catalog colors, and no default full YouTube URL line; restyle `VideoReviewRow` / `VideoReviewsTable` to the same quiet table language and verify the existing row still shows title, rating or skip, comment, date, and delete
-- [ ] 2.3 Restyle `LoadingState`, `NoReviewsYet`, and `AuthorNotFound` to the full-tab quiet empty/loading look and verify those components still render their current messages
+- [x] 2.1 Add `AuthorAvatar` that renders a fixed-size stub with the author-name initial (fallback `?`) and verify a `tests/pages` mount shows that stub for a named author
+- [x] 2.2 Update shared page styles so `.page` is full-tab with modest padding, low-contrast catalog colors, and no default full YouTube URL line; restyle `VideoReviewRow` / `VideoReviewsTable` to the same quiet table language and verify the existing row still shows title, rating or skip, comment, date, and delete
+- [x] 2.3 Restyle `LoadingState`, `NoReviewsYet`, and `AuthorNotFound` to the full-tab quiet empty/loading look and verify those components still render their current messages
 
 ## Commit 3 — Author detail surface
 

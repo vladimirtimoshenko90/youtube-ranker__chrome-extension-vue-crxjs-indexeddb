@@ -1,6 +1,7 @@
 body {
 	margin: 0;
-	background: #f5f6f8;
+	min-width: 320px;
+	background: #f3f4f6;
 }
 
 .page {
@@ -9,10 +10,12 @@ body {
 		system-ui,
 		-apple-system,
 		sans-serif;
-	max-width: 960px;
-	margin: 0 auto;
-	padding: 32px 28px;
-	color: #1d1d1f;
+	width: 100%;
+	min-height: 100vh;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 24px clamp(20px, 3vw, 40px);
+	color: #252a33;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -22,7 +25,7 @@ body {
 	justify-content: center;
 	background: transparent;
 	border: none;
-	color: #ccc;
+	color: #969daa;
 	padding: 6px;
 	border-radius: 6px;
 	cursor: pointer;
@@ -32,14 +35,10 @@ body {
 }
 
 .delete-btn:hover {
-	color: #dc3545;
-	background: rgba(220, 53, 69, 0.08);
+	color: #b54747;
+	background: rgba(181, 71, 71, 0.08);
 }
 
 .secondary-url {
-	display: block;
-	font-size: 0.75rem;
-	color: #aaa;
-	word-break: break-all;
-	margin-top: 2px;
+	display: none;
 }

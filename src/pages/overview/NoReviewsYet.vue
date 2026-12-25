@@ -4,10 +4,12 @@
 
 <style scoped lang="scss">
 	.empty-state {
-		text-align: center;
-		margin-top: 60px;
-		font-size: 1.1rem;
-		color: #6b7280;
+		min-height: 36vh;
+		margin: 0;
+		display: grid;
+		place-items: center;
+		color: #737b88;
+		font-size: 0.95rem;
 		font-weight: 500;
 	}
 </style>

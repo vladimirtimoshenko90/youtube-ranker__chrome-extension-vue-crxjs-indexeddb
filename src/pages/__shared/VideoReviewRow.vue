@@ -21,7 +21,6 @@
 	<div class="review-row">
 		<div class="review-row__video">
 			<a :href="watchUrl" target="_blank" class="review-row__link">{{ review.title }}</a>
-			<span class="secondary-url">{{ watchUrl }}</span>
 		</div>
 
 		<div class="review-row__info">
@@ -46,23 +45,20 @@
 
 <style scoped lang="scss">
 	.review-row {
-		display: flex;
-		align-items: flex-start;
-		gap: 16px;
-		padding: 14px 0;
-		border-bottom: 1px solid #f0f1f3;
-		transition: background 0.12s;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) auto;
+		align-items: center;
+		gap: 20px;
+		padding: 14px 10px;
+		border-bottom: 1px solid #e8eaee;
+		transition: background 0.12s ease;
 
 		&:last-child {
 			border-bottom: none;
 		}
 
 		&:hover {
-			background: #fafbfc;
-			margin: 0 -8px;
-			padding-left: 8px;
-			padding-right: 8px;
-			border-radius: 8px;
+			background: rgba(255, 255, 255, 0.55);
 		}
 
 		&__video {
@@ -71,25 +67,23 @@
 		}
 
 		&__link {
-			color: #2563eb;
+			color: #3d5d83;
 			text-decoration: none;
 			font-size: 0.86rem;
 			line-height: 1.5;
-			word-break: break-word;
+			overflow-wrap: anywhere;
 
 			&:hover {
-				color: #1d4ed8;
+				color: #29496e;
 				text-decoration: underline;
 			}
 		}
 
 		&__info {
-			flex-shrink: 0;
-			width: 180px;
 			display: flex;
 			flex-direction: column;
-			align-items: center;
-			gap: 4px;
+			align-items: flex-start;
+			gap: 5px;
 		}
 
 		&__rating {
@@ -101,29 +95,47 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 5px;
-			color: #ef4444;
+			color: #737b88;
 			font-size: 0.78rem;
 			font-weight: 500;
-			background: rgba(239, 68, 68, 0.06);
-			padding: 2px 9px;
-			border-radius: 20px;
 		}
 
 		&__comment {
 			margin: 0;
-			color: #4b5563;
+			color: #586170;
 			font-size: 0.8rem;
 			line-height: 1.45;
 		}
 
 		&__date {
-			color: #b0b7c3;
+			color: #858d9a;
 			font-size: 0.72rem;
 		}
 
 		.delete-btn {
 			flex-shrink: 0;
 			align-self: center;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.review-row {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 8px 12px;
+
+			&__video {
+				grid-column: 1;
+			}
+
+			&__info {
+				grid-column: 1;
+				grid-row: 2;
+			}
+
+			.delete-btn {
+				grid-column: 2;
+				grid-row: 1;
+			}
 		}
 	}
 </style>

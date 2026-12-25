@@ -4,7 +4,11 @@
 
 <style scoped lang="scss">
 	.loading-state {
-		color: #666;
-		font-size: 0.95rem;
+		min-height: 36vh;
+		margin: 0;
+		display: grid;
+		place-items: center;
+		color: #737b88;
+		font-size: 0.9rem;
 	}
 </style>

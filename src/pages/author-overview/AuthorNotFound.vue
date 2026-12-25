@@ -17,30 +17,30 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 16px;
-		margin-top: 60px;
-		padding: 48px 40px;
+		justify-content: center;
+		gap: 10px;
+		min-height: 36vh;
+		margin: 0 auto;
+		padding: 36px 24px;
 		text-align: center;
-		background: #f9f9f9;
-		border: 1px solid #ebebeb;
-		border-radius: 16px;
+		color: #737b88;
 
 		&__emoji {
-			font-size: 2.8rem;
+			font-size: 1.8rem;
 			line-height: 1;
 			user-select: none;
 		}
 
 		&__title {
-			font-size: 1.1rem;
+			font-size: 1rem;
 			font-weight: 600;
-			color: #444;
+			color: #4e5663;
 			margin: 0;
 		}
 
 		&__subtitle {
-			font-size: 0.875rem;
-			color: #999;
+			font-size: 0.84rem;
+			color: #858d9a;
 			margin: 0;
 			line-height: 1.6;
 		}

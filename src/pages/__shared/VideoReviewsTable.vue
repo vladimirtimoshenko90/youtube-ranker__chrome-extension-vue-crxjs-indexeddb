@@ -21,5 +21,6 @@
 	.review-list {
 		display: flex;
 		flex-direction: column;
+		border-top: 1px solid #e8eaee;
 	}
 </style>

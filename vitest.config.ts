@@ -11,7 +11,7 @@ export default defineConfig({
 	},
 	test: {
 		environment: 'happy-dom',
-		include: ['tests/content-scripts/**/*.{test,spec}.ts'],
+		include: ['tests/content-scripts/**/*.{test,spec}.ts', 'tests/pages/**/*.{test,spec}.ts'],
 		passWithNoTests: true
 	}
 });

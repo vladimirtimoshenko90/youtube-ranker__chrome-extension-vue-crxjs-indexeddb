@@ -23,9 +23,9 @@ Apply in order. Each `##` section is a commit boundary. Each group lands the tes
 
 ## Commit 4 — Overview two-pane catalog
 
-- [ ] 4.1 Add `AuthorListItem` and `AuthorList` showing stub, name, `videoCount`, and stars only when average is present; selecting a row emits that alias; verify a page test lists two authors newest `lastUpdated` first and hides stars for a skip-only author
-- [ ] 4.2 Rework `OverviewPage` into a full-tab header (title, author count, empty toolbar row) plus two-pane list/detail: select the first author on load, swap `AuthorDetail` on select, stack panes under ~800px, keep loading/empty states; after delete author select the next remaining author or show empty; verify overview page tests cover open-selects-newest, select-swaps-videos, skip-only list row, and empty list
-- [ ] 4.3 Remove unused `AuthorCard` and drop page imports of `ExpandToggle`; verify no remaining page references to `AuthorCard` and `npm test` stays green
+- [x] 4.1 Add `AuthorListItem` and `AuthorList` showing stub, name, `videoCount`, and stars only when average is present; selecting a row emits that alias; verify a page test lists two authors newest `lastUpdated` first and hides stars for a skip-only author
+- [x] 4.2 Rework `OverviewPage` into a full-tab header (title, author count, empty toolbar row) plus two-pane list/detail: select the first author on load, swap `AuthorDetail` on select, stack panes under ~800px, keep loading/empty states; after delete author select the next remaining author or show empty; verify overview page tests cover open-selects-newest, select-swaps-videos, skip-only list row, and empty list
+- [x] 4.3 Remove unused `AuthorCard` and drop page imports of `ExpandToggle`; verify no remaining page references to `AuthorCard` and `npm test` stays green
 
 ## Commit 5 — Suite
 

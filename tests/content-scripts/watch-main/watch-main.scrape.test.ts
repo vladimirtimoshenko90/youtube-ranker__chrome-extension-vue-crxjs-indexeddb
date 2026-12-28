@@ -29,4 +29,19 @@ describe('watch-main scrape', () => {
 		expect(aliases.length).toBeGreaterThanOrEqual(2);
 		expect(aliases).toEqual(expect.arrayContaining(['NationalGeographic', 'NatGeoAnimals']));
 	});
+
+	it('resolves the author from the owner avatar link when the channel name link is a channel id', () => {
+		// arrange
+		loadFixture('watch-main', 'owner-channel-uc-link');
+
+		// act
+		const result = scrapeWatchMain();
+
+		// assert
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBe('--7Nufi5d9s');
+		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([{ alias: 'AIDAOFFICIAL1', name: 'AIDA' }]);
+	});
 });

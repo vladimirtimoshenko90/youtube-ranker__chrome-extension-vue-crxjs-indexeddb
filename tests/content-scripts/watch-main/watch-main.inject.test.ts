@@ -265,4 +265,19 @@ describe('watch-main inject', () => {
 		// assert
 		expect(target!.querySelector('.rating-root')).not.toBeNull();
 	});
+
+	it('mounts the widget without a failure alert on a channel-id-linked owner', async () => {
+		// arrange
+		loadFixture('watch-main', 'owner-channel-uc-link');
+		const el_target = document.querySelector('#player-container ytd-player');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectWatchMain();
+		await flushAsyncRender();
+
+		// assert
+		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
+	});
 });

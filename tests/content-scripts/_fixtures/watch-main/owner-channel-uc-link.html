@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Watch main · owner channel-name is a /channel/UC… link</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!-- Real-snapshot bug shape (YRC-66): visible channel-name whose anchor is a
+			/channel/UC… URL (no /@ handle) while the owner's single /@ handle sits on the
+			avatar anchor in the same ytd-video-owner-renderer. DOM-only, no ytInitialData
+			script. Title text is a neutral stand-in; channel name/handle/UC id are from the
+			reported page. Spine: watch-flexy → #primary-inner. -->
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-watch-flexy class="style-scope ytd-page-manager">
+						<div id="columns" class="style-scope ytd-watch-flexy">
+							<div id="primary" class="style-scope ytd-watch-flexy">
+								<div id="primary-inner" class="style-scope ytd-watch-flexy">
+									<div id="player" class="style-scope ytd-watch-flexy">
+										<div id="player-container" class="style-scope ytd-watch-flexy">
+											<ytd-player
+												id="ytd-player"
+												class="style-scope ytd-watch-flexy"
+											></ytd-player>
+										</div>
+									</div>
+									<div id="below" class="style-scope ytd-watch-flexy">
+										<ytd-watch-metadata class="style-scope ytd-watch-flexy">
+											<div id="above-the-fold" class="style-scope ytd-watch-metadata">
+												<div id="title" class="style-scope ytd-watch-metadata">
+													<h1 class="style-scope ytd-watch-metadata">
+														<yt-formatted-string
+															class="style-scope ytd-watch-metadata"
+															title="AIDA — Live Performance"
+															>AIDA — Live Performance</yt-formatted-string
+														>
+													</h1>
+												</div>
+												<div id="top-row" class="style-scope ytd-watch-metadata">
+													<div id="owner" class="style-scope ytd-watch-metadata">
+														<ytd-video-owner-renderer
+															class="style-scope ytd-watch-metadata"
+														>
+															<a
+																class="yt-simple-endpoint style-scope ytd-video-owner-renderer"
+																href="https://www.youtube.com/@AIDAOFFICIAL1"
+															>
+																<yt-img-shadow
+																	id="avatar"
+																	class="style-scope ytd-video-owner-renderer"
+																></yt-img-shadow>
+															</a>
+															<div
+																id="upload-info"
+																class="style-scope ytd-video-owner-renderer"
+															>
+																<ytd-channel-name
+																	id="channel-name"
+																	class="style-scope ytd-video-owner-renderer"
+																>
+																	<div
+																		id="container"
+																		class="style-scope ytd-channel-name"
+																	>
+																		<div
+																			id="text-container"
+																			class="style-scope ytd-channel-name"
+																		>
+																			<yt-formatted-string
+																				id="text"
+																				title="AIDA"
+																				class="style-scope ytd-channel-name"
+																			>
+																				<a
+																					class="yt-simple-endpoint style-scope yt-formatted-string"
+																					href="https://www.youtube.com/channel/UCQ5sNrm5r68EO9G02ZTLVRg"
+																					>AIDA</a
+																				>
+																			</yt-formatted-string>
+																		</div>
+																	</div>
+																</ytd-channel-name>
+																<yt-formatted-string
+																	id="owner-sub-count"
+																	class="style-scope ytd-video-owner-renderer"
+																	>330K subscribers</yt-formatted-string
+																>
+															</div>
+														</ytd-video-owner-renderer>
+													</div>
+												</div>
+											</div>
+										</ytd-watch-metadata>
+									</div>
+								</div>
+							</div>
+							<div id="secondary" class="style-scope ytd-watch-flexy">
+								<div id="related" class="style-scope ytd-watch-flexy">
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+								</div>
+							</div>
+						</div>
+					</ytd-watch-flexy>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

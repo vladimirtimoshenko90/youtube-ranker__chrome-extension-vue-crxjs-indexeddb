@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import type { AuthorReview } from '@/infrastructure/storage';
+	import type { AuthorReview, DataImportResult } from '@/infrastructure/storage';
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
 	import { ref, computed, onMounted, watch } from 'vue';
 	import AuthorDetail from '../__shared/AuthorDetail.vue';
@@ -61,13 +61,79 @@
 	function loadMore() {
 		revealedCount.value += PAGE_SIZE;
 	}
+
+	function formatBackupDate(date: Date) {
+		const year = String(date.getFullYear()).padStart(4, '0');
+		const month = String(date.getMonth() + 1).padStart(2, '0');
+		const day = String(date.getDate()).padStart(2, '0');
+		return `${year}-${month}-${day}`;
+	}
+
+	async function onExport() {
+		const envelope = await swClient.exportData();
+		const blob = new Blob([JSON.stringify(envelope)], { type: 'application/json' });
+		const url = URL.createObjectURL(blob);
+
+		const el_anchor = document.createElement('a');
+		el_anchor.href = url;
+		el_anchor.download = `youtube-ranker__${formatBackupDate(new Date())}.json`;
+		document.body.append(el_anchor);
+		el_anchor.click();
+		el_anchor.remove();
+
+		URL.revokeObjectURL(url);
+	}
+
+	const el_importInput = ref<HTMLInputElement | null>(null);
+	const importSummary = ref<string | null>(null);
+	const importError = ref<string | null>(null);
+
+	function onImportClick() {
+		el_importInput.value?.click();
+	}
+
+	async function onImportFilePicked() {
+		importSummary.value = null;
+		importError.value = null;
+
+		const el_input = el_importInput.value;
+		const file = el_input?.files?.[0];
+		if (el_input) el_input.value = '';
+		if (!file) return;
+
+		let payload: unknown;
+		try {
+			payload = JSON.parse(await file.text());
+		} catch {
+			importError.value = 'Invalid backup file: it is not valid JSON.';
+			return;
+		}
+
+		const confirmed = confirm(
+			`Import reviews from "${file.name}"?\n` +
+				`Videos new or newer than the local ones are added or updated — existing reviews are not deleted.`
+		);
+		if (!confirmed) return;
+
+		let result: DataImportResult;
+		try {
+			result = await swClient.importData(payload);
+		} catch (error) {
+			importError.value = error instanceof Error ? error.message : 'Import failed.';
+			return;
+		}
+
+		importSummary.value =
+			`Import finished: ${result.added} added, ${result.updated} updated, ` +
+			`${result.skipped} skipped, ${result.orphaned} orphaned.`;
+
+		authors.value = await swClient.listAuthors();
+	}
 </script>
 
 <template>
 	<div class="page">
 		<LoadingState v-if="loading" />
-
-		<NoReviewsYet v-else-if="!sortedAuthors.length" />
 
 		<div v-else class="overview">
 			<header class="overview__header">
@@ -94,8 +160,24 @@
 					v-model="filterQuery"
 					placeholder="Filter authors"
 				/>
+				<p v-if="importSummary" class="overview__import-summary">{{ importSummary }}</p>
+				<p v-else-if="importError" class="overview__import-error">{{ importError }}</p>
+				<div class="overview__toolbar-actions">
+					<button type="button" class="overview__export" @click="onExport">Export</button>
+					<input
+						ref="el_importInput"
+						class="overview__import-input"
+						type="file"
+						accept="application/json"
+						hidden
+						@change="onImportFilePicked"
+					/>
+					<button type="button" class="overview__import-button" @click="onImportClick">Import</button>
+				</div>
 			</div>
-			<div class="overview__panes">
+			<NoReviewsYet v-if="!sortedAuthors.length" />
+
+			<div v-else class="overview__panes">
 				<AuthorList
 					class="overview__list"
 					:authors="shownAuthors"
@@ -145,6 +227,41 @@
 			min-height: 36px;
 			margin-bottom: 12px;
 			border-bottom: 1px solid #e1e4e9;
+		}
+
+		&__toolbar-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-left: auto;
+			margin-bottom: 8px;
+		}
+
+		&__export,
+		&__import-button {
+			height: 32px;
+			padding: 0 12px;
+			border: 1px solid #d6dae1;
+			border-radius: 6px;
+			background: #fff;
+			color: #303945;
+			cursor: pointer;
+			font: inherit;
+
+			&:hover {
+				border-color: #9aa4b1;
+			}
+		}
+
+		&__import-summary,
+		&__import-error {
+			margin: 0 12px 8px;
+			color: #737b88;
+			font-size: 0.82rem;
+		}
+
+		&__import-error {
+			color: #b54747;
 		}
 
 		&__filter-label {

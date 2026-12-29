@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { installPageChromeStub } from './chrome.stub';
 
 describe('page chrome stub', () => {
@@ -40,5 +40,54 @@ describe('page chrome stub', () => {
 		expect(authors).toEqual([skipOnlyAuthor]);
 		expect(author).toEqual(skipOnlyAuthor);
 		expect(videos).toEqual([video]);
+	});
+
+	it('returns the configured export envelope', async () => {
+		// arrange
+		const envelope = { dbVersion: 1, exportedAt: 9, stores: { authorReviews: [], videoReviews: [] } };
+		installPageChromeStub({ exportEnvelope: envelope });
+
+		// act
+		const exported = await chrome.runtime.sendMessage({ action: 'exportData' });
+
+		// assert
+		expect(exported).toEqual(envelope);
+	});
+
+	it('returns the configured import result and reports the payload', async () => {
+		// arrange
+		const onImport = vi.fn();
+		installPageChromeStub({
+			importResult: { added: 1, updated: 2, skipped: 3, orphaned: 4 },
+			onImport
+		});
+
+		// act
+		const imported = await chrome.runtime.sendMessage({
+			action: 'importData',
+			params: { payload: { dbVersion: 1 } }
+		});
+
+		// assert
+		expect(imported).toEqual({ added: 1, updated: 2, skipped: 3, orphaned: 4 });
+		expect(onImport).toHaveBeenCalledWith({ dbVersion: 1 });
+	});
+
+	it('maps a configured import error to an error response', async () => {
+		// arrange
+		installPageChromeStub({
+			importError: 'Cannot import file: dbVersion 2 is newer than the running database version 1'
+		});
+
+		// act
+		const response = await chrome.runtime.sendMessage({
+			action: 'importData',
+			params: { payload: {} }
+		});
+
+		// assert
+		expect(response).toEqual({
+			error: 'Cannot import file: dbVersion 2 is newer than the running database version 1'
+		});
 	});
 });

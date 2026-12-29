@@ -1,7 +1,7 @@
 import { createApp, nextTick } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import OverviewPage from '@/pages/overview/OverviewPage.vue';
-import type { AuthorReview, VideoReview } from '@/infrastructure/storage';
+import type { AuthorReview, DataExportEnvelope, VideoReview } from '@/infrastructure/storage';
 import { installPageChromeStub } from './_stubs/chrome.stub';
 
 vi.mock('@/infrastructure/components/Rating.vue', () => ({
@@ -361,6 +361,213 @@ describe('overview page', () => {
 
 		// assert
 		expect(mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item')).toHaveLength(20);
+		mounted.unmount();
+	});
+});
+
+describe('overview toolbar export and import', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	it('downloads a date-named backup of the export envelope without confirmation', async () => {
+		// arrange
+		const envelope: DataExportEnvelope = {
+			dbVersion: 1,
+			exportedAt: 1234,
+			stores: {
+				authorReviews: [newestAuthor],
+				videoReviews: [newestReview]
+			}
+		};
+		installPageChromeStub({ authors: [newestAuthor], exportEnvelope: envelope });
+		const confirmSpy = vi.fn().mockReturnValue(false);
+		vi.stubGlobal('confirm', confirmSpy);
+		const mounted = mount();
+		await flushPromises();
+
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date(2026, 11, 29, 12, 0, 0));
+		const clickedAnchors: HTMLAnchorElement[] = [];
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+			clickedAnchors.push(this);
+		});
+		const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:overview-export');
+		vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.overview__export')?.click();
+		await flushPromises();
+
+		// assert
+		expect(confirmSpy).not.toHaveBeenCalled();
+		expect(clickedAnchors).toHaveLength(1);
+		expect(clickedAnchors[0].download).toBe('youtube-ranker__2026-12-29.json');
+		const blob = createObjectURLSpy.mock.calls[0]?.[0] as Blob;
+		expect(JSON.parse(await blob.text())).toEqual(envelope);
+		mounted.unmount();
+	});
+
+	it('exports the empty database from the empty state', async () => {
+		// arrange
+		const envelope: DataExportEnvelope = {
+			dbVersion: 1,
+			exportedAt: 0,
+			stores: { authorReviews: [], videoReviews: [] }
+		};
+		installPageChromeStub({ exportEnvelope: envelope });
+		const mounted = mount();
+		await flushPromises();
+
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date(2026, 11, 29, 12, 0, 0));
+		const clickedAnchors: HTMLAnchorElement[] = [];
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+			clickedAnchors.push(this);
+		});
+		const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:overview-export');
+
+		// act
+		const el_export = mounted.el_root.querySelector<HTMLButtonElement>('.overview__export');
+		if (!el_export) throw new Error('Export button not rendered in the empty state');
+		el_export.click();
+		await flushPromises();
+
+		// assert
+		expect(mounted.el_root.querySelector('.empty-state')?.textContent).toContain('No reviews yet.');
+		expect(mounted.el_root.querySelector('.overview__import-button')).not.toBeNull();
+		expect(clickedAnchors).toHaveLength(1);
+		expect(clickedAnchors[0].download).toBe('youtube-ranker__2026-12-29.json');
+		const blob = createObjectURLSpy.mock.calls[0]?.[0] as Blob;
+		expect(JSON.parse(await blob.text())).toEqual(envelope);
+		mounted.unmount();
+	});
+
+	async function pickImportFile(el_root: HTMLElement, content: string) {
+		const el_input = el_root.querySelector<HTMLInputElement>('.overview__import-input');
+		if (!el_input) throw new Error('Import input not rendered');
+		const file = new File([content], 'backup.json', { type: 'application/json' });
+		Object.defineProperty(el_input, 'files', { value: [file], configurable: true });
+		el_input.dispatchEvent(new Event('change'));
+		await flushPromises();
+	}
+
+	it('sends no import message when confirmation is declined', async () => {
+		// arrange
+		const onImport = vi.fn();
+		installPageChromeStub({ authors: [newestAuthor], onImport });
+		const confirmSpy = vi.fn().mockReturnValue(false);
+		vi.stubGlobal('confirm', confirmSpy);
+		const mounted = mount();
+		await flushPromises();
+		const el_input = mounted.el_root.querySelector<HTMLInputElement>('.overview__import-input');
+		if (!el_input) throw new Error('Import input not rendered');
+		const inputClickSpy = vi.spyOn(el_input, 'click').mockImplementation(() => {});
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.overview__import-button')?.click();
+		await flushPromises();
+		await pickImportFile(mounted.el_root, JSON.stringify({ dbVersion: 1 }));
+
+		// assert
+		expect(inputClickSpy).toHaveBeenCalled();
+		expect(confirmSpy.mock.calls[0]?.[0]).toContain('not deleted');
+		expect(onImport).not.toHaveBeenCalled();
+		expect(mounted.el_root.querySelector('.overview__import-summary')).toBeNull();
+		expect(mounted.el_root.querySelector('.overview__import-error')).toBeNull();
+		mounted.unmount();
+	});
+
+	it('shows the import summary after a confirmed import', async () => {
+		// arrange
+		const onImport = vi.fn();
+		installPageChromeStub({
+			authors: [newestAuthor],
+			importResult: { added: 12, updated: 3, skipped: 40, orphaned: 1 },
+			onImport
+		});
+		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+		const mounted = mount();
+		await flushPromises();
+		const payload = { dbVersion: 1, exportedAt: 7, stores: { authorReviews: [], videoReviews: [] } };
+
+		// act
+		await pickImportFile(mounted.el_root, JSON.stringify(payload));
+
+		// assert
+		expect(onImport).toHaveBeenCalledWith(payload);
+		expect(mounted.el_root.querySelector('.overview__import-summary')?.textContent).toContain(
+			'12 added, 3 updated, 40 skipped, 1 orphaned'
+		);
+		expect(mounted.el_root.querySelector('.overview__import-error')).toBeNull();
+		mounted.unmount();
+	});
+
+	it('shows the validation error when the import is refused', async () => {
+		// arrange
+		const refusal = 'Cannot import file: dbVersion 2 is newer than the running database version 1';
+		installPageChromeStub({ authors: [newestAuthor], importError: refusal });
+		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await pickImportFile(mounted.el_root, JSON.stringify({ dbVersion: 2 }));
+
+		// assert
+		expect(mounted.el_root.querySelector('.overview__import-error')?.textContent).toContain(refusal);
+		expect(mounted.el_root.querySelector('.overview__import-summary')).toBeNull();
+		mounted.unmount();
+	});
+
+	it('shows an error without confirming when the file is not valid JSON', async () => {
+		// arrange
+		const onImport = vi.fn();
+		installPageChromeStub({ authors: [newestAuthor], onImport });
+		const confirmSpy = vi.fn().mockReturnValue(true);
+		vi.stubGlobal('confirm', confirmSpy);
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await pickImportFile(mounted.el_root, '{not valid json');
+
+		// assert
+		expect(confirmSpy).not.toHaveBeenCalled();
+		expect(onImport).not.toHaveBeenCalled();
+		expect(mounted.el_root.querySelector('.overview__import-error')?.textContent).toContain('not valid JSON');
+		mounted.unmount();
+	});
+
+	it('shows authors added by the import after the list refresh', async () => {
+		// arrange
+		const storedAuthors = [newestAuthor];
+		const importedAuthor: AuthorReview = {
+			alias: 'imported-channel',
+			name: 'Imported Channel',
+			lastUpdated: 5,
+			averageRating: null,
+			videoCount: 1
+		};
+		installPageChromeStub({
+			authors: storedAuthors,
+			importResult: { added: 1, updated: 0, skipped: 0, orphaned: 0 },
+			onImport: () => {
+				storedAuthors.push(importedAuthor);
+			}
+		});
+		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await pickImportFile(mounted.el_root, JSON.stringify({ dbVersion: 1 }));
+
+		// assert
+		const rows = Array.from(mounted.el_root.querySelectorAll('.author-list-item'));
+		expect(rows.some((row) => row.textContent?.includes(importedAuthor.name))).toBe(true);
 		mounted.unmount();
 	});
 });

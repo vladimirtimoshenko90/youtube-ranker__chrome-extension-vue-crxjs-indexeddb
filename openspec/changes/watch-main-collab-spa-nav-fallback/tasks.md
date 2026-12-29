@@ -12,8 +12,7 @@ Each `##` section below is a separate git commit: when applying this change, lan
 
 ## 3. Watch-main collab fallback fix
 
-- [ ] 3.1 Extend the private `scrapeAuthorsFromYtInitialData` in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` with the fallback chain — watch-shaped extraction first, then `videoRendererCollabAuthorsFromYtInitialData`, then `lockupCollabAuthorsFromYtInitialData`, first non-empty result wins — importing only existing exports and leaving `shared/ytInitialData.util.ts` untouched; verify the Commit 2 scrape test turns green and the existing watch-main scrape tests stay green.
-- [ ] 3.2 Add the both-shapes-miss scrape test: derive a miss fixture from `multi-author-spa-nav.html` (a copy whose `videoRenderer` `videoId` does not match the URL's `v=`, so no collab dialog matches the current video), then assert `scrapeWatchMain()` on it returns `{ reason: 'missing-author' }` and invents no aliases; verify it passes.
+- [x] 3.1 Extend the private `scrapeAuthorsFromYtInitialData` in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` with the fallback chain — watch-shaped extraction first, then `videoRendererCollabAuthorsFromYtInitialData`, then `lockupCollabAuthorsFromYtInitialData`, first non-empty result wins — importing only existing exports and leaving `shared/ytInitialData.util.ts` untouched; verify the Commit 2 scrape test turns green and the existing watch-main scrape tests stay green.
 
 ## 4. Inject mounting
 

@@ -1,5 +1,10 @@
 import { aliasFromPath, authorFromDom } from '../../shared/scrape.util';
-import { parseYtInitialDataScript, watchAuthorsFromYtInitialData } from '../../shared/ytInitialData.util';
+import {
+	lockupCollabAuthorsFromYtInitialData,
+	parseYtInitialDataScript,
+	videoRendererCollabAuthorsFromYtInitialData,
+	watchAuthorsFromYtInitialData
+} from '../../shared/ytInitialData.util';
 
 import type { ScrapedAuthorData, ScrapeResult } from '../../shared/ScrapedVideoData';
 import { urlUtils } from '@/infrastructure/utils/urlUtils';
@@ -10,14 +15,29 @@ function isCollabOwnerChrome(el_owner: Element): boolean {
 	return !el_channelName || el_channelName.hasAttribute('hidden');
 }
 
-/** Authors from watch-shaped script `ytInitialData` collab dialog listItems. */
+/**
+ * Authors from one parsed `ytInitialData`: watch-shaped owner dialog first,
+ * then SPA-navigation card shapes (`videoRenderer` / lockup) for the current
+ * video id — first non-empty result wins.
+ */
+function authorsFromYtInitialDataShapes(videoId: string, data: unknown): ScrapedAuthorData[] {
+	const watchAuthors = watchAuthorsFromYtInitialData(videoId, data);
+	if (watchAuthors.length) return watchAuthors;
+
+	const videoRendererAuthors = videoRendererCollabAuthorsFromYtInitialData(videoId, data);
+	if (videoRendererAuthors.length) return videoRendererAuthors;
+
+	return lockupCollabAuthorsFromYtInitialData(videoId, data);
+}
+
+/** Authors from script `ytInitialData` collab dialog listItems (any shape). */
 function scrapeAuthorsFromYtInitialData(videoId: string): ScrapedAuthorData[] {
 	for (const el_script of document.querySelectorAll('script')) {
 		const text = el_script.textContent ?? '';
 		if (!text.includes('ytInitialData')) continue;
 		const data = parseYtInitialDataScript(text);
 		if (!data) continue;
-		const authors = watchAuthorsFromYtInitialData(videoId, data);
+		const authors = authorsFromYtInitialDataShapes(videoId, data);
 		if (authors.length) return authors;
 	}
 	return [];
@@ -46,8 +66,8 @@ function authorFromOwnerAvatarFallback(
 
 /**
  * Authors from owner chrome classification:
- * collab → watch-shaped ytInitialData listItems only;
- * single → owner DOM `/@…` only. No UC… as identity.
+ * collab → ytInitialData collab dialog listItems (watch-shaped first, then
+ * SPA-navigation card shapes); single → owner DOM `/@…` only. No UC… as identity.
  */
 function scrapeAuthors(el_primaryInner: Element, videoId: string): ScrapedAuthorData[] {
 	const el_owner =

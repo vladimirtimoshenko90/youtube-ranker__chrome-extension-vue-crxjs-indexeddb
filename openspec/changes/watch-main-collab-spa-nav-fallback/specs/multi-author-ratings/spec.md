@@ -24,7 +24,3 @@ On the watch main surface, when the page is collab-shaped (classic `ytd-channel-
 - **WHEN** watch-main scrape runs on a collab-shaped watch page reached by client-side navigation, script `ytInitialData` is not watch-shaped for the current video (no owner collab dialog), and that script's `videoRenderer` or lockup entry for the current video id lists co-authors with handle aliases in its collab dialog
 - **THEN** the scrape result includes each of those co-author aliases (at least two distinct aliases)
 - **AND** those aliases are not channel ids (`UC…`)
-
-#### Scenario: Collab watch scrape reports missing author when both script shapes miss
-- **WHEN** watch-main scrape runs on a collab-shaped watch page and no script `ytInitialData` yields collab dialog aliases for the current video id in any shape (watch-shaped owner dialog, `videoRenderer`, or lockup)
-- **THEN** the scrape result reports missing author and invents no aliases

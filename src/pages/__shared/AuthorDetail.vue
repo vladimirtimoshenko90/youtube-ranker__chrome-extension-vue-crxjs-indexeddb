@@ -73,6 +73,7 @@
 				<a class="author-detail__name" :href="channelUrl(author.alias)" target="_blank">
 					{{ author.name }}
 				</a>
+				<span class="author-detail__alias">@{{ author.alias }}</span>
 				<span class="author-detail__count">
 					{{ author.videoCount }} video{{ author.videoCount !== 1 ? 's' : '' }}
 				</span>
@@ -127,6 +128,14 @@
 			&:hover {
 				text-decoration: underline;
 			}
+		}
+
+		&__alias {
+			overflow: hidden;
+			color: #858d9a;
+			font-size: 0.78rem;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 
 		&__count {

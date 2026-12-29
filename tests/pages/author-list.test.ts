@@ -94,10 +94,12 @@ describe('AuthorList', () => {
 
 		// assert
 		expect(rows[0].textContent).toContain('Newest Channel');
+		expect(rows[0].textContent).toContain('@newest-channel');
 		expect(rows[0].textContent).toContain('2 videos');
 		expect(rows[0].querySelector('.author-avatar')?.textContent).toBe('N');
 		expect(rows[0].querySelector('.rating-mock')?.textContent).toBe('4.5 stars');
 		expect(rows[1].textContent).toContain('Skip Only Channel');
+		expect(rows[1].textContent).toContain('@skip-only-channel');
 		expect(rows[1].textContent).toContain('1 video');
 		expect(rows[1].querySelector('.author-avatar')?.textContent).toBe('S');
 		expect(rows[1].querySelector('.rating-mock')).toBeNull();

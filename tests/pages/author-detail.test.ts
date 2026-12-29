@@ -69,6 +69,7 @@ describe('AuthorDetail', () => {
 		expect(detail?.querySelector('.author-detail__name')?.getAttribute('href')).toBe(
 			'https://www.youtube.com/@quiet-channel'
 		);
+		expect(detail?.textContent).toContain('@quiet-channel');
 		expect(detail?.textContent).toContain('1 video');
 		expect(detail?.querySelector('.rating-mock')?.textContent).toBe('4.5 stars');
 		expect(detail?.textContent).toContain('A stored review');

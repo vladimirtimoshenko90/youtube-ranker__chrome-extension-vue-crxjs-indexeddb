@@ -114,6 +114,29 @@ describe('overview page', () => {
 		mounted.unmount();
 	});
 
+	it('shows the author handle in the list rows and the detail header', async () => {
+		// arrange
+		installPageChromeStub({
+			authors: [olderAuthor, newestAuthor],
+			videosByAuthor: {
+				[newestAuthor.alias]: [newestReview],
+				[olderAuthor.alias]: [olderReview]
+			}
+		});
+		const mounted = mount();
+
+		// act
+		await flushPromises();
+		const rows = mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item');
+		const detail = mounted.el_root.querySelector('.author-detail');
+
+		// assert
+		expect(rows[0].textContent).toContain(`@${newestAuthor.alias}`);
+		expect(rows[1].textContent).toContain(`@${olderAuthor.alias}`);
+		expect(detail?.textContent).toContain(`@${newestAuthor.alias}`);
+		mounted.unmount();
+	});
+
 	it('swaps the video pane when another author is selected', async () => {
 		// arrange
 		installPageChromeStub({

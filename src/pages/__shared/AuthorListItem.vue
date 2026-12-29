@@ -24,9 +24,12 @@
 		<AuthorAvatar :name="author.name" />
 		<span class="author-list-item__identity">
 			<span class="author-list-item__name">{{ author.name }}</span>
-			<span class="author-list-item__count"
-				>{{ author.videoCount }} video{{ author.videoCount !== 1 ? 's' : '' }}</span
-			>
+			<span class="author-list-item__meta">
+				<span class="author-list-item__alias">@{{ author.alias }}</span>
+				<span class="author-list-item__count"
+					>{{ author.videoCount }} video{{ author.videoCount !== 1 ? 's' : '' }}</span
+				>
+			</span>
 		</span>
 		<Rating
 			v-if="typeof author.averageRating === 'number'"
@@ -80,7 +83,23 @@
 			white-space: nowrap;
 		}
 
+		&__meta {
+			min-width: 0;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		&__alias {
+			overflow: hidden;
+			color: #858d9a;
+			font-size: 0.75rem;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
 		&__count {
+			flex: 0 0 auto;
 			color: #737b88;
 			font-size: 0.75rem;
 		}

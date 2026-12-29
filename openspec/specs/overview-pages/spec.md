@@ -19,11 +19,11 @@ The overview page MUST use the full browser tab as a two-pane catalog: an author
 - **THEN** the author list appears above the selected author’s videos
 
 ### Requirement: Overview lists authors with stub avatars
-The overview author list MUST show each revealed author with a stub avatar, the author name, and `videoCount`. When `averageRating` is present, the list MUST show that average. When `averageRating` is null, the list MUST NOT show stars for that author. Revealed authors MUST appear newest `lastUpdated` first. The stub avatar MUST occupy a fixed slot sized for a later channel image and MUST show the channel initial while no image is stored.
+The overview author list MUST show each revealed author with a stub avatar, the author name, the author `alias` as an `@handle`, and `videoCount`. When `averageRating` is present, the list MUST show that average. When `averageRating` is null, the list MUST NOT show stars for that author. Revealed authors MUST appear newest `lastUpdated` first. The stub avatar MUST occupy a fixed slot sized for a later channel image and MUST show the channel initial while no image is stored.
 
-#### Scenario: Overview row shows stub, name, count, and average
+#### Scenario: Overview row shows stub, name, handle, count, and average
 - **WHEN** the user opens overview listing author A with a numeric `averageRating`
-- **THEN** A appears in the author list with a stub avatar, A’s name, A’s `videoCount`, and A’s average
+- **THEN** A appears in the author list with a stub avatar, A’s name, A’s `@handle` alias, A’s `videoCount`, and A’s average
 
 #### Scenario: Skip-only author shows stub without stars
 - **WHEN** the user opens overview listing author A with `videoCount` greater than 0 and `averageRating` null
@@ -141,7 +141,11 @@ The overview video pane MUST list the selected author’s VideoReviews newest `l
 - **AND** the author’s `videoCount` and average update from storage
 
 ### Requirement: Overview detail header supports channel link and delete author
-The overview author detail header MUST show the stub avatar, name, `videoCount`, and average when present. The name MUST open that author’s YouTube channel. The header MUST provide a delete-author control. After a confirmed delete, overview MUST select a remaining author when any remain, otherwise MUST show the empty state.
+The overview author detail header MUST show the stub avatar, name, the author `alias` as an `@handle`, `videoCount`, and average when present. The name MUST open that author’s YouTube channel. The header MUST provide a delete-author control. After a confirmed delete, overview MUST select a remaining author when any remain, otherwise MUST show the empty state.
+
+#### Scenario: Detail header shows the author handle
+- **WHEN** the selected author’s detail header is shown
+- **THEN** the header displays the selected author’s `alias` as an `@handle`
 
 #### Scenario: Author name opens the YouTube channel
 - **WHEN** the user activates author A’s name on overview
@@ -161,7 +165,7 @@ The author-overview page MUST show one author with the same stub avatar, header 
 
 #### Scenario: Author-overview matches overview detail
 - **WHEN** the user opens author-overview for stored alias A
-- **THEN** the page shows A’s stub avatar, name, `videoCount`, average when present, and A’s VideoReviews newest `lastUpdated` first
+- **THEN** the page shows A’s stub avatar, name, `@handle` alias, `videoCount`, average when present, and A’s VideoReviews newest `lastUpdated` first
 
 #### Scenario: Missing author shows not-found
 - **WHEN** the user opens author-overview for an alias with no stored AuthorReview

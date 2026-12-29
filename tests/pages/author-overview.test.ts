@@ -66,6 +66,7 @@ describe('author-overview page', () => {
 		// assert
 		expect(detail?.querySelector('.author-avatar')?.textContent).toBe('Q');
 		expect(detail?.querySelector('.author-detail__name')?.textContent).toContain(author.name);
+		expect(detail?.textContent).toContain('@quiet-channel');
 		expect(detail?.textContent).toContain('1 video');
 		expect(detail?.querySelector('.review-row')?.textContent).toContain(review.title);
 		mounted.unmount();

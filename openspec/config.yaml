@@ -27,7 +27,8 @@ rules:
   tasks:
     - Prefer small chunks (roughly ≤2 hours each)
     - Tasks are agent-doable feature work only (code, fixtures, automated tests) — no manual checks, commit/staging/archive steps, or other human-only items
-    - Optional: label `##` sections as commit boundaries for gradual apply; never add “commit this” checkboxes
+    - 'Optional: label `##` sections as commit boundaries for gradual apply; never add "commit this" checkboxes'
+    - 'If the change is implemented as multiple git commits, add one line between `# Tasks` and the first section stating that each `##` section below is a separate git commit'
     - When fixing a scrape or inject bug, include a fixture test for that case in the matching scrape or inject set and keep all tests green
 
 operations:

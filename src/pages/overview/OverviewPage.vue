@@ -171,7 +171,7 @@
 						aria-label="Export reviews as a JSON backup"
 						@click="onExport"
 					>
-						<Download :size="16" />
+						<Upload :size="16" />
 					</button>
 					<input
 						ref="el_importInput"
@@ -188,7 +188,7 @@
 						aria-label="Import reviews from a JSON backup"
 						@click="onImportClick"
 					>
-						<Upload :size="16" />
+						<Download :size="16" />
 					</button>
 				</div>
 			</div>

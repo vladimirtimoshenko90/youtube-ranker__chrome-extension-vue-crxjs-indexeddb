@@ -87,12 +87,17 @@ export class AuthorReviewsStorage {
 			);
 		}
 
-		const stores =
-			envelope.stores && typeof envelope.stores === 'object'
-				? (envelope.stores as { authorReviews?: unknown; videoReviews?: unknown })
-				: {};
-		const fileAuthorReviews = Array.isArray(stores.authorReviews) ? stores.authorReviews : [];
-		const fileVideoReviews = Array.isArray(stores.videoReviews) ? stores.videoReviews : [];
+		const stores = envelope.stores as { authorReviews?: unknown; videoReviews?: unknown } | undefined;
+		if (
+			!stores ||
+			typeof stores !== 'object' ||
+			!Array.isArray(stores.authorReviews) ||
+			!Array.isArray(stores.videoReviews)
+		) {
+			throw new Error('Invalid import file: stores.authorReviews and stores.videoReviews must be arrays');
+		}
+		const fileAuthorReviews = stores.authorReviews;
+		const fileVideoReviews = stores.videoReviews;
 
 		const db = await dbManager.getDB();
 		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
@@ -127,10 +132,11 @@ export class AuthorReviewsStorage {
 			const resolvableAliases = record.authorAliases.filter(
 				(alias) => localAuthors.has(alias) || fileAuthors.has(alias)
 			);
-			if (resolvableAliases.length !== record.authorAliases.length) {
+			if (!resolvableAliases.length) {
 				result.orphaned++;
 				continue;
 			}
+			const acceptedRecord: VideoReview = { ...record, authorAliases: resolvableAliases };
 
 			const localVideo = localVideos.get(record.id);
 			if (localVideo && record.lastUpdated <= localVideo.lastUpdated) {
@@ -139,13 +145,13 @@ export class AuthorReviewsStorage {
 			}
 
 			const previousAliases = localVideo ? [...localVideo.authorAliases] : [];
-			await this.requestToPromise(videoStore.put(record));
-			localVideos.set(record.id, record);
+			await this.requestToPromise(videoStore.put(acceptedRecord));
+			localVideos.set(record.id, acceptedRecord);
 
 			result.added += localVideo ? 0 : 1;
 			result.updated += localVideo ? 1 : 0;
 
-			for (const alias of record.authorAliases) {
+			for (const alias of acceptedRecord.authorAliases) {
 				affectedAliases.add(alias);
 				const fileAuthor = fileAuthors.get(alias);
 				if (!localAuthors.has(alias) && fileAuthor) {
@@ -158,7 +164,7 @@ export class AuthorReviewsStorage {
 			}
 
 			for (const alias of previousAliases) {
-				if (!record.authorAliases.includes(alias)) {
+				if (!acceptedRecord.authorAliases.includes(alias)) {
 					affectedAliases.add(alias);
 				}
 			}

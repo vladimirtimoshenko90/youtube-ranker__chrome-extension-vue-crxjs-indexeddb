@@ -17,6 +17,12 @@ export interface DataExportEnvelope {
 		videoReviews: VideoReview[];
 	};
 }
+export interface DataImportResult {
+	added: number;
+	updated: number;
+	skipped: number;
+	orphaned: number;
+}
 
 /**
  * Provides storage operations for AuthorReview + VideoReview records in IndexedDB
@@ -47,6 +53,121 @@ export class AuthorReviewsStorage {
 				videoReviews
 			}
 		};
+	}
+
+	/**
+	 * Validate and merge a versioned export envelope into the local reviews.
+	 */
+	async importData(payload: unknown): Promise<DataImportResult> {
+		if (!payload || typeof payload !== 'object') {
+			throw new Error('Invalid import file: dbVersion is missing or invalid');
+		}
+
+		const envelope = payload as { dbVersion?: unknown; stores?: unknown };
+		if (
+			typeof envelope.dbVersion !== 'number' ||
+			!Number.isFinite(envelope.dbVersion) ||
+			!Number.isInteger(envelope.dbVersion) ||
+			envelope.dbVersion < 0
+		) {
+			throw new Error('Invalid import file: dbVersion is missing or invalid');
+		}
+		if (envelope.dbVersion > DB_CONFIG.version) {
+			throw new Error(
+				`Cannot import file: dbVersion ${envelope.dbVersion} is newer than the running database version ${DB_CONFIG.version}`
+			);
+		}
+
+		const stores =
+			envelope.stores && typeof envelope.stores === 'object'
+				? (envelope.stores as { authorReviews?: unknown; videoReviews?: unknown })
+				: {};
+		const fileAuthorReviews = Array.isArray(stores.authorReviews) ? stores.authorReviews : [];
+		const fileVideoReviews = Array.isArray(stores.videoReviews) ? stores.videoReviews : [];
+
+		const db = await dbManager.getDB();
+		const tx = db.transaction([this.videoStoreName, this.authorStoreName], 'readwrite');
+		const done = this.transactionDone(tx);
+		const videoStore = tx.objectStore(this.videoStoreName);
+		const authorStore = tx.objectStore(this.authorStoreName);
+
+		const [localAuthorReviews, localVideoReviews] = await Promise.all([
+			this.requestToPromise<AuthorReview[]>(authorStore.getAll()),
+			this.requestToPromise<VideoReview[]>(videoStore.getAll())
+		]);
+		const localAuthors = new Set(localAuthorReviews.map((author) => author.alias));
+		const fileAuthors = new Map<string, AuthorReview>();
+
+		for (const record of fileAuthorReviews) {
+			if (!this.isValidAuthorReview(record)) {
+				continue;
+			}
+			fileAuthors.set(record.alias, record);
+		}
+
+		const localVideos = new Map(localVideoReviews.map((video) => [video.id, video]));
+		const result: DataImportResult = { added: 0, updated: 0, skipped: 0, orphaned: 0 };
+		const affectedAliases = new Set<string>();
+
+		for (const record of fileVideoReviews) {
+			if (!this.isValidVideoReview(record)) {
+				result.skipped++;
+				continue;
+			}
+
+			const resolvableAliases = record.authorAliases.filter(
+				(alias) => localAuthors.has(alias) || fileAuthors.has(alias)
+			);
+			if (resolvableAliases.length !== record.authorAliases.length) {
+				result.orphaned++;
+				continue;
+			}
+
+			const localVideo = localVideos.get(record.id);
+			if (localVideo && record.lastUpdated <= localVideo.lastUpdated) {
+				result.skipped++;
+				continue;
+			}
+
+			const previousAliases = localVideo ? [...localVideo.authorAliases] : [];
+			await this.requestToPromise(videoStore.put(record));
+			localVideos.set(record.id, record);
+
+			result.added += localVideo ? 0 : 1;
+			result.updated += localVideo ? 1 : 0;
+
+			for (const alias of record.authorAliases) {
+				affectedAliases.add(alias);
+				const fileAuthor = fileAuthors.get(alias);
+				if (!localAuthors.has(alias) && fileAuthor) {
+					await this.protectiveUpsertAuthor(authorStore, {
+						alias: fileAuthor.alias,
+						name: fileAuthor.name
+					});
+					localAuthors.add(alias);
+				}
+			}
+
+			for (const alias of previousAliases) {
+				if (!record.authorAliases.includes(alias)) {
+					affectedAliases.add(alias);
+				}
+			}
+		}
+
+		for (const alias of affectedAliases) {
+			const remaining = await this.requestToPromise<VideoReview[]>(
+				videoStore.index('authorAliases').getAll(alias)
+			);
+			if (!remaining.length) {
+				await this.requestToPromise(authorStore.delete(alias));
+			} else {
+				await this.recomputeAuthorStats(videoStore, authorStore, alias);
+			}
+		}
+
+		await done;
+		return result;
 	}
 
 	/**
@@ -275,6 +396,43 @@ export class AuthorReviewsStorage {
 			lastUpdated
 		};
 		await this.requestToPromise(authorStore.put(updated));
+	}
+
+	private isValidAuthorReview(record: unknown): record is AuthorReview {
+		if (!record || typeof record !== 'object') {
+			return false;
+		}
+		const author = record as Partial<AuthorReview>;
+		return (
+			typeof author.alias === 'string' &&
+			author.alias.length > 0 &&
+			typeof author.name === 'string' &&
+			typeof author.lastUpdated === 'number' &&
+			Number.isFinite(author.lastUpdated) &&
+			(typeof author.averageRating === 'number' || author.averageRating === null) &&
+			typeof author.videoCount === 'number' &&
+			Number.isFinite(author.videoCount)
+		);
+	}
+
+	private isValidVideoReview(record: unknown): record is VideoReview {
+		if (!record || typeof record !== 'object') {
+			return false;
+		}
+		const video = record as Partial<VideoReview>;
+		return (
+			typeof video.id === 'string' &&
+			video.id.length > 0 &&
+			typeof video.title === 'string' &&
+			((typeof video.rating === 'number' && Number.isFinite(video.rating)) || video.rating === null) &&
+			typeof video.skipped === 'boolean' &&
+			typeof video.comment === 'string' &&
+			typeof video.lastUpdated === 'number' &&
+			Number.isFinite(video.lastUpdated) &&
+			Array.isArray(video.authorAliases) &&
+			video.authorAliases.length > 0 &&
+			video.authorAliases.every((alias) => typeof alias === 'string' && alias.length > 0)
+		);
 	}
 
 	private requestToPromise<T>(request: IDBRequest<T>): Promise<T> {

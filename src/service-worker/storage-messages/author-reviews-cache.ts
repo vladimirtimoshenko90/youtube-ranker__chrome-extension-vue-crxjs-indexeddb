@@ -51,6 +51,13 @@ class AuthorReviewsCache {
 	remove(alias: string): void {
 		this._cache.delete(alias);
 	}
+
+	/**
+	 * Clear cached authors after a bulk storage update.
+	 */
+	clear(): void {
+		this._cache.clear();
+	}
 }
 
 /**

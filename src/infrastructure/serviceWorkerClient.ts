@@ -1,4 +1,11 @@
-import type { AuthorReviewInput, AuthorReview, DataExportEnvelope, VideoReview, VideoReviewInput } from './storage';
+import type {
+	AuthorReviewInput,
+	AuthorReview,
+	DataExportEnvelope,
+	DataImportResult,
+	VideoReview,
+	VideoReviewInput
+} from './storage';
 import { OTHER_MESSAGE_ACTIONS } from '@/service-worker/other-messages/registerOtherMessageHandlers';
 import { STORAGE_MESSAGE_ACTIONS } from '@/service-worker/storage-messages/registerStorageMessageHandlers';
 
@@ -62,6 +69,17 @@ export const serviceWorkerClient = {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.EXPORT_DATA
 		});
+	},
+
+	async importData(payload: unknown): Promise<DataImportResult> {
+		const response = await chrome.runtime.sendMessage({
+			action: STORAGE_MESSAGE_ACTIONS.IMPORT_DATA,
+			params: { payload }
+		});
+		if (response?.error) {
+			throw new Error(response.error);
+		}
+		return response;
 	},
 
 	openAuthorOverview(alias: string): Promise<void> {

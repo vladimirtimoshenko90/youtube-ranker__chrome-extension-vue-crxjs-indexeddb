@@ -13,7 +13,8 @@ export const STORAGE_MESSAGE_ACTIONS = {
 	DELETE_AUTHOR: 'deleteAuthor',
 	RATE_VIDEO: 'rateVideo',
 	DELETE_VIDEO_REVIEW: 'deleteVideoReview',
-	EXPORT_DATA: 'exportData'
+	EXPORT_DATA: 'exportData',
+	IMPORT_DATA: 'importData'
 } as const;
 
 /**
@@ -121,12 +122,26 @@ function handleStorageMessage(
 				break;
 			}
 
+			case STORAGE_MESSAGE_ACTIONS.IMPORT_DATA: {
+				result = await authorReviewsStorage.importData(params.payload);
+				authorReviewsCache.clear();
+				break;
+			}
+
 			default:
 				throw new Error(`Unknown action: ${action}`);
 		}
 
 		sendResponse(result);
-	})();
+	})().catch((error) => {
+		if (action === STORAGE_MESSAGE_ACTIONS.IMPORT_DATA) {
+			sendResponse({
+				error: error instanceof Error ? error.message : 'Data import failed'
+			});
+			return;
+		}
+		throw error;
+	});
 
 	// Return true to indicate we will send response asynchronously
 	return true;

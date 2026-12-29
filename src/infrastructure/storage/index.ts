@@ -3,6 +3,7 @@ export type { VideoReview } from './entities/VideoReview';
 export type {
 	AuthorReviewInput,
 	DataExportEnvelope,
+	DataImportResult,
 	DeleteAuthorResult,
 	VideoReviewInput
 } from './authorReviews.storage';

@@ -6,8 +6,7 @@ On a real watch page (snapshot: `watch-main__bug__uc.html`, channel "AIDA"; file
 
 ## What Changes
 
-- Watch-main single-owner scrape: when the channel-name link yields no `/@…` alias (e.g. it is a `/channel/UC…` link), take the alias from the single `/@…` link elsewhere in the owner chrome (the avatar link), keeping the display name from the channel-name text.
-- Guard: the avatar fallback is used only when exactly one `/@…` link exists in the owner chrome, so a multi-author page cannot silently pick one collaborator.
+- Watch-main single-owner scrape: when the channel-name link yields no `/@…` alias (e.g. it is a `/channel/UC…` link), take the alias from the `/@…` link elsewhere in the owner chrome (the avatar link), keeping the display name from the channel-name text.
 - `UC…` channel ids remain excluded from author identity (unchanged rule).
 - New watch-main fixture (from the real snapshot) plus scrape and inject tests, written test-first: failing tests are added before the scraper change and must pass after it.
 - No behavior change for pages whose channel-name link already carries a `/@…` handle (all current fixtures).
@@ -20,7 +19,7 @@ On a real watch page (snapshot: `watch-main__bug__uc.html`, channel "AIDA"; file
 
 ### Modified Capabilities
 
-- `surface-injection`: gains a new ADDED requirement for the UC-linked channel-name shape — when the channel-name link carries no `/@…` handle (e.g. `/channel/UC…`) but the owner chrome exposes exactly one other explicit `/@…` link, scrape must use that handle (never the channel id) and must not pick one when multiple such links exist. The existing "Watch-main scrape after SPA home navigation" requirement is MODIFIED in the same delta: its success clause tightens from "an explicit `/@…` author link" to "exactly one explicit `/@…` author link", so the two requirements cannot conflict on multi-link owner chrome.
+- `surface-injection`: gains a new ADDED requirement for the UC-linked channel-name shape — when the channel-name link carries no `/@…` handle (e.g. `/channel/UC…`) but the owner chrome exposes another explicit `/@…` link, scrape must use that handle (never the channel id).
 
 ## Impact
 

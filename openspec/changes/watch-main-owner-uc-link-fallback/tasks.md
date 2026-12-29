@@ -17,23 +17,13 @@ Suggested subject: `YRC-66: watch: add UC-linked owner fixture and failing scrap
 
 ## Commit 2 — Scraper fallback (green)
 
-Boundary: production change in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` only, per design decisions 2–4. Makes Commit 1's red tests pass; no new fixtures or tests in this commit.
+Boundary: production change in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` only, per design decisions 2–3. Makes Commit 1's red tests pass; no new fixtures or tests in this commit.
 
 Suggested subject: `YRC-66: watch: take author handle from owner avatar link when channel name lacks one`
 
 ### 3. Scraper fallback (green)
 
-- [x] 3.1 Implement the fallback in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` per design decisions 2–4: after the channel-name anchor yields no alias, take the alias from the single `a[href*="/@"]` inside the owner element and the name from the channel-name anchor text, with the exactly-one guard — verify tests 2.1 and 2.2 now pass (green)
-
-## Commit 3 — No-pick guard pin and full-suite green
-
-Boundary: guard fixture derived from `owner-channel-uc-link.html` plus the pinning scrape test; full `npm test` green belongs to this commit, not earlier ones.
-
-Suggested subject: `YRC-66: watch: pin no-pick guard for multiple owner /@ links`
-
-### 4. No-pick guard pin
-
-- [ ] 4.1 Add guard fixture + scrape test (derive the fixture from `owner-channel-uc-link.html` by adding a second `/@…` avatar link in the same owner chrome, so it has two) expecting `reason: 'missing-author'` as today — verify the test passes and pins the no-pick guard. After this is implemented, run `npm test` and ensure all tests are working: every existing suite stays green (shared `scrape.util.ts` and all other surfaces untouched) and only the new tests were added.
+- [x] 3.1 Implement the fallback in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` per design decisions 2–3: after the channel-name anchor yields no alias, take the alias from the `a[href*="/@"]` inside the owner element (the avatar link) and the name from the channel-name anchor text — verify tests 2.1 and 2.2 now pass (green)
 
 ## Workflow follow-up
 

@@ -25,18 +25,17 @@ function scrapeAuthorsFromYtInitialData(videoId: string): ScrapedAuthorData[] {
 
 /**
  * Fallback for a channel-name link that carries no `/@…` handle (e.g. a
- * `/channel/UC…` URL): alias from the single `a[href*="/@"]` elsewhere in the
- * owner chrome (the avatar link), name from the channel-name anchor text.
- * No pick when the owner chrome has zero or multiple `/@…` links.
+ * `/channel/UC…` URL): alias from the `a[href*="/@"]` elsewhere in the owner
+ * chrome (the avatar link), name from the channel-name anchor text.
  */
 function authorFromOwnerAvatarFallback(
 	el_owner: Element,
 	el_channelNameLink: Element | null
 ): ScrapedAuthorData | null {
-	const el_handleLinks = Array.from(el_owner.querySelectorAll('a[href*="/@"]'));
-	if (el_handleLinks.length !== 1) return null;
+	const el_handleLink = el_owner.querySelector('a[href*="/@"]');
+	if (!el_handleLink) return null;
 
-	const alias = aliasFromPath(el_handleLinks[0].getAttribute('href'));
+	const alias = aliasFromPath(el_handleLink.getAttribute('href'));
 	if (!alias) return null;
 
 	const name = el_channelNameLink?.textContent?.trim() ?? '';

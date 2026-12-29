@@ -141,4 +141,5 @@ Do not claim the human’s manual verify passed or failed; do not list
 - Otherwise Approve / Approve with notes
 
 Suggest `/www-git-commit` only on Approve (or notes the human accepts).
-On Changes requested: implementer fixes, then re-run this skill.
+On Changes requested: the implementer addresses findings
+(`/www-review-address`), then re-run this skill.

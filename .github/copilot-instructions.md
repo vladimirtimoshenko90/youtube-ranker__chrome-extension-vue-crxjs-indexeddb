@@ -1,6 +1,6 @@
 # Copilot instructions — YouTube Ranker (Chrome MV3 extension)
 
-Conventions below are mandatory for every change you make in this repository. Per-rule mirrors live in `.github/instructions/*.instructions.md`.
+Conventions below are mandatory for every change you make in this repository. Per-rule mirrors live in `.github/instructions/*.instructions.md`. Reusable `www-*` command skills live in `.github/skills/` (invoke as `/www-<name>` in chat) — when asked to commit, soft-reset, or manage worktrees, follow the matching `www-*` skill instead of improvising.
 
 ## Project shape
 

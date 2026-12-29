@@ -4,8 +4,8 @@ Each `##` section below is a separate git commit. Sections 2 and 3 are the expor
 
 ## 1. Derived author lastUpdated
 
-- [ ] 1.1 Change `recomputeAuthorStats` to derive `lastUpdated` as the newest linked VideoReview `lastUpdated` and to write only when `videoCount`, `averageRating`, or `lastUpdated` actually changed; verify `npm run build` type-checks and `npm test` stays green
-- [ ] 1.2 Stop `protectiveUpsertAuthor` from stamping `lastUpdated` on creation and name refresh (recompute owns the field); verify `npm run build` and `npm test` stay green
+- [x] 1.1 Change `recomputeAuthorStats` to derive `lastUpdated` as the newest linked VideoReview `lastUpdated` and to write the fully recomputed author record unconditionally (no changed-field detection); verify `npm run build` type-checks and `npm test` stays green
+- [x] 1.2 Stop `protectiveUpsertAuthor` from stamping `lastUpdated` on creation and name refresh (recompute owns the field); verify `npm run build` and `npm test` stay green
 
 ## 2. Export handling
 

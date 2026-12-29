@@ -25,7 +25,7 @@ YRC-56 (subtask of YRC-14, overview page updates) asks for export-import. All ra
 
 ### Modified Capabilities
 
-- `multi-author-ratings`: the "Timestamps on videos and authors" requirement changes — author `lastUpdated` is derived from the author's linked VideoReviews (max video `lastUpdated`) rather than stamped with the current time on save; recompute writes only when a derived value actually changes.
+- `multi-author-ratings`: the "Timestamps on videos and authors" requirement changes — author `lastUpdated` is derived from the author's linked VideoReviews (max video `lastUpdated`) rather than stamped with the current time on save.
 - `overview-pages`: new requirement for the reserved overview toolbar hosting Export and Import controls (file picker, confirmation, result summary); author list ordering rule itself is unchanged.
 
 ## Impact

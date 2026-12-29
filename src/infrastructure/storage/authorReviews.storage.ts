@@ -202,20 +202,19 @@ export class AuthorReviewsStorage {
 			const created: AuthorReview = {
 				alias: author.alias,
 				name: author.name,
-				lastUpdated: Date.now(),
+				// "Unset" placeholder — recomputeAuthorStats derives the real value.
+				lastUpdated: -1,
 				averageRating: null,
 				videoCount: 0
 			};
 			await this.requestToPromise(authorStore.put(created));
-			return;
+		} else {
+			const refreshed: AuthorReview = {
+				...existing,
+				name: author.name
+			};
+			await this.requestToPromise(authorStore.put(refreshed));
 		}
-
-		const refreshed: AuthorReview = {
-			...existing,
-			name: author.name,
-			lastUpdated: Date.now()
-		};
-		await this.requestToPromise(authorStore.put(refreshed));
 	}
 
 	private async recomputeAuthorStats(
@@ -233,12 +232,14 @@ export class AuthorReviewsStorage {
 		const numericRatings = videos.filter((v) => !v.skipped && v.rating != null).map((v) => v.rating as number);
 		const averageRating =
 			numericRatings.length === 0 ? null : numericRatings.reduce((sum, r) => sum + r, 0) / numericRatings.length;
+		// Derived: newest lastUpdated among linked videos (kept as-is when none remain).
+		const lastUpdated = videos.length ? Math.max(...videos.map((v) => v.lastUpdated)) : author.lastUpdated;
 
 		const updated: AuthorReview = {
 			...author,
 			videoCount,
 			averageRating,
-			lastUpdated: Date.now()
+			lastUpdated
 		};
 		await this.requestToPromise(authorStore.put(updated));
 	}

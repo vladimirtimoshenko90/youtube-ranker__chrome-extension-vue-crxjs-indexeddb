@@ -1,16 +1,17 @@
 ---
-description: Rebase the current worktree branch onto the latest local main, refusing on conflicts
+description: Sync local main into the current worktree branch — rebase first, fall back to a merge with agent-resolved conflicts
 ---
 
 # www-worktree-sync
 
-Bring the latest local `main` into the current worktree branch: `git rebase main`. One direction only (`main` → worktree branch); `main` itself never changes. Invoked via `/www-worktree-sync`.
+Bring the latest local `main` into the current worktree branch. Preferred: `git rebase main`. If the rebase fails, fall back to `git merge main` and resolve the conflicts yourself. One direction only (`main` → worktree branch); `main` itself never changes. Invoked via `/www-worktree-sync`.
 
 ## Safety
 
 - Local only — no `git fetch`, `git pull`, or `git push` (project rule `www-no-git-push`).
 - When a check fails, **refuse**: say why, change nothing, and stop. Do not stash, commit, or clean up to make it pass.
-- Never resolve conflicts. Cancel the rebase and leave them to the user.
+- Never resolve conflicts **during the rebase** — abort it and use the merge fallback instead.
+- The merge fallback resolves conflicts by editing files, but never rewrites branch history: the branch only gains a merge commit, and `main` is never touched.
 
 ## Checks
 
@@ -21,24 +22,40 @@ Run in the current folder, in order:
 3. **Nothing unfinished:** `git status` reports no merge, rebase, cherry-pick, or revert in progress.
 4. **Nothing uncommitted:** `git status --porcelain` is empty (untracked files count).
 5. **Anything to sync:** `git merge-base --is-ancestor main HEAD` exits 0 → the branch already has the latest `main` → say so and stop.
-6. **Branch not published:** `git rev-list --count main..HEAD` and `git rev-list --count HEAD --not main --remotes` print the same number. Different → some of its commits are already on a remote and a rebase would rewrite them → refuse.
+6. **Branch not published:** `git rev-list --count main..HEAD` and `git rev-list --count HEAD --not main --remotes` print the same number. Different → some of its commits are already on a remote and a rebase would rewrite them → skip the rebase and go straight to the merge fallback (a merge is safe for published branches; it adds a merge commit without rewriting anything).
 
 ## Procedure
+
+### Phase A — try the rebase (skip entirely when check 6 found published commits)
 
 1. Note the current commit: `git rev-parse HEAD`.
 2. Run `git rebase main`.
 3. If it fails:
    - Note Git's error message and any conflicting files: `git diff --name-only --diff-filter=U`.
    - If `git status` shows a rebase in progress, run `git rebase --abort`.
-   - Confirm `git rev-parse HEAD` is the commit from step 1.
-   - Report the error, the conflicting files if any, and whether the branch is unchanged. For conflicts, the user runs `git rebase main` manually to resolve them. Stop.
-4. If it succeeds, report `git status -sb` and `git log --oneline main..HEAD` (empty = the branch has no commits of its own).
+   - Confirm `git rev-parse HEAD` is the commit from step 1. If it is not, stop and report — do not attempt the merge.
+   - Continue with Phase B.
+
+### Phase B — merge fallback
+
+1. Note the current commit if not already noted: `git rev-parse HEAD`.
+2. Run `git merge main`.
+3. If it completes without conflicts, continue at step 5.
+4. If it stops with conflicts:
+   - List the conflicting files: `git diff --name-only --diff-filter=U`.
+   - If any conflict cannot be fixed by editing text (binary files, rename/delete fights), run `git merge --abort`, confirm `git rev-parse HEAD` matches the commit from step 1, and report `NOT COMPLETED` with the reason. Stop.
+   - Otherwise resolve every conflict by editing the files. For each conflicted region, inspect both sides (`git log -p main -- <file>` and the branch's own commits) and choose: take `main`'s side where the branch's change is cosmetic or already superseded by `main`; take the branch's side where it adds something `main` lacks; combine both sides when they add different content in the same place.
+   - Verify no conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) remain in the resolved files.
+   - `git add` the resolved files, then `git commit --no-edit` to finish the merge with Git's default merge message.
+   - If resolved files include code (`src/`, `tests/`), run `npm test` and include the result in the report. On failure, flag it clearly — do not revert the merge on your own.
+5. Report `git status -sb` and `git log --oneline main..HEAD` (empty = the branch has no commits of its own). When the fallback ran, also report the merge commit, the resolved files, and a one-line note per file on how each conflict was resolved.
 
 ## Required final response
 
 Always end with an explicit, plain-language outcome, including when a check refuses the operation:
 
 - On a completed rebase, start with `Result: SUCCESS — rebased <branch> onto local main.` Then show `git status -sb` and `git log --oneline main..HEAD`; say clearly if no branch-only commits remain.
+- On a completed merge fallback after a failed rebase, start with `Result: SUCCESS — rebase failed, merged local main into <branch> and resolved the conflicts.` When check 6 skipped the rebase because the branch is published, start with `Result: SUCCESS — branch is published, merged local main into <branch> without rewriting history.` Then show `git status -sb` and `git log --oneline main..HEAD`, list the resolved files with one line each on the chosen resolution, and include test results if tests were run.
 - If local `main` is already an ancestor of `HEAD`, start with `Result: SUCCESS — this branch already has the latest local main; no rebase was needed.`
-- If a check refuses the operation or the rebase fails, start with `Result: NOT COMPLETED — <reason>.` Identify the failed check or Git error and say whether anything changed. Claim the branch is unchanged only after confirming `HEAD` matches the recorded starting commit. For rebase conflicts, include the conflicting files and whether the rebase was aborted.
+- If a check refuses the operation, or both the rebase and the merge fallback fail, start with `Result: NOT COMPLETED — <reason>.` Identify the failed check or Git error and say whether anything changed. Claim the branch is unchanged only after confirming `HEAD` matches the recorded starting commit. Include the conflicting files and whether the rebase and/or merge was aborted.
 - Do not end with command output alone or ambiguous wording. Never label a refused or failed operation as successful.

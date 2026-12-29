@@ -9,8 +9,8 @@ Each `##` section below is a separate git commit. Sections 2 and 3 are the expor
 
 ## 2. Export handling
 
-- [ ] 2.1 Implement `AuthorReviewsStorage.exportAll()` returning the envelope `{ formatVersion: 1, dbVersion, exportedAt, stores }` with both stores' records read verbatim in one readonly transaction; verify `npm run build` passes
-- [ ] 2.2 Add the `exportData` action to `STORAGE_MESSAGE_ACTIONS` in `registerStorageMessageHandlers.ts` and a matching `serviceWorkerClient.exportData()` resolving the envelope; verify `npm run build` passes
+- [x] 2.1 Implement `AuthorReviewsStorage.exportAll()` returning the envelope `{ formatVersion: 1, dbVersion, exportedAt, stores }` with both stores' records read verbatim in one readonly transaction; verify `npm run build` passes
+- [x] 2.2 Add the `exportData` action to `STORAGE_MESSAGE_ACTIONS` in `registerStorageMessageHandlers.ts` and a matching `serviceWorkerClient.exportData()` resolving the envelope; verify `npm run build` passes
 
 ## 3. Import handling
 

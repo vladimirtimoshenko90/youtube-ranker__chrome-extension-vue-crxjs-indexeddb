@@ -12,7 +12,8 @@ export const STORAGE_MESSAGE_ACTIONS = {
 	GET_VIDEOS_BY_AUTHOR: 'getVideosByAuthor',
 	DELETE_AUTHOR: 'deleteAuthor',
 	RATE_VIDEO: 'rateVideo',
-	DELETE_VIDEO_REVIEW: 'deleteVideoReview'
+	DELETE_VIDEO_REVIEW: 'deleteVideoReview',
+	EXPORT_DATA: 'exportData'
 } as const;
 
 /**
@@ -112,6 +113,11 @@ function handleStorageMessage(
 				for (const alias of authorAliases) {
 					await refreshCacheAndBroadcast(alias);
 				}
+				break;
+			}
+
+			case STORAGE_MESSAGE_ACTIONS.EXPORT_DATA: {
+				result = await authorReviewsStorage.exportAll();
 				break;
 			}
 

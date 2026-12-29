@@ -1,12 +1,22 @@
 import type { AuthorReview } from './entities/AuthorReview';
 import type { VideoReview } from './entities/VideoReview';
 import { dbManager } from './db/dbManager';
+import { DB_CONFIG } from './db/dbConfig';
 
 /** Write/result shapes for rate, skip, and deleteAuthor. */
 export type AuthorReviewInput = Pick<AuthorReview, 'alias' | 'name'>;
 export type VideoReviewInput = Pick<VideoReview, 'id' | 'title' | 'rating' | 'skipped' | 'comment'>;
 export interface DeleteAuthorResult {
 	removedVideoIds: string[];
+}
+export interface DataExportEnvelope {
+	formatVersion: 1;
+	dbVersion: number;
+	exportedAt: number;
+	stores: {
+		authorReviews: AuthorReview[];
+		videoReviews: VideoReview[];
+	};
 }
 
 /**
@@ -15,6 +25,31 @@ export interface DeleteAuthorResult {
 export class AuthorReviewsStorage {
 	private authorStoreName = 'authorReviews';
 	private videoStoreName = 'videoReviews';
+
+	/**
+	 * Export every review record in a versioned envelope.
+	 */
+	async exportAll(): Promise<DataExportEnvelope> {
+		const db = await dbManager.getDB();
+		const tx = db.transaction([this.authorStoreName, this.videoStoreName], 'readonly');
+		const done = this.transactionDone(tx);
+
+		const [authorReviews, videoReviews] = await Promise.all([
+			this.requestToPromise<AuthorReview[]>(tx.objectStore(this.authorStoreName).getAll()),
+			this.requestToPromise<VideoReview[]>(tx.objectStore(this.videoStoreName).getAll())
+		]);
+		await done;
+
+		return {
+			formatVersion: 1,
+			dbVersion: DB_CONFIG.version,
+			exportedAt: Date.now(),
+			stores: {
+				authorReviews,
+				videoReviews
+			}
+		};
+	}
 
 	/**
 	 * Get all author reviews

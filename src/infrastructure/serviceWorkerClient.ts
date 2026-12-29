@@ -1,4 +1,4 @@
-import type { AuthorReviewInput, AuthorReview, VideoReview, VideoReviewInput } from './storage';
+import type { AuthorReviewInput, AuthorReview, DataExportEnvelope, VideoReview, VideoReviewInput } from './storage';
 import { OTHER_MESSAGE_ACTIONS } from '@/service-worker/other-messages/registerOtherMessageHandlers';
 import { STORAGE_MESSAGE_ACTIONS } from '@/service-worker/storage-messages/registerStorageMessageHandlers';
 
@@ -55,6 +55,12 @@ export const serviceWorkerClient = {
 		return chrome.runtime.sendMessage({
 			action: STORAGE_MESSAGE_ACTIONS.DELETE_VIDEO_REVIEW,
 			params: { videoId }
+		});
+	},
+
+	exportData(): Promise<DataExportEnvelope> {
+		return chrome.runtime.sendMessage({
+			action: STORAGE_MESSAGE_ACTIONS.EXPORT_DATA
 		});
 	},
 

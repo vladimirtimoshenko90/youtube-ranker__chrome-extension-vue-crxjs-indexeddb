@@ -7,7 +7,7 @@ Covers scraping video metadata from page surfaces and injecting rating UI, with 
 ## Requirements
 
 ### Requirement: Scrape sources are explicit and ordered
-Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, collab home cards, and collab search rows as below. Single-author search rows MUST take authors from DOM `/@…` only. Search collab rows MUST take `videoRenderer` collab dialog aliases for that video id and MUST NOT take author identity from row DOM `/@…`. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Watch-sidebar and channel-search MUST NOT use `ytInitialData` for author identity. History MUST NOT use `ytInitialData` for author identity. Channel-search MUST NOT scrape author identity at all. History MUST NOT scrape author identity at all. Watch-playlist and playlist MUST NOT use `ytInitialData` for author identity. Watch-playlist and playlist MUST NOT scrape author identity at all. Single-author search rows MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
+Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-route `ytInitialData` authors on watch-main, channel, collab home cards, and collab search rows as below. Single-author search rows MUST take authors from DOM `/@…` only. Search collab rows MUST take `videoRenderer` collab dialog aliases for that video id and MUST NOT take author identity from row DOM `/@…`. Single-author home cards MUST take authors from DOM `/@…` only. Home collab cards MUST take lockup collab dialog aliases for that video id and MUST NOT take author identity from card DOM `/@…`. Watch-main: single → owner DOM `/@…`; multi → watch-shaped owner collab dialog aliases, then collab dialog aliases for that video id from the same script's `videoRenderer` or lockup entries when the watch-shaped owner dialog yields none. Channel cards: single → card DOM `/@…` link, then channel page header display name + live `.ytPageHeaderViewModelContentMetadata` `@handle` text when the card byline is absent; multi → lockup collab dialog aliases for that video id. Watch-sidebar and channel-search MUST NOT use `ytInitialData` for author identity. History MUST NOT use `ytInitialData` for author identity. Channel-search MUST NOT scrape author identity at all. History MUST NOT scrape author identity at all. Watch-playlist and playlist MUST NOT use `ytInitialData` for author identity. Watch-playlist and playlist MUST NOT scrape author identity at all. Single-author search rows MUST NOT use `ytInitialData` for author identity. Single-author home cards MUST NOT use `ytInitialData` for author identity. Scrape MUST NOT use Polymer `.data` / `__data`.
 
 #### Scenario: Watch-main does not fill authors from ytInitialData after DOM miss
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped but only exposes channel ids without handle aliases
@@ -17,8 +17,12 @@ Scrape MUST use explicit page sources only: rendered DOM, plus classify-then-rou
 - **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is watch-shaped for that video and lists co-author handle aliases in the owner collab dialog
 - **THEN** the scrape result includes those co-author aliases from `ytInitialData`
 
+#### Scenario: Watch-main fills authors from non-watch-shaped ytInitialData after SPA navigation
+- **WHEN** watch-main scrape classifies the page as multi-author, script `ytInitialData` is not watch-shaped for that video, and that script's `videoRenderer` or lockup entry for the current video id lists co-author handle aliases in its collab dialog
+- **THEN** the scrape result includes those co-author aliases from `ytInitialData`
+
 #### Scenario: Watch-main leaves authors empty when DOM and ytInitialData both miss
-- **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is absent, not watch-shaped for that video, or has no collab dialog aliases
+- **WHEN** watch-main scrape classifies the page as multi-author and script `ytInitialData` is absent or yields no collab dialog aliases for that video id in any shape (watch-shaped owner dialog, `videoRenderer`, or lockup)
 - **THEN** the scrape result has an empty authors list (no inventing aliases)
 
 #### Scenario: Channel fills authors from ytInitialData on collab cards
@@ -301,7 +305,7 @@ Each surface handler MUST be invocable without the content-script interval so fi
 - **THEN** scrape and inject for that call do not require the content-script interval to be running
 
 ### Requirement: Watch-main scrape after SPA home navigation
-When the watch page was reached via client-side navigation from home (watch-shaped script `ytInitialData` absent or unusable), watch-main scrape MUST still return the current video id, a non-empty title, and at least one author alias whenever the watch primary column owner chrome exposes an explicit `/@…` author link.
+When the watch page was reached via client-side navigation from a listing page (watch-shaped script `ytInitialData` absent or unusable), watch-main scrape MUST still return the current video id, a non-empty title, and at least one author alias whenever the watch primary column owner chrome exposes an explicit `/@…` author link. When such a page is collab-shaped instead, watch-main scrape MUST still return at least one author alias whenever the page's script `ytInitialData` (from the page the user navigated from) carries collab dialog aliases for the current video id in a `videoRenderer` or lockup entry.
 
 #### Scenario: Handle-only owner succeeds without channel id
 - **WHEN** watch-main scrape runs on a watch URL with `v=` against a fixture where the owner link is `/@…` handle-only, script `ytInitialData` is not watch-shaped for that video, and a `/channel/UC…` reference may or may not appear under the watch primary column
@@ -309,6 +313,27 @@ When the watch page was reached via client-side navigation from home (watch-shap
 
 #### Scenario: Watch-main inject after SPA-shaped scrape succeeds
 - **WHEN** the watch-main handler runs on that same fixture after a successful scrape
+- **THEN** a `.rating-root` is present under the watch-main inject target
+
+#### Scenario: Collab watch after SPA navigation scrapes co-authors from the from-page script
+- **WHEN** watch-main scrape runs on a collab-shaped watch page reached by client-side navigation where the owner chrome has no `/@…` author href, and script `ytInitialData` is not watch-shaped for that video but its `videoRenderer` or lockup entry for the current video id lists co-author handle aliases in the collab dialog
+- **THEN** the result includes the current video id, a non-empty title, and at least two distinct co-author aliases
+- **AND** no aliases are channel ids (`UC…`)
+
+### Requirement: Watch-main multi-author SPA-navigation fixture mirrors live stale-script chrome
+The watch-main multi-author SPA-navigation fixture MUST mirror a collab watch page reached by client-side navigation: `ytd-channel-name` hidden or absent, no `/@…` anchors under the owner renderer, player inject target present, and script `ytInitialData` that is not watch-shaped but whose `videoRenderer` or lockup entry for that video id carries the collab dialog. It MUST NOT invent owner `/@…` anchors or watch-shaped script data that live SPA navigation does not produce.
+
+#### Scenario: SPA-navigation fixture has no owner author links and no watch-shaped script data
+- **WHEN** the watch-main multi-author SPA-navigation fixture is loaded
+- **THEN** `ytd-video-owner-renderer` / `#owner` has no `a[href*="/@"]` author link
+- **AND** the fixture's script `ytInitialData` has no `currentVideoEndpoint` or `twoColumnWatchNextResults` for the current video
+
+#### Scenario: SPA-navigation fixture scrapes co-authors via the from-page script dialog
+- **WHEN** watch-main scrape runs against the SPA-navigation fixture with a matching watch `v=`
+- **THEN** the result includes a video id, a non-empty title, and at least two distinct co-author aliases from the fixture's non-watch-shaped `ytInitialData`
+
+#### Scenario: SPA-navigation fixture inject mounts the editable widget
+- **WHEN** the watch-main handler runs on the SPA-navigation fixture after a successful scrape
 - **THEN** a `.rating-root` is present under the watch-main inject target
 
 ### Requirement: Incomplete scrape mounts inject-failure alert

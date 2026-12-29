@@ -35,6 +35,7 @@ export function installPageChromeStub(options: PageChromeStubOptions = {}): void
 					options.exportEnvelope ?? {
 						dbVersion: 1,
 						exportedAt: 0,
+						_summary: { authorCount: 0, videoCount: 0 },
 						stores: { authorReviews: [], videoReviews: [] }
 					}
 				);

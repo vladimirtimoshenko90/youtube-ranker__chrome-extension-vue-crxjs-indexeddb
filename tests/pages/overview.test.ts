@@ -400,6 +400,7 @@ describe('overview toolbar export and import', () => {
 		const envelope: DataExportEnvelope = {
 			dbVersion: 1,
 			exportedAt: 1234,
+			_summary: { authorCount: 1, videoCount: 1 },
 			stores: {
 				authorReviews: [newestAuthor],
 				videoReviews: [newestReview]
@@ -438,6 +439,7 @@ describe('overview toolbar export and import', () => {
 		const envelope: DataExportEnvelope = {
 			dbVersion: 1,
 			exportedAt: 0,
+			_summary: { authorCount: 0, videoCount: 0 },
 			stores: { authorReviews: [], videoReviews: [] }
 		};
 		installPageChromeStub({ exportEnvelope: envelope });

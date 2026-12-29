@@ -12,6 +12,11 @@ export interface DeleteAuthorResult {
 export interface DataExportEnvelope {
 	dbVersion: number;
 	exportedAt: number;
+	/** Human-readable counts only; import deliberately ignores this field. */
+	_summary: {
+		authorCount: number;
+		videoCount: number;
+	};
 	stores: {
 		authorReviews: AuthorReview[];
 		videoReviews: VideoReview[];
@@ -48,6 +53,10 @@ export class AuthorReviewsStorage {
 		return {
 			dbVersion: DB_CONFIG.version,
 			exportedAt: Date.now(),
+			_summary: {
+				authorCount: authorReviews.length,
+				videoCount: videoReviews.length
+			},
 			stores: {
 				authorReviews,
 				videoReviews

@@ -44,7 +44,12 @@ describe('page chrome stub', () => {
 
 	it('returns the configured export envelope', async () => {
 		// arrange
-		const envelope = { dbVersion: 1, exportedAt: 9, stores: { authorReviews: [], videoReviews: [] } };
+		const envelope = {
+			dbVersion: 1,
+			exportedAt: 9,
+			_summary: { authorCount: 0, videoCount: 0 },
+			stores: { authorReviews: [], videoReviews: [] }
+		};
 		installPageChromeStub({ exportEnvelope: envelope });
 
 		// act

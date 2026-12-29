@@ -69,6 +69,15 @@ async function flushPromises() {
 	}
 }
 
+async function setFilter(el_root: HTMLElement, value: string) {
+	const el_filter = el_root.querySelector<HTMLInputElement>('#author-filter');
+	if (!el_filter) throw new Error('Author filter not rendered');
+
+	el_filter.value = value;
+	el_filter.dispatchEvent(new Event('input'));
+	await flushPromises();
+}
+
 describe('overview page', () => {
 	it('opens with the newest author selected and shows their videos', async () => {
 		// arrange
@@ -141,6 +150,124 @@ describe('overview page', () => {
 		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
 		const mounted = mount();
 		await flushPromises();
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-detail__delete')?.click();
+		await flushPromises();
+
+		// assert
+		const rows = mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item');
+		expect(rows).toHaveLength(1);
+		expect(rows[0].textContent).toContain(olderAuthor.name);
+		expect(rows[0].getAttribute('aria-pressed')).toBe('true');
+		vi.unstubAllGlobals();
+		mounted.unmount();
+	});
+
+	it('filters live by name and alias regardless of case', async () => {
+		// arrange
+		installPageChromeStub({
+			authors: [olderAuthor, newestAuthor]
+		});
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await setFilter(mounted.el_root, 'OLDER');
+
+		// assert
+		const rows = mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item');
+		expect(rows).toHaveLength(1);
+		expect(rows[0].textContent).toContain(olderAuthor.name);
+
+		// act
+		await setFilter(mounted.el_root, 'NEWEST-CHANNEL');
+
+		// assert
+		const aliasRows = mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item');
+		expect(aliasRows).toHaveLength(1);
+		expect(aliasRows[0].textContent).toContain(newestAuthor.name);
+		mounted.unmount();
+	});
+
+	it('keeps a matching selection and falls back when the filter misses', async () => {
+		// arrange
+		installPageChromeStub({
+			authors: [olderAuthor, newestAuthor],
+			videosByAuthor: {
+				[newestAuthor.alias]: [newestReview],
+				[olderAuthor.alias]: [olderReview]
+			}
+		});
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await setFilter(mounted.el_root, 'newest');
+
+		// assert
+		expect(mounted.el_root.querySelector('.author-detail')?.textContent).toContain(newestReview.title);
+
+		// act
+		await setFilter(mounted.el_root, 'older');
+
+		// assert
+		expect(mounted.el_root.querySelector('.author-detail')?.textContent).toContain(olderReview.title);
+		mounted.unmount();
+	});
+
+	it('updates and clears the filtered author count', async () => {
+		// arrange
+		installPageChromeStub({ authors: [olderAuthor, newestAuthor] });
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await setFilter(mounted.el_root, 'older');
+
+		// assert
+		expect(mounted.el_root.querySelector('.overview__author-count')?.textContent).toContain('1 of 2 authors');
+
+		// act
+		await setFilter(mounted.el_root, '');
+
+		// assert
+		expect(mounted.el_root.querySelector('.overview__author-count')?.textContent).toContain('2 authors');
+		mounted.unmount();
+	});
+
+	it('shows no-match instead of author detail or the empty state', async () => {
+		// arrange
+		installPageChromeStub({ authors: [olderAuthor, newestAuthor] });
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		await setFilter(mounted.el_root, 'missing');
+
+		// assert
+		expect(mounted.el_root.querySelector('.author-list__no-match')?.textContent).toContain(
+			'No authors match "missing"'
+		);
+		expect(mounted.el_root.querySelector('.empty-state')).toBeNull();
+		expect(mounted.el_root.querySelector('.author-detail')).toBeNull();
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-list__clear')?.click();
+		await flushPromises();
+
+		// assert
+		expect(mounted.el_root.querySelectorAll('.author-list-item')).toHaveLength(2);
+		mounted.unmount();
+	});
+
+	it('selects the first remaining match after deleting a filtered author', async () => {
+		// arrange
+		installPageChromeStub({ authors: [olderAuthor, newestAuthor] });
+		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+		const mounted = mount();
+		await flushPromises();
+		await setFilter(mounted.el_root, 'channel');
 
 		// act
 		mounted.el_root.querySelector<HTMLButtonElement>('.author-detail__delete')?.click();

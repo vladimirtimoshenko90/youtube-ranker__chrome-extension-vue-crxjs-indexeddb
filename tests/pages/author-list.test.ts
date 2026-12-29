@@ -44,6 +44,25 @@ function mount(onSelect: (alias: string) => void) {
 	};
 }
 
+function mountNoMatch(onClear: () => void) {
+	const el_root = document.createElement('div');
+	document.body.append(el_root);
+	const app = createApp(AuthorList, {
+		authors: [],
+		noMatchQuery: 'missing author',
+		onClear
+	});
+	app.mount(el_root);
+
+	return {
+		el_root,
+		unmount() {
+			app.unmount();
+			el_root.remove();
+		}
+	};
+}
+
 describe('AuthorList', () => {
 	it('shows author summaries and emits the selected alias', () => {
 		// arrange
@@ -64,6 +83,22 @@ describe('AuthorList', () => {
 		expect(rows[1].querySelector('.author-avatar')?.textContent).toBe('S');
 		expect(rows[1].querySelector('.rating-mock')).toBeNull();
 		expect(onSelect).toHaveBeenCalledWith(skipOnlyAuthor.alias);
+		mounted.unmount();
+	});
+
+	it('shows no matches and emits clear', () => {
+		// arrange
+		const onClear = vi.fn();
+		const mounted = mountNoMatch(onClear);
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-list__clear')?.click();
+
+		// assert
+		expect(mounted.el_root.querySelector('.author-list__no-match')?.textContent).toContain(
+			'No authors match "missing author"'
+		);
+		expect(onClear).toHaveBeenCalledOnce();
 		mounted.unmount();
 	});
 });

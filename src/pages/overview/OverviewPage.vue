@@ -1,6 +1,7 @@
 <script setup lang="ts">
 	import type { AuthorReview, DataImportResult } from '@/infrastructure/storage';
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
+	import { Download, Upload } from 'lucide-vue-next';
 	import { ref, computed, onMounted, watch } from 'vue';
 	import AuthorDetail from '../__shared/AuthorDetail.vue';
 	import AuthorList from '../__shared/AuthorList.vue';
@@ -163,7 +164,15 @@
 				<p v-if="importSummary" class="overview__import-summary">{{ importSummary }}</p>
 				<p v-else-if="importError" class="overview__import-error">{{ importError }}</p>
 				<div class="overview__toolbar-actions">
-					<button type="button" class="overview__export" @click="onExport">Export</button>
+					<button
+						type="button"
+						class="overview__export"
+						title="Export reviews as a JSON backup"
+						aria-label="Export reviews as a JSON backup"
+						@click="onExport"
+					>
+						<Download :size="16" />
+					</button>
 					<input
 						ref="el_importInput"
 						class="overview__import-input"
@@ -172,7 +181,15 @@
 						hidden
 						@change="onImportFilePicked"
 					/>
-					<button type="button" class="overview__import-button" @click="onImportClick">Import</button>
+					<button
+						type="button"
+						class="overview__import-button"
+						title="Import reviews from a JSON backup"
+						aria-label="Import reviews from a JSON backup"
+						@click="onImportClick"
+					>
+						<Upload :size="16" />
+					</button>
 				</div>
 			</div>
 			<NoReviewsYet v-if="!sortedAuthors.length" />
@@ -253,17 +270,24 @@
 
 		&__export,
 		&__import-button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 32px;
 			height: 32px;
-			padding: 0 12px;
-			border: 1px solid #d6dae1;
+			padding: 0;
+			border: none;
 			border-radius: 6px;
-			background: #fff;
-			color: #303945;
+			background: transparent;
+			color: #969daa;
 			cursor: pointer;
-			font: inherit;
+			transition:
+				color 0.2s,
+				background 0.2s;
 
 			&:hover {
-				border-color: #9aa4b1;
+				color: #303945;
+				background: rgba(48, 57, 69, 0.08);
 			}
 		}
 

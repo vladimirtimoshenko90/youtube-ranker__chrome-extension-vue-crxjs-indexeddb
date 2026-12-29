@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Watch main · multi-author SPA navigation fixture</title>
+		<link rel="stylesheet" href="../human-preview.css" />
+	</head>
+	<body>
+		<!--
+			Live state after SPA navigation from a channel page (snapshot
+			watch-main__multi-author__after-nav.html): collab owner chrome — hidden
+			empty ytd-channel-name, attributed non-href label, no owner
+			a[href*="/@"] — and the page's script ytInitialData is still the CHANNEL
+			page's browse-shaped data: no currentVideoEndpoint, no
+			twoColumnWatchNextResults. The co-author dialog for the current v= lives
+			on that stale data's grid videoRenderer (videoId must match loader v=),
+			the same shape the search/home collab extractors read. The full-reload
+			watch-shaped variant is multi-author.html.
+		-->
+		<!-- prettier-ignore -->
+		<script>
+			var ytInitialData = {"metadata":{"channelMetadataRenderer":{"title":"National Geographic","externalId":"UCpVm7bg6pXKo1Pr6k5kxG9A"}},"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"title":"Videos","selected":true,"content":{"richGridRenderer":{"contents":[{"richItemRenderer":{"content":{"videoRenderer":{"videoId":"--7Nufi5d9s","title":{"runs":[{"text":"Ocean with David Attenborough | National Geographic"}]},"longBylineText":{"runs":[{"text":"National Geographic и Nat Geo Animals","navigationEndpoint":{"showDialogCommand":{"panelLoadingStrategy":{"inlineContent":{"dialogViewModel":{"customContent":{"listViewModel":{"listItems":[{"listItemViewModel":{"title":{"content":"National Geographic","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCpVm7bg6pXKo1Pr6k5kxG9A","canonicalBaseUrl":"/channel/UCpVm7bg6pXKo1Pr6k5kxG9A"}}}}]},"subtitle":{"content":"@NationalGeographic"}}},{"listItemViewModel":{"title":{"content":"Nat Geo Animals","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCdYmjBZTIRTNbmN84POd1bA","canonicalBaseUrl":"/channel/UCdYmjBZTIRTNbmN84POd1bA"}}}}]},"subtitle":{"content":"@NatGeoAnimals"}}}]}}}}}}}}]},"publishedTimeText":{"simpleText":"2 weeks ago"},"lengthText":{"simpleText":"1:23:45"},"viewCountText":{"simpleText":"7,953 views"}}}}}]}}}}]}}};
+		</script>
+		<ytd-app>
+			<div id="content" class="style-scope ytd-app">
+				<div id="masthead-container" class="style-scope ytd-app">
+					<div id="masthead" class="style-scope ytd-app"></div>
+				</div>
+				<ytd-page-manager id="page-manager" class="style-scope ytd-app">
+					<ytd-watch-flexy class="style-scope ytd-page-manager">
+						<div id="columns" class="style-scope ytd-watch-flexy">
+							<div id="primary" class="style-scope ytd-watch-flexy">
+								<div id="primary-inner" class="style-scope ytd-watch-flexy">
+									<div id="player" class="style-scope ytd-watch-flexy">
+										<div id="player-container" class="style-scope ytd-watch-flexy">
+											<ytd-player
+												id="ytd-player"
+												class="style-scope ytd-watch-flexy"
+											></ytd-player>
+										</div>
+									</div>
+									<div id="below" class="style-scope ytd-watch-flexy">
+										<ytd-watch-metadata class="style-scope ytd-watch-flexy">
+											<div id="above-the-fold" class="style-scope ytd-watch-metadata">
+												<div id="title" class="style-scope ytd-watch-metadata">
+													<h1 class="style-scope ytd-watch-metadata">
+														<yt-formatted-string
+															class="style-scope ytd-watch-metadata"
+															title="Ocean with David Attenborough | National Geographic"
+															>Ocean with David Attenborough | National
+															Geographic</yt-formatted-string
+														>
+													</h1>
+												</div>
+												<div id="top-row" class="style-scope ytd-watch-metadata">
+													<div id="owner" class="style-scope ytd-watch-metadata">
+														<ytd-video-owner-renderer
+															class="style-scope ytd-watch-metadata"
+														>
+															<a
+																class="yt-simple-endpoint style-scope ytd-video-owner-renderer"
+																tabindex="-1"
+															>
+																<div
+																	id="avatar-stack"
+																	class="style-scope ytd-video-owner-renderer"
+																>
+																	<div class="fixture-avatar-cluster">
+																		<div
+																			class="fixture-avatar fixture-avatar--back"
+																			title="Nat Geo Animals"
+																		></div>
+																		<div
+																			class="fixture-avatar fixture-avatar--front"
+																			title="National Geographic"
+																		></div>
+																	</div>
+																</div>
+															</a>
+															<div
+																id="upload-info"
+																class="style-scope ytd-video-owner-renderer"
+															>
+																<yt-attributed-string
+																	id="attributed-channel-name"
+																	class="style-scope ytd-video-owner-renderer"
+																>
+																	<span
+																		role="button"
+																		class="yt-core-attributed-string__link"
+																		tabindex="0"
+																		>National Geographic и Nat Geo Animals</span
+																	>
+																</yt-attributed-string>
+																<ytd-channel-name
+																	id="channel-name"
+																	class="style-scope ytd-video-owner-renderer"
+																	hidden=""
+																></ytd-channel-name>
+															</div>
+														</ytd-video-owner-renderer>
+													</div>
+												</div>
+											</div>
+										</ytd-watch-metadata>
+									</div>
+								</div>
+							</div>
+							<div id="secondary" class="style-scope ytd-watch-flexy">
+								<div id="related" class="style-scope ytd-watch-flexy">
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+									<div class="fixture-stub fixture-stub--related" aria-hidden="true"></div>
+								</div>
+							</div>
+						</div>
+					</ytd-watch-flexy>
+				</ytd-page-manager>
+			</div>
+		</ytd-app>
+	</body>
+</html>

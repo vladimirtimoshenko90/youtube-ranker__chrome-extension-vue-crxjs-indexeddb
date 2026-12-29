@@ -4,7 +4,7 @@ Each `##` section below is a separate git commit: when applying this change, lan
 
 ## 1. Test fixture
 
-- [ ] 1.1 Adopt the pre-generated `tests/content-scripts/_fixtures/watch-main/multi-author-spa-nav.html` as-is — it was generated and verified during planning from the live DOM snapshots, so keep it unchanged. It mirrors the SPA-navigation state: collab owner chrome with hidden `ytd-channel-name` and no `/@…` owner anchors, channel-shaped script `ytInitialData` (no `currentVideoEndpoint` / `twoColumnWatchNextResults`), and a `videoRenderer` for `v=--7Nufi5d9s` carrying the two-author collab dialog (`NationalGeographic`, `NatGeoAnimals`). Verify it loads via `loadFixture('watch-main', 'multi-author-spa-nav')`.
+- [x] 1.1 Adopt the pre-generated `tests/content-scripts/_fixtures/watch-main/multi-author-spa-nav.html` as-is — it was generated and verified during planning from the live DOM snapshots, so keep it unchanged. It mirrors the SPA-navigation state: collab owner chrome with hidden `ytd-channel-name` and no `/@…` owner anchors, channel-shaped script `ytInitialData` (no `currentVideoEndpoint` / `twoColumnWatchNextResults`), and a `videoRenderer` for `v=--7Nufi5d9s` carrying the two-author collab dialog (`NationalGeographic`, `NatGeoAnimals`). Verify it loads via `loadFixture('watch-main', 'multi-author-spa-nav')`.
 
 ## 2. Fixture-shape test
 

@@ -9,12 +9,12 @@ Each `##` section below is a separate git commit. Sections 2 and 3 are the expor
 
 ## 2. Export handling
 
-- [x] 2.1 Implement `AuthorReviewsStorage.exportAll()` returning the envelope `{ formatVersion: 1, dbVersion, exportedAt, stores }` with both stores' records read verbatim in one readonly transaction; verify `npm run build` passes
+- [x] 2.1 Implement `AuthorReviewsStorage.exportAll()` returning the envelope `{ dbVersion, exportedAt, stores }` with both stores' records read verbatim in one readonly transaction; verify `npm run build` passes
 - [x] 2.2 Add the `exportData` action to `STORAGE_MESSAGE_ACTIONS` in `registerStorageMessageHandlers.ts` and a matching `serviceWorkerClient.exportData()` resolving the envelope; verify `npm run build` passes
 
 ## 3. Import handling
 
-- [ ] 3.1 Implement `AuthorReviewsStorage.importData(payload)` envelope validation (unknown `formatVersion`, `dbVersion` newer than `DB_CONFIG.version`) throwing a descriptive error before any write; verify `npm run build` passes
+- [ ] 3.1 Implement `AuthorReviewsStorage.importData(payload)` envelope validation (missing or invalid `dbVersion`, or `dbVersion` newer than `DB_CONFIG.version`) throwing a descriptive error before any write; verify `npm run build` passes
 - [ ] 3.2 Implement the merge inside one readwrite transaction: per-record shape validation (malformed counts as skipped), orphan resolution (alias in neither local store nor file author data → skip + count orphaned), lastUpdated-wins upsert storing the file record verbatim, missing-author creation from file names, dropped-alias cleanup removing an emptied author, and stat recompute for every affected alias; verify `npm run build` passes
 - [ ] 3.3 Add the `importData` action to `STORAGE_MESSAGE_ACTIONS` and a matching `serviceWorkerClient.importData(payload)` returning the `{ added, updated, skipped, orphaned }` summary and mapping envelope-refusal errors; verify `npm run build` passes
 

@@ -7,7 +7,7 @@ Lets users back up their locally stored review database to a versioned raw file 
 ## ADDED Requirements
 
 ### Requirement: Export produces a raw versioned backup file
-The system MUST export every record of every review store in one JSON file, with each record serialized exactly as stored, without omitting or transforming fields. The file MUST wrap the records in an envelope carrying `formatVersion` (the file format's version), `dbVersion` (the database schema version the dump was taken from), and `exportedAt`. The downloaded filename MUST follow `youtube-ranker__yyyy-MM-dd.json` using the export date.
+The system MUST export every record in every review store verbatim in one JSON file. Its envelope MUST contain `dbVersion` (the sole version for stored records and backup representation) and `exportedAt`. Any change to either representation MUST increment the database version. The filename MUST follow `youtube-ranker__yyyy-MM-dd.json` using the export date.
 
 #### Scenario: Export includes all stored records verbatim
 - **WHEN** the user exports while the database holds author and video review records
@@ -83,14 +83,14 @@ A file video whose `authorAliases` all fail to resolve — no author record loca
 - **THEN** the resolvable videos are imported and only the orphan is skipped
 
 ### Requirement: Import validates the file before writing
-Before merging anything, the system MUST validate the file's envelope. A file with an unknown `formatVersion` MUST be refused. A file whose `dbVersion` is newer than the running extension's database schema version MUST be refused. A refused file MUST cause no writes, and the user MUST be shown a clear error. A file with an older `dbVersion` MUST be accepted.
+Before merging anything, the system MUST validate the file's envelope. A file with a missing or invalid `dbVersion`, or a `dbVersion` newer than the running extension's database version, MUST be refused. A refused file MUST cause no writes, and the user MUST be shown a clear error. A file with an older `dbVersion` MUST be accepted.
 
 #### Scenario: Future schema version is refused
 - **WHEN** the user imports a file with `dbVersion` 2 while the running schema version is 1
 - **THEN** no records are written and an error explains the file is from a newer version
 
-#### Scenario: Unknown format version is refused
-- **WHEN** the user imports a file whose `formatVersion` is not recognized
+#### Scenario: Missing or invalid database version is refused
+- **WHEN** the user imports a file whose `dbVersion` is missing or invalid
 - **THEN** no records are written and an error is shown
 
 #### Scenario: Same or older schema version is accepted

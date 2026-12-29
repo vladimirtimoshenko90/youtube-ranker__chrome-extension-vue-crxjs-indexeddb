@@ -10,7 +10,6 @@ export interface DeleteAuthorResult {
 	removedVideoIds: string[];
 }
 export interface DataExportEnvelope {
-	formatVersion: 1;
 	dbVersion: number;
 	exportedAt: number;
 	stores: {
@@ -41,7 +40,6 @@ export class AuthorReviewsStorage {
 		await done;
 
 		return {
-			formatVersion: 1,
 			dbVersion: DB_CONFIG.version,
 			exportedAt: Date.now(),
 			stores: {

@@ -6,7 +6,7 @@ YRC-56 (subtask of YRC-14, overview page updates) asks for export-import. All ra
 
 ## What Changes
 
-- Add a full-database **export**: one JSON file containing a raw dump of every record in every store, exactly as stored, wrapped in an envelope with `formatVersion`, `dbVersion` (the schema version the dump came from), and `exportedAt`. Downloaded from the overview page as `youtube-ranker__yyyy-MM-dd.json`.
+- Add a full-database **export**: one JSON file containing a raw dump of every record in every store, exactly as stored, wrapped in an envelope with `dbVersion` (the sole version for both the database records and backup representation) and `exportedAt`. Downloaded from the overview page as `youtube-ranker__yyyy-MM-dd.json`.
 - Add a **merge import** from such a file:
   - VideoReviews upsert by `id`; when a file record is newer (`lastUpdated` wins) or local is missing, the file record is stored verbatim, timestamps included; otherwise local wins and the record is skipped.
   - AuthorReviews are never imported as data: an author is created only when missing (name taken from the file), and existing authors' names are left untouched.
@@ -14,7 +14,7 @@ YRC-56 (subtask of YRC-14, overview page updates) asks for export-import. All ra
   - Videos whose `authorAliases` resolve to no author in either the file or the local database (orphans) are skipped and reported.
   - Import is additive only — existing local records are never deleted by an import.
 - Import asks the user for confirmation before merging (wording makes clear it is additive), then shows a summary (added / updated / skipped / orphaned counts).
-- Files with an unknown `formatVersion` or a `dbVersion` newer than the running extension are refused before any write; older `dbVersion` values are accepted (today v1 → v1 is a direct load; the stamp is what makes future migrations possible).
+- Files with a missing or invalid `dbVersion`, or a `dbVersion` newer than the running extension, are refused before any write; older `dbVersion` values are accepted. Any incompatible change to the database records or backup representation must increment the same database version.
 - **Derived author `lastUpdated`**: an AuthorReview's `lastUpdated` becomes the newest `lastUpdated` among its linked VideoReviews instead of the wall-clock time of the last write. This makes recompute fully deterministic (import re-runs are pure no-ops) and changes one visible behavior: deleting a video no longer bumps its author to the top of the overview author list; the author repositions by its newest remaining video.
 
 ## Capabilities
@@ -32,7 +32,7 @@ YRC-56 (subtask of YRC-14, overview page updates) asks for export-import. All ra
 
 - **Layers**: `infrastructure` (new bulk-read export and dedicated import method in the storage layer; new `serviceWorkerClient` methods), `service-worker` (new `exportData` / `importData` message actions), `pages` (overview toolbar controls). No content-scripts changes.
 - **Code**: `src/infrastructure/storage/authorReviews.storage.ts` (export/import methods, recompute change), `src/infrastructure/storage/db/dbConfig.ts` (version stamp source only), `src/infrastructure/serviceWorkerClient.ts`, `src/service-worker/storage-messages/registerStorageMessageHandlers.ts`, `src/pages/overview/OverviewPage.vue` (reserved `.overview__toolbar`), matching tests under `tests/`.
-- **No storage shape change**: stores, key paths, and indexes are untouched, so there is no IndexedDB migration risk; `dbVersion` in the export envelope is forward-looking bookkeeping only.
+- **No storage shape change**: stores, key paths, and indexes are untouched, so there is no IndexedDB migration risk; the export envelope uses the existing database version as its sole version.
 
 ## Out of Scope
 

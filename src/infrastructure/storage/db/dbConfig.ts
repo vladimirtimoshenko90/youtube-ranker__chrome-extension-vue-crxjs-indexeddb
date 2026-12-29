@@ -23,8 +23,8 @@ export interface DbConfig {
 }
 
 /**
- * IndexedDB configuration for youtube-ranker extension.
- * Version stays 1 — operator wipes `rankerDb` manually; stores recreate from this config.
+ * Version tracks the IndexedDB schema and exported backup representation.
+ * Increment it for incompatible changes to either contract.
  */
 export const DB_CONFIG: DbConfig = {
 	name: 'rankerDb',

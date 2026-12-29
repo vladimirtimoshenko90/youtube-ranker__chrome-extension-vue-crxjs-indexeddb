@@ -75,7 +75,8 @@ function bodyHtmlFromFixture(raw: string): string {
  * Watch-main `multi-author`, channel-videos `multi-author` /
  * `multi-author-missing-ytinitialdata`, home `multi-author`, and search
  * `multi-author` may also carry script `ytInitialData` when the surface needs
- * JSON (happy-path stays DOM-only).
+ * JSON (happy-path stays DOM-only). Watch-main `multi-author-spa-nav` keeps the
+ * real snapshot video id (`v=sTz4BIb2pDY`), so its tests pass a `url` override.
  * Human preview: each HTML links `_fixtures/human-preview.css` (ignored by this loader).
  */
 export function loadFixture(surface: Surface, scenario = DEFAULT_SCENARIO, options: LoadFixtureOptions = {}): void {

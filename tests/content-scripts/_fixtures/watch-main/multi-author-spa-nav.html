@@ -8,18 +8,20 @@
 	<body>
 		<!--
 			Live state after SPA navigation from a channel page (snapshot
-			watch-main__multi-author__after-nav.html): collab owner chrome — hidden
-			empty ytd-channel-name, attributed non-href label, no owner
-			a[href*="/@"] — and the page's script ytInitialData is still the CHANNEL
-			page's browse-shaped data: no currentVideoEndpoint, no
-			twoColumnWatchNextResults. The co-author dialog for the current v= lives
-			on that stale data's grid videoRenderer (videoId must match loader v=),
-			the same shape the search/home collab extractors read. The full-reload
-			watch-shaped variant is multi-author.html.
+			watch-main__multi-author__after-nav.html, video sTz4BIb2pDY):
+			collab owner chrome — hidden empty ytd-channel-name, attributed
+			non-href label, no owner a[href*="/@"] — and the page's script
+			ytInitialData is still the Swag channel page's browse-shaped data:
+			no currentVideoEndpoint, no twoColumnWatchNextResults. The co-author
+			dialog for the current v= (Swag / @javaswag + Тысяча Фичей / @apkhmv)
+			lives on that stale data's grid videoRenderer. Load with the
+			v=sTz4BIb2pDY URL override — this fixture intentionally does not
+			use the loader's default watch id. The full-reload watch-shaped
+			variant is multi-author.html.
 		-->
 		<!-- prettier-ignore -->
 		<script>
-			var ytInitialData = {"metadata":{"channelMetadataRenderer":{"title":"National Geographic","externalId":"UCpVm7bg6pXKo1Pr6k5kxG9A"}},"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"title":"Videos","selected":true,"content":{"richGridRenderer":{"contents":[{"richItemRenderer":{"content":{"videoRenderer":{"videoId":"--7Nufi5d9s","title":{"runs":[{"text":"Ocean with David Attenborough | National Geographic"}]},"longBylineText":{"runs":[{"text":"National Geographic и Nat Geo Animals","navigationEndpoint":{"showDialogCommand":{"panelLoadingStrategy":{"inlineContent":{"dialogViewModel":{"customContent":{"listViewModel":{"listItems":[{"listItemViewModel":{"title":{"content":"National Geographic","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCpVm7bg6pXKo1Pr6k5kxG9A","canonicalBaseUrl":"/channel/UCpVm7bg6pXKo1Pr6k5kxG9A"}}}}]},"subtitle":{"content":"@NationalGeographic"}}},{"listItemViewModel":{"title":{"content":"Nat Geo Animals","commandRuns":[{"onTap":{"innertubeCommand":{"browseEndpoint":{"browseId":"UCdYmjBZTIRTNbmN84POd1bA","canonicalBaseUrl":"/channel/UCdYmjBZTIRTNbmN84POd1bA"}}}}]},"subtitle":{"content":"@NatGeoAnimals"}}}]}}}}}}}}]},"publishedTimeText":{"simpleText":"2 weeks ago"},"lengthText":{"simpleText":"1:23:45"},"viewCountText":{"simpleText":"7,953 views"}}}}}]}}}}]}}};
+			var ytInitialData = {"metadata":{"channelMetadataRenderer":{"title":"Swag","externalId":"UCz5KcC6lqP3m3QyrFH_DOKQ"}},"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"expandableTabRenderer":{"content":{"sectionListRenderer":{"contents":[{"itemSectionRenderer":{"contents":[{"videoRenderer":{"videoId":"sTz4BIb2pDY","title":{"runs":[{"text":"СТАФФ 099. Вайбкодинг или Спек Дривен - что выбрать в 2026?"}],"accessibility":{"accessibilityData":{"label":"СТАФФ 099. Вайбкодинг или Спек Дривен - что выбрать в 2026? 1 час 53 минуты"}}},"longBylineText":{"runs":[{"text":"Swag и Тысяча Фичей","navigationEndpoint":{"clickTrackingParams":"CDAQ3DAYACITCNeAkuWt95gDFX4g8QUdWdYZvcoBBDaRvDk=","commandMetadata":{"interactionLoggingCommandMetadata":{"screenVisualElement":{"uiType":269990}}},"showDialogCommand":{"panelLoadingStrategy":{"inlineContent":{"dialogViewModel":{"header":{"dialogHeaderViewModel":{"headline":{"content":"Соавторы"}}},"customContent":{"listViewModel":{"listItems":[{"listItemViewModel":{"title":{"content":"Swag","styleRuns":[{"fontColor":4279440147},{"weightLabel":"FONT_WEIGHT_BOLD"}]},"subtitle":{"content":"‎⁨@javaswag⁩ • ⁨5,69 тыс. подписчиков⁩"},"trailingImage":{"sources":[{"clientResource":{"imageName":"yt-sys-icons:chevron_right"}}]},"leadingAccessory":{"avatarViewModel":{"image":{"sources":[{"url":"https://yt3.googleusercontent.com/xQGoc3vbwUmbTnx_eU_XEOvBKVQ7CD0prkMTDpUbjLYyQh8dWuT3GsFYjPbHvoZ7SWExfdAmv68=s68-c-k-c0x00ffffff-no-rj"}],"processor":{"borderImageProcessor":{"circular":true}}},"accessibilityText":"Swag. Перейти на канал.","avatarImageSize":"AVATAR_SIZE_M"}},"rendererContext":{"accessibilityContext":{"label":"Swag @javaswag 5,69 тысячи подписчиков. Перейти на канал"},"commandContext":{"onTap":{"innertubeCommand":{"clickTrackingParams":"CDAQ3DAYACITCNeAkuWt95gDFX4g8QUdWdYZvcoBBDaRvDk=","commandMetadata":{"webCommandMetadata":{"url":"/channel/UCz5KcC6lqP3m3QyrFH_DOKQ","webPageType":"WEB_PAGE_TYPE_CHANNEL","rootVe":3611,"apiUrl":"/youtubei/v1/browse"}},"browseEndpoint":{"browseId":"UCz5KcC6lqP3m3QyrFH_DOKQ"}}}}}}},{"listItemViewModel":{"title":{"content":"Тысяча Фичей","styleRuns":[{"fontColor":4279440147},{"weightLabel":"FONT_WEIGHT_BOLD"}]},"subtitle":{"content":"‎⁨@apkhmv⁩ • ⁨5,26 тыс. подписчиков⁩"},"trailingImage":{"sources":[{"clientResource":{"imageName":"yt-sys-icons:chevron_right"}}]},"leadingAccessory":{"avatarViewModel":{"image":{"sources":[{"url":"https://yt3.googleusercontent.com/8RcCP8_ZXWi2egQl95RWEuR7c2dsxgBIKjDS-XhFjV06SefdSahuvkzyXZa6TVAUFKaqh0PK=s88-c-k-c0x00ffffff-no-rj"}],"processor":{"borderImageProcessor":{"circular":true}}},"accessibilityText":"Тысяча Фичей. Перейти на канал.","avatarImageSize":"AVATAR_SIZE_M"}},"rendererContext":{"accessibilityContext":{"label":"Тысяча Фичей @apkhmv 5,26 тысячи подписчиков. Перейти на канал"},"commandContext":{"onTap":{"innertubeCommand":{"clickTrackingParams":"CDAQ3DAYACITCNeAkuWt95gDFX4g8QUdWdYZvcoBBDaRvDk=","commandMetadata":{"webCommandMetadata":{"url":"/channel/UCwKbmFv7tQOV45iLnIOvAKg","webPageType":"WEB_PAGE_TYPE_CHANNEL","rootVe":3611,"apiUrl":"/youtubei/v1/browse"}},"browseEndpoint":{"browseId":"UCwKbmFv7tQOV45iLnIOvAKg"}}}}}}}]}}}},"screenVe":269990}}}}]},"publishedTimeText":{"simpleText":"1 мес. назад"},"lengthText":{"accessibility":{"accessibilityData":{"label":"1 час 53 минуты 46 секунд"}},"simpleText":"1:53:46"},"viewCountText":{"simpleText":"7 983 просмотра"},"navigationEndpoint":{"clickTrackingParams":"CDAQ3DAYACITCNeAkuWt95gDFX4g8QUdWdYZvVoYVUN6NUtjQzZscVAzbTNReXJGSF9ET0tRmgEDEPI4ygEENpG8OQ==","commandMetadata":{"webCommandMetadata":{"url":"/watch?v=sTz4BIb2pDY&t=1487s","webPageType":"WEB_PAGE_TYPE_WATCH","rootVe":3832}},"watchEndpoint":{"videoId":"sTz4BIb2pDY","params":"uALPCw%3D%3D","startTimeSeconds":1487,"watchEndpointSupportedOnesieConfig":{"html5PlaybackOnesieConfig":{"commonConfig":{"url":"https://rr2---sn-bavc5ajvooxju-j2il.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&epbp=1&siu=1&msp=1&odepv=1&id=b13cf80486f6a436&ip=193.180.213.35&osts=1487&initcwndbps=1709000&mt=1798503469&oweuc="}}}}}}}]}}]}}}}]}}};
 		</script>
 		<ytd-app>
 			<div id="content" class="style-scope ytd-app">
@@ -43,13 +45,12 @@
 										<ytd-watch-metadata class="style-scope ytd-watch-flexy">
 											<div id="above-the-fold" class="style-scope ytd-watch-metadata">
 												<div id="title" class="style-scope ytd-watch-metadata">
+													<!-- prettier-ignore -->
 													<h1 class="style-scope ytd-watch-metadata">
 														<yt-formatted-string
 															class="style-scope ytd-watch-metadata"
-															title="Ocean with David Attenborough | National Geographic"
-															>Ocean with David Attenborough | National
-															Geographic</yt-formatted-string
-														>
+															title="СТАФФ 099. Вайбкодинг или Спек Дривен - что выбрать в 2026?"
+														>СТАФФ 099. Вайбкодинг или Спек Дривен - что выбрать в 2026?</yt-formatted-string>
 													</h1>
 												</div>
 												<div id="top-row" class="style-scope ytd-watch-metadata">
@@ -68,11 +69,11 @@
 																	<div class="fixture-avatar-cluster">
 																		<div
 																			class="fixture-avatar fixture-avatar--back"
-																			title="Nat Geo Animals"
+																			title="Тысяча Фичей"
 																		></div>
 																		<div
 																			class="fixture-avatar fixture-avatar--front"
-																			title="National Geographic"
+																			title="Swag"
 																		></div>
 																	</div>
 																</div>
@@ -89,7 +90,7 @@
 																		role="button"
 																		class="yt-core-attributed-string__link"
 																		tabindex="0"
-																		>National Geographic и Nat Geo Animals</span
+																		>Swag и Тысяча Фичей</span
 																	>
 																</yt-attributed-string>
 																<ytd-channel-name

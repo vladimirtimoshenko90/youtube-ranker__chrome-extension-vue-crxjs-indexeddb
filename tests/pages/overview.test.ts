@@ -78,6 +78,16 @@ async function setFilter(el_root: HTMLElement, value: string) {
 	await flushPromises();
 }
 
+function createAuthors(count: number, namePrefix = 'Author') {
+	return Array.from({ length: count }, (_, index): AuthorReview => ({
+		alias: `${namePrefix.toLowerCase()}-${index + 1}`,
+		name: `${namePrefix} ${index + 1}`,
+		lastUpdated: count - index,
+		averageRating: null,
+		videoCount: 1
+	}));
+}
+
 describe('overview page', () => {
 	it('opens with the newest author selected and shows their videos', async () => {
 		// arrange
@@ -279,6 +289,78 @@ describe('overview page', () => {
 		expect(rows[0].textContent).toContain(olderAuthor.name);
 		expect(rows[0].getAttribute('aria-pressed')).toBe('true');
 		vi.unstubAllGlobals();
+		mounted.unmount();
+	});
+
+	it('opens with only the first 20 of 45 authors', async () => {
+		// arrange
+		const authors = createAuthors(45);
+		installPageChromeStub({ authors });
+		const mounted = mount();
+
+		// act
+		await flushPromises();
+		const rows = mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item');
+
+		// assert
+		expect(rows).toHaveLength(20);
+		expect(rows[0].textContent).toContain('Author 1');
+		mounted.unmount();
+	});
+
+	it('shows all 7 authors without load more', async () => {
+		// arrange
+		installPageChromeStub({ authors: createAuthors(7) });
+		const mounted = mount();
+
+		// act
+		await flushPromises();
+
+		// assert
+		expect(mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item')).toHaveLength(7);
+		expect(mounted.el_root.querySelector('.author-list__load-more')).toBeNull();
+		mounted.unmount();
+	});
+
+	it('appends the next 20 authors and hides load more at the end', async () => {
+		// arrange
+		installPageChromeStub({ authors: createAuthors(45) });
+		const mounted = mount();
+		await flushPromises();
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-list__load-more-button')?.click();
+		await flushPromises();
+
+		// assert
+		expect(mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item')).toHaveLength(40);
+		expect(mounted.el_root.querySelector('.author-list__load-more')?.textContent).toContain('Load more — 40 of 45');
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-list__load-more-button')?.click();
+		await flushPromises();
+
+		// assert
+		expect(mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item')).toHaveLength(45);
+		expect(mounted.el_root.querySelector('.author-list__load-more')).toBeNull();
+		mounted.unmount();
+	});
+
+	it('resets revealed authors to the first 20 when the filter changes', async () => {
+		// arrange
+		const matchingAuthors = createAuthors(30, 'Match');
+		const otherAuthors = createAuthors(15, 'Other');
+		installPageChromeStub({ authors: [...matchingAuthors, ...otherAuthors] });
+		const mounted = mount();
+		await flushPromises();
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-list__load-more-button')?.click();
+		await flushPromises();
+
+		// act
+		await setFilter(mounted.el_root, 'Match');
+
+		// assert
+		expect(mounted.el_root.querySelectorAll<HTMLButtonElement>('.author-list-item')).toHaveLength(20);
 		mounted.unmount();
 	});
 });

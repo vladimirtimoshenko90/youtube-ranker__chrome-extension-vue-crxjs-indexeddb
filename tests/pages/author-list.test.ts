@@ -63,6 +63,25 @@ function mountNoMatch(onClear: () => void) {
 	};
 }
 
+function mountLoadMore(onLoadMore: () => void) {
+	const el_root = document.createElement('div');
+	document.body.append(el_root);
+	const app = createApp(AuthorList, {
+		authors: [newestAuthor],
+		matchedCount: 45,
+		onLoadMore
+	});
+	app.mount(el_root);
+
+	return {
+		el_root,
+		unmount() {
+			app.unmount();
+			el_root.remove();
+		}
+	};
+}
+
 describe('AuthorList', () => {
 	it('shows author summaries and emits the selected alias', () => {
 		// arrange
@@ -99,6 +118,20 @@ describe('AuthorList', () => {
 			'No authors match "missing author"'
 		);
 		expect(onClear).toHaveBeenCalledOnce();
+		mounted.unmount();
+	});
+
+	it('shows load more and emits load-more', () => {
+		// arrange
+		const onLoadMore = vi.fn();
+		const mounted = mountLoadMore(onLoadMore);
+
+		// act
+		mounted.el_root.querySelector<HTMLButtonElement>('.author-list__load-more-button')?.click();
+
+		// assert
+		expect(mounted.el_root.querySelector('.author-list__load-more')?.textContent).toContain('Load more — 1 of 45');
+		expect(onLoadMore).toHaveBeenCalledOnce();
 		mounted.unmount();
 	});
 });

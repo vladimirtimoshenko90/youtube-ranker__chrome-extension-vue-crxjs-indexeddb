@@ -1,16 +1,18 @@
 <script setup lang="ts">
 	import type { AuthorReview } from '@/infrastructure/storage';
 	import { serviceWorkerClient as swClient } from '@/infrastructure/serviceWorkerClient';
-	import { ref, computed, onMounted } from 'vue';
+	import { ref, computed, onMounted, watch } from 'vue';
 	import AuthorDetail from '../__shared/AuthorDetail.vue';
 	import AuthorList from '../__shared/AuthorList.vue';
 	import LoadingState from '../__shared/LoadingState.vue';
 	import NoReviewsYet from './NoReviewsYet.vue';
 
+	const PAGE_SIZE = 20;
 	const authors = ref<AuthorReview[]>([]);
 	const loading = ref(true);
 	const selectedAlias = ref<string | null>(null);
 	const filterQuery = ref('');
+	const revealedCount = ref(PAGE_SIZE);
 
 	const sortedAuthors = computed(() => [...authors.value].sort((a, b) => b.lastUpdated - a.lastUpdated));
 	const filteredAuthors = computed(() => {
@@ -22,12 +24,17 @@
 		});
 	});
 	const filterActive = computed(() => filterQuery.value.trim().length > 0);
+	const shownAuthors = computed(() => filteredAuthors.value.slice(0, revealedCount.value));
 	const selectedAuthor = computed(
 		() =>
 			filteredAuthors.value.find((author) => author.alias === selectedAlias.value) ??
 			filteredAuthors.value[0] ??
 			null
 	);
+
+	watch(filterQuery, () => {
+		revealedCount.value = PAGE_SIZE;
+	});
 
 	onMounted(async () => {
 		authors.value = await swClient.listAuthors();
@@ -49,6 +56,10 @@
 
 	function clearFilter() {
 		filterQuery.value = '';
+	}
+
+	function loadMore() {
+		revealedCount.value += PAGE_SIZE;
 	}
 </script>
 
@@ -87,11 +98,13 @@
 			<div class="overview__panes">
 				<AuthorList
 					class="overview__list"
-					:authors="filteredAuthors"
+					:authors="shownAuthors"
+					:matchedCount="filteredAuthors.length"
 					:selectedAlias="selectedAuthor?.alias ?? null"
 					:noMatchQuery="filterActive ? filterQuery.trim() : null"
 					@select="onSelectAuthor"
 					@clear="clearFilter"
+					@load-more="loadMore"
 				/>
 				<AuthorDetail
 					v-if="selectedAuthor"

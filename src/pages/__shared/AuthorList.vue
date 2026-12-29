@@ -6,11 +6,13 @@
 		authors: AuthorReview[];
 		selectedAlias?: string | null;
 		noMatchQuery?: string | null;
+		matchedCount?: number;
 	}>();
 
 	const emit = defineEmits<{
 		select: [alias: string];
 		clear: [];
+		'load-more': [];
 	}>();
 </script>
 
@@ -28,6 +30,11 @@
 		<footer v-if="noMatchQuery && !authors.length" class="author-list__no-match">
 			<p>No authors match "{{ noMatchQuery }}"</p>
 			<button type="button" class="author-list__clear" @click="emit('clear')">Clear filter</button>
+		</footer>
+		<footer v-else-if="matchedCount && authors.length < matchedCount" class="author-list__load-more">
+			<button type="button" class="author-list__load-more-button" @click="emit('load-more')">
+				Load more — {{ authors.length }} of {{ matchedCount }}
+			</button>
 		</footer>
 	</nav>
 </template>
@@ -60,6 +67,22 @@
 			border: 0;
 			background: transparent;
 			color: #2f66b3;
+			cursor: pointer;
+			font: inherit;
+		}
+
+		&__load-more {
+			padding: 10px 16px;
+			border-top: 1px solid #e1e4e9;
+		}
+
+		&__load-more-button {
+			width: 100%;
+			padding: 8px 10px;
+			border: 1px solid #d6dae1;
+			border-radius: 6px;
+			background: #fff;
+			color: #303945;
 			cursor: pointer;
 			font: inherit;
 		}

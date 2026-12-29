@@ -48,7 +48,7 @@ The overview MUST provide a text filter for the author list. A non-empty filter 
 
 #### Scenario: Clearing the filter restores the full list
 - **WHEN** the user clears the filter text after a filter was applied
-- **THEN** the list shows all stored authors again
+- **THEN** the list returns to the unfiltered author set, initially showing its first 20 authors
 - **AND** the header count shows the total author count
 
 ### Requirement: Filtering keeps a matching selection and reselects on miss

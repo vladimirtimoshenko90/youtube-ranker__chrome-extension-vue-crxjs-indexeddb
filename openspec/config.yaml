@@ -27,7 +27,10 @@ rules:
   tasks:
     - Prefer small chunks (roughly ≤2 hours each)
     - Tasks are agent-doable feature work only (code, fixtures, automated tests) — no manual checks, commit/staging/archive steps, or other human-only items
-    - 'Optional: label `##` sections as commit boundaries for gradual apply; never add “commit this” checkboxes'
+    - 'Optional: label `##` sections as commit boundaries for gradual apply'
+    - 'Never add "commit this" checkboxes or any other git-commit instruction as a task item'
+    - 'If the change is implemented as multiple git commits, add one line between `# Tasks` and the first section stating that each `##` section below is a separate git commit'
+    - 'When `##` sections are commit boundaries, never give verification-only checks (e.g. "run npm test") their own section — a check with no code changes is not a commit; fold it into the last implementation section'
     - When fixing a scrape or inject bug, include a fixture test for that case in the matching scrape or inject set and keep all tests green
 
 operations:

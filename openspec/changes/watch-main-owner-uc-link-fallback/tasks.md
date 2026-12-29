@@ -23,7 +23,7 @@ Suggested subject: `YRC-66: watch: take author handle from owner avatar link whe
 
 ### 3. Scraper fallback (green)
 
-- [ ] 3.1 Implement the fallback in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` per design decisions 2–4: after the channel-name anchor yields no alias, take the alias from the single `a[href*="/@"]` inside the owner element and the name from the channel-name anchor text, with the exactly-one guard — verify tests 2.1 and 2.2 now pass (green)
+- [x] 3.1 Implement the fallback in `src/content-scripts/surfaces/watch-main/scrape.watchMain.ts` per design decisions 2–4: after the channel-name anchor yields no alias, take the alias from the single `a[href*="/@"]` inside the owner element and the name from the channel-name anchor text, with the exactly-one guard — verify tests 2.1 and 2.2 now pass (green)
 
 ## Commit 3 — No-pick guard pin and full-suite green
 

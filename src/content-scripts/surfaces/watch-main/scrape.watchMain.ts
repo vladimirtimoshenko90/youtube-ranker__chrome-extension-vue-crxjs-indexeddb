@@ -1,4 +1,4 @@
-import { authorFromDom } from '../../shared/scrape.util';
+import { aliasFromPath, authorFromDom } from '../../shared/scrape.util';
 import { parseYtInitialDataScript, watchAuthorsFromYtInitialData } from '../../shared/ytInitialData.util';
 
 import type { ScrapedAuthorData, ScrapeResult } from '../../shared/ScrapedVideoData';
@@ -24,6 +24,28 @@ function scrapeAuthorsFromYtInitialData(videoId: string): ScrapedAuthorData[] {
 }
 
 /**
+ * Fallback for a channel-name link that carries no `/@…` handle (e.g. a
+ * `/channel/UC…` URL): alias from the single `a[href*="/@"]` elsewhere in the
+ * owner chrome (the avatar link), name from the channel-name anchor text.
+ * No pick when the owner chrome has zero or multiple `/@…` links.
+ */
+function authorFromOwnerAvatarFallback(
+	el_owner: Element,
+	el_channelNameLink: Element | null
+): ScrapedAuthorData | null {
+	const el_handleLinks = Array.from(el_owner.querySelectorAll('a[href*="/@"]'));
+	if (el_handleLinks.length !== 1) return null;
+
+	const alias = aliasFromPath(el_handleLinks[0].getAttribute('href'));
+	if (!alias) return null;
+
+	const name = el_channelNameLink?.textContent?.trim() ?? '';
+	if (!name) return null;
+
+	return { alias, name };
+}
+
+/**
  * Authors from owner chrome classification:
  * collab → watch-shaped ytInitialData listItems only;
  * single → owner DOM `/@…` only. No UC… as identity.
@@ -40,8 +62,12 @@ function scrapeAuthors(el_primaryInner: Element, videoId: string): ScrapedAuthor
 	const el_channelName = el_owner.querySelector('ytd-channel-name');
 	if (!el_channelName) return [];
 
-	const authorInfo = authorFromDom(el_channelName.querySelector('a') ?? el_channelName);
-	return authorInfo ? [authorInfo] : [];
+	const el_channelNameLink = el_channelName.querySelector('a');
+	const authorInfo = authorFromDom(el_channelNameLink ?? el_channelName);
+	if (authorInfo) return [authorInfo];
+
+	const fallbackInfo = authorFromOwnerAvatarFallback(el_owner, el_channelNameLink);
+	return fallbackInfo ? [fallbackInfo] : [];
 }
 
 /** Watch-page scrape. Caller must already know the URL is `/watch`. */

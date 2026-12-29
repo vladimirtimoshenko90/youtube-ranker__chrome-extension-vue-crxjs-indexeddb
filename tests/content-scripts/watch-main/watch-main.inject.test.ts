@@ -266,6 +266,23 @@ describe('watch-main inject', () => {
 		expect(target!.querySelector('.rating-root')).not.toBeNull();
 	});
 
+	it('mounts the widget after SPA navigation with a stale script', async () => {
+		// arrange
+		loadFixture('watch-main', 'multi-author-spa-nav', {
+			url: 'https://www.youtube.com/watch?v=sTz4BIb2pDY'
+		});
+		const el_target = document.querySelector('#player-container ytd-player');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectWatchMain();
+		await flushAsyncRender();
+
+		// assert
+		expect(el_target!.querySelector('.rating-root')).not.toBeNull();
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
+	});
+
 	it('mounts the widget without a failure alert on a channel-id-linked owner', async () => {
 		// arrange
 		loadFixture('watch-main', 'owner-channel-uc-link');

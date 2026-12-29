@@ -16,8 +16,8 @@ Each `##` section below is a separate git commit: when applying this change, lan
 
 ## 4. Inject mounting
 
-- [ ] 4.1 Add the SPA-navigation inject test in `tests/content-scripts/watch-main/watch-main.inject.test.ts`: running the watch-main handler on `loadFixture('watch-main', 'multi-author-spa-nav', { url: 'https://www.youtube.com/watch?v=sTz4BIb2pDY' })` mounts a `.rating-root` under the watch-main inject target and mounts no inject-failure alert; verify it passes.
-- [ ] 4.2 Run the full `npm test` suite and confirm every existing surface suite (watch-main, search, home, channel-videos, channel-header, channel-featured, channel-search, watch-sidebar, watch-playlist, history, playlist) stays green.
+- [x] 4.1 Add the SPA-navigation inject test in `tests/content-scripts/watch-main/watch-main.inject.test.ts`: running the watch-main handler on `loadFixture('watch-main', 'multi-author-spa-nav', { url: 'https://www.youtube.com/watch?v=sTz4BIb2pDY' })` mounts a `.rating-root` under the watch-main inject target and mounts no inject-failure alert; verify it passes.
+- [x] 4.2 Run the full `npm test` suite and confirm every existing surface suite (watch-main, search, home, channel-videos, channel-header, channel-featured, channel-search, watch-sidebar, watch-playlist, history, playlist) stays green.
 
 ## Workflow follow-up
 

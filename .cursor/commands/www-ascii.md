@@ -5,7 +5,7 @@ Draw one clear plain-ASCII diagram. Invoked explicitly via `/www-ascii`.
 ## Topic selection
 
 1. **Args after the command / explicit topic** (e.g. `/www-ascii world map`, `/www-ascii storage schema`) → diagram **that** topic only.
-2. **No topic** (bare `/www-ascii` or “draw ascii for this”) → diagram the **latest substantive chat context** (last decided design, flow, or comparison — not small talk).
+2. **No topic** (bare `/www-ascii` or "draw ascii for this") → diagram the **latest substantive chat context** (last decided design, flow, or comparison — not small talk).
 3. If both chat context and a topic exist, **topic wins**.
 4. If bare invoke and context is empty/ambiguous, ask one short clarifying question; do not invent a random diagram.
 

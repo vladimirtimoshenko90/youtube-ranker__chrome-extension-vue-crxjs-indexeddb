@@ -42,7 +42,7 @@ Prefer these labels over inventing new ones. Surface areas match `RatingsInjectC
 | `author-overview` | Per-author page (`pages/author-overview`) |
 | `shared-ui` | Reusable Vue UI (`infrastructure/components`, `pages/__shared`) |
 | `infrastructure` | Cross-cutting client/utils (`serviceWorkerClient`, hooks, url/date utils) — not storage/UI |
-| `tooling` | Project infra only: Cursor rules/skills/commands, Prettier/git conventions, OpenSpec workflow tooling — **not** plan/archive of a product feature |
+| `tooling` | Project infra only: rules/skills/commands, Prettier/git conventions, OpenSpec workflow tooling — **not** plan/archive of a product feature |
 | `build` | Vite, CRXJS manifest, packaging, logos/assets wiring |
 
 ### Examples

@@ -200,11 +200,24 @@
 </template>
 
 <style scoped lang="scss">
+	.page {
+		height: 100vh;
+		height: 100dvh;
+		min-height: 0;
+		overflow: hidden;
+	}
+
 	.overview {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
+
 		&__header {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
+			flex-shrink: 0;
 			margin-bottom: 10px;
 		}
 
@@ -224,6 +237,7 @@
 		&__toolbar {
 			display: flex;
 			align-items: center;
+			flex-shrink: 0;
 			min-height: 36px;
 			margin-bottom: 12px;
 			border-bottom: 1px solid #e1e4e9;
@@ -291,19 +305,42 @@
 		&__panes {
 			display: grid;
 			grid-template-columns: minmax(240px, 0.36fr) minmax(0, 1fr);
-			align-items: start;
+			grid-template-rows: minmax(0, 1fr);
+			flex: 1;
+			min-height: 0;
+			align-items: stretch;
 			gap: 18px;
 		}
 
 		&__list,
 		&__detail {
 			min-width: 0;
+			min-height: 0;
+		}
+
+		&__list {
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+
+		&__detail {
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+
+			:deep(.author-detail__videos) {
+				flex: 1;
+				min-height: 0;
+				overflow-y: auto;
+				overscroll-behavior: contain;
+			}
 		}
 	}
 
 	@media (max-width: 800px) {
 		.overview__panes {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import {
+	isLivePath,
+	isWatchMainCompatiblePath,
+	isWatchMainPath
+} from '@/content-scripts/surfaces/watch-main/path.watchMain';
 import { scrapeWatchMain } from '@/content-scripts/surfaces/watch-main/scrape.watchMain';
 import { assertHappyPathScrape } from '../_helpers/assertHappyPathScrape';
 import { loadFixture } from '../_fixtures/loadFixture';
@@ -43,6 +48,80 @@ describe('watch-main scrape', () => {
 		expect(result.videoId).toBe('--7Nufi5d9s');
 		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
 		expect(result.authors).toEqual([{ alias: 'AIDAOFFICIAL1', name: 'AIDA' }]);
+	});
+
+	it('classifies only the exact classic watch path as watch-main', () => {
+		// arrange
+		const accepted = ['/watch'];
+		const rejected = ['/watch/', '/live/i3XGxLxv_D8', '/results'];
+
+		// act
+		const acceptedPaths = accepted.map(isWatchMainPath);
+		const rejectedPaths = rejected.map(isWatchMainPath);
+
+		// assert
+		expect(acceptedPaths).toEqual([true]);
+		expect(rejectedPaths).toEqual([false, false, false]);
+	});
+
+	it('classifies exact single-segment live paths only', () => {
+		// arrange
+		const accepted = ['/live/i3XGxLxv_D8'];
+		const rejected = ['/live', '/live/', '/live/i3XGxLxv_D8/extra', '/watch'];
+
+		// act
+		const acceptedPaths = accepted.map(isLivePath);
+		const rejectedPaths = rejected.map(isLivePath);
+
+		// assert
+		expect(acceptedPaths).toEqual([true]);
+		expect(rejectedPaths).toEqual([false, false, false, false]);
+	});
+
+	it('treats classic watch and live paths as watch-main compatible', () => {
+		// arrange
+		const accepted = ['/watch', '/live/i3XGxLxv_D8'];
+		const rejected = ['/live', '/live/', '/live/i3XGxLxv_D8/extra', '/results', '/@animalplanet'];
+
+		// act
+		const acceptedPaths = accepted.map(isWatchMainCompatiblePath);
+		const rejectedPaths = rejected.map(isWatchMainCompatiblePath);
+
+		// assert
+		expect(acceptedPaths).toEqual([true, true]);
+		expect(rejectedPaths).toEqual([false, false, false, false, false]);
+	});
+
+	it('scrapes the video id from a live pathname ignoring the query string', () => {
+		// arrange
+		loadFixture('watch-main', 'happy-path', {
+			url: 'https://www.youtube.com/live/i3XGxLxv_D8?t=7s'
+		});
+
+		// act
+		const result = scrapeWatchMain();
+
+		// assert
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBe('i3XGxLxv_D8');
+		expect(result.videoTitle.trim().length).toBeGreaterThan(0);
+		expect(result.authors).toEqual([expect.objectContaining({ alias: 'animalplanet' })]);
+	});
+
+	it('prefers the live pathname id over an incidental v parameter', () => {
+		// arrange
+		loadFixture('watch-main', 'happy-path', {
+			url: 'https://www.youtube.com/live/i3XGxLxv_D8?v=other-video-id'
+		});
+
+		// act
+		const result = scrapeWatchMain();
+
+		// assert
+		expect('reason' in result).toBe(false);
+		if ('reason' in result) return;
+		expect(result.videoId).toBe('i3XGxLxv_D8');
 	});
 
 	it('scrapes co-authors from the from-page script after SPA navigation', () => {

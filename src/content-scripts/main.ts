@@ -6,6 +6,7 @@ import { injectHomeVideos } from './surfaces/home/inject.home';
 import { injectPlaylistVideos } from './surfaces/playlist/inject.playlist';
 import { injectSearchVideos } from './surfaces/search/inject.search';
 import { injectWatchMain } from './surfaces/watch-main/inject.watchMain';
+import { isWatchMainCompatiblePath, isWatchMainPath } from './surfaces/watch-main/path.watchMain';
 import { injectWatchPlaylistVideos } from './surfaces/watch-playlist/inject.watchPlaylist';
 import { injectWatchSidebar } from './surfaces/watch-sidebar/inject.watchSidebar';
 import { injectHistoryVideos } from './surfaces/history/inject.history';
@@ -17,10 +18,8 @@ setInterval(() => {
 	if (path === '/feed/history') injectHistoryVideos();
 	if (path.startsWith('/results')) injectSearchVideos();
 	if (path === '/playlist') injectPlaylistVideos();
-	if (path === '/watch') {
-		injectWatchMain();
-		injectWatchPlaylistVideos();
-	}
+	if (isWatchMainCompatiblePath(path)) injectWatchMain();
+	if (isWatchMainPath(path)) injectWatchPlaylistVideos();
 	if (path.startsWith('/watch')) injectWatchSidebar();
 	if (path.startsWith('/@') || /^\/channel\/UC[\w-]+/.test(path)) {
 		injectChannelHeader();

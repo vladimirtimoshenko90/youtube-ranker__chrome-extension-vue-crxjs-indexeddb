@@ -7,6 +7,7 @@ import {
 } from '../../shared/ytInitialData.util';
 
 import type { ScrapedAuthorData, ScrapeResult } from '../../shared/ScrapedVideoData';
+import { livePathVideoId } from './path.watchMain';
 import { urlUtils } from '@/infrastructure/utils/urlUtils';
 
 /** Collab chrome: classic `ytd-channel-name` missing or hidden. */
@@ -89,9 +90,9 @@ function scrapeAuthors(el_primaryInner: Element, videoId: string): ScrapedAuthor
 	return fallbackInfo ? [fallbackInfo] : [];
 }
 
-/** Watch-page scrape. Caller must already know the URL is `/watch`. */
+/** Watch-page scrape. Caller must already know the URL is a watch-main path. */
 export function scrapeWatchMain(): ScrapeResult {
-	const videoId = urlUtils.queryParam('v')?.trim();
+	const videoId = (livePathVideoId(window.location.pathname) ?? urlUtils.queryParam('v'))?.trim();
 	if (!videoId) return { reason: 'missing-video-id' };
 
 	const el_primaryInner = document.querySelector('#primary-inner');

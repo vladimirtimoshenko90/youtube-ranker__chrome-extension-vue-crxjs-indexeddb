@@ -24,6 +24,23 @@ describe('watch-main inject', () => {
 		expect(target!.querySelector('.rating-root')).not.toBeNull();
 	});
 
+	it('mounts .rating-root on a live URL without a v parameter', async () => {
+		// arrange
+		loadFixture('watch-main', 'happy-path', {
+			url: 'https://www.youtube.com/live/i3XGxLxv_D8?t=7s'
+		});
+		const el_target = document.querySelector('#player-container ytd-player');
+		expect(el_target).not.toBeNull();
+
+		// act
+		injectWatchMain();
+		await flushAsyncRender();
+
+		// assert
+		expect(el_target!.querySelectorAll('.rating-root')).toHaveLength(1);
+		expect(el_target!.querySelector(`.${INJECT_FAILURE_ALERT_CLASS}`)).toBeNull();
+	});
+
 	it('replaces mounted ratings with a failure alert when scraping fails', async () => {
 		// arrange
 		loadFixture('watch-main');
